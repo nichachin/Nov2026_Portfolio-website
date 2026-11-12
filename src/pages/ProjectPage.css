@@ -1,0 +1,107 @@
+/* Figma: Frame 96 — 1432 wide: 467px info column, 819px gallery, 58px under the breadcrumb */
+.project {
+  padding-bottom: 80px;
+}
+
+.project__body {
+  display: grid;
+  grid-template-columns: minmax(0, 467fr) minmax(0, 819fr);
+  column-gap: clamp(40px, 10vw, 146px);
+  align-items: start;
+  margin-top: 40px;
+}
+
+/* Brief 3.1: the info panel stays put while the gallery scrolls,
+   parked just under the sticky nav so the two never overlap. */
+.project__info {
+  position: sticky;
+  top: calc(var(--nav-height) + 24px);
+  min-height: min(640px, calc(100vh - var(--nav-height) - 48px));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+}
+
+.project__text {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.project__header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project__title {
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.project__note {
+  font-size: 24px;
+  color: rgb(0 0 0 / 0.4);
+}
+
+.project__disciplines {
+  font-size: 16px;
+}
+
+.project__description {
+  font-size: 14px;
+  line-height: 19px;
+  max-width: 467px;
+}
+
+.project__meta {
+  display: grid;
+  grid-template-columns: 50px 160px 160px;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.project__meta div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project__meta dt {
+  color: var(--color-muted);
+}
+
+.project__meta dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (max-width: 900px) {
+  .project__body {
+    grid-template-columns: 1fr;
+    row-gap: 40px;
+    margin-top: 24px;
+  }
+
+  .project__info {
+    position: static;
+    min-height: 0;
+    gap: 32px;
+  }
+
+  .project__title {
+    font-size: 32px;
+  }
+
+  .project__note {
+    font-size: 18px;
+  }
+
+  .project__meta {
+    grid-template-columns: auto 1fr 1fr;
+  }
+}

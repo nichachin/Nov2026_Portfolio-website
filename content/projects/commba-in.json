@@ -1,0 +1,35 @@
+{
+  "title": "CommBa-In Exhibition",
+  "disciplines": "Art Direction, Graphic Design",
+  "description": "An exhibition of the contrasts and harmony we found on CommDe 16’s art and design field trip to Seoul — a city where ancient tradition and cutting-edge innovation live side by side. As art director, I set the exhibition’s overall look, developed its central theme and title, and worked with each zone’s team to keep the whole experience visually cohesive and meaningful.",
+  "year": 2025,
+  "deliverable": "Exhibition art direction",
+  "collaboration": ["Manamon Vorarat"],
+  "cover": "/uploads/projects/commba-in/cover.jpg",
+  "cardMode": "auto",
+  "gallery": [
+    { "type": "images", "images": [{ "src": "/uploads/projects/commba-in/01-storefront.jpg", "alt": "CommBa-In exhibition title on the gallery window" }] },
+    {
+      "type": "images",
+      "images": [
+        { "src": "/uploads/projects/commba-in/02a-easel.jpg", "alt": "Exhibition piece displayed on a wooden easel" },
+        { "src": "/uploads/projects/commba-in/02b-visitors.jpg", "alt": "Visitors at the CommBa-In exhibition" }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        { "src": "/uploads/projects/commba-in/03a-maedeup.jpg", "alt": "Maedeup, the traditional Korean knot: a motif of order and chaos" },
+        { "src": "/uploads/projects/commba-in/03b-knots.jpg", "alt": "Colorful Maedeup knots" }
+      ]
+    },
+    { "type": "images", "images": [{ "src": "/uploads/projects/commba-in/04-knot-strip.jpg", "alt": "Knot motif variations" }] },
+    {
+      "type": "images",
+      "images": [
+        { "src": "/uploads/projects/commba-in/05a-workshop.jpg", "alt": "Installing the exhibition" },
+        { "src": "/uploads/projects/commba-in/05b-poster.jpg", "alt": "CommBa-In poster" }
+      ]
+    }
+  ]
+}

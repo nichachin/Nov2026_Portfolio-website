@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+._*
+.env
+*.local
+
+# Original exports not used by any project page (kept on the SSD, not uploaded)
+src/assets/projects/

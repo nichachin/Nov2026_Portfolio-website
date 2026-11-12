@@ -1,0 +1,125 @@
+/* Figma: Landing (174:257) — 1513 × 860 at desktop */
+.landing {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 88px 41px 76px 42px;
+}
+
+.landing__intro {
+  width: 449px;
+  max-width: 100%;
+  min-height: 213px; /* intro top (88) → blocks top (301) in the design */
+  font-size: 18px;
+}
+
+.landing__intro p + p {
+  margin-top: 1.23em; /* the empty paragraph between the two in Figma */
+}
+
+.landing__intro strong {
+  font-weight: 600;
+}
+
+/* Figma: Blocks (174:371) — 1430 × 483 artboard */
+.blocks {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1430 / 483;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.blocks--waiting .blocks__item,
+.blocks__item.is-waiting {
+  visibility: hidden;
+}
+
+.blocks__item {
+  position: absolute;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  will-change: transform;
+  transition: color 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.blocks__item.is-dragging {
+  cursor: grabbing;
+}
+
+.blocks__shape,
+.blocks__shape svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Category blocks: switch to another palette colour on hover / focus / drag */
+.blocks__item--link:hover,
+.blocks__item--link:focus-visible,
+.blocks__item--link.is-dragging {
+  color: var(--hover) !important;
+}
+
+.blocks__item--link:focus-visible {
+  outline-offset: 6px;
+}
+
+.blocks__triangle {
+  position: absolute;
+  left: 33.04%;
+  top: 22.07%;
+  width: 3.21%;
+  height: 2.87%;
+  pointer-events: none;
+}
+
+/* Labels set in live text on top of the Editorial / UX/UI shapes.
+   28px at the 1430px artboard → 1.958cqw keeps them locked to the shapes. */
+.blocks__label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.958cqw;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: color 0.25s ease;
+}
+
+.blocks__label--editorial {
+  left: -0.1%;
+  top: 86.444%;
+  padding: 0.699cqw 1.399cqw; /* 10px 20px */
+  color: var(--color-black);
+}
+
+.blocks__item--editorial:hover .blocks__label--editorial,
+.blocks__item--editorial:focus-visible .blocks__label--editorial,
+.blocks__item--editorial.is-dragging .blocks__label--editorial {
+  color: var(--color-white);
+}
+
+.blocks__label--uxui {
+  left: 33.133%;
+  top: 25.14%;
+  padding: 0.699cqw; /* 10px */
+  color: var(--color-white);
+}
+
+@media (max-width: 768px) {
+  .landing {
+    padding: 32px var(--page-gutter) 48px;
+  }
+
+  .landing__intro {
+    width: 100%;
+    min-height: 0;
+    margin-bottom: 40px;
+    font-size: 16px;
+  }
+}

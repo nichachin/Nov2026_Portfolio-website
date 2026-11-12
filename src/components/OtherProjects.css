@@ -1,0 +1,48 @@
+.others {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.others__inner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 80px var(--page-gutter) 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 64px;
+}
+
+.others__heading {
+  font-size: 20px;
+  text-align: center;
+}
+
+.others__row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .others__inner {
+    padding: 56px var(--page-gutter) 72px;
+    gap: 40px;
+  }
+
+  .others__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 12px;
+  }
+
+  .others__row .card__title {
+    font-size: 16px;
+  }
+
+  .others__row .card__tags,
+  .others__row .card__year {
+    font-size: 13px;
+  }
+}

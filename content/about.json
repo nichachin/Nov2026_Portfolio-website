@@ -1,0 +1,38 @@
+{
+  "name": "Nicha Chinnapong",
+  "nickname": "Pimmy",
+  "intro": [
+    "I’m Nicha Chinnapong, a multidisciplinary designer working across graphic, UX/UI, and editorial. I turn everyday ideas into engrossing design that solves a problem or answers a curiosity.",
+    "Through iteration, I make the familiar feel new, so every piece leaves people with something: a laugh, an insight, or a question."
+  ],
+  "portrait": "/uploads/about/portrait.jpg",
+  "skills": ["Graphic Design", "UX/UI Design", "Motion Graphic"],
+  "software": ["Adobe Illustrator", "Figma"],
+  "languages": ["Thai", "English"],
+  "education": [
+    { "years": "2024–Now", "school": "Chulalongkorn University", "detail": "Communication Design" },
+    { "years": "2020–2022", "school": "Mahidol University Demonstration School", "detail": "" },
+    { "years": "2020–2022", "school": "Rajini School", "detail": "" }
+  ],
+  "experience": [
+    {
+      "year": "2026",
+      "roles": [
+        { "company": "Bowers", "role": "Design Intern" },
+        { "company": "Kirx.com", "role": "Design Intern" },
+        { "company": "Exciting Store", "role": "Design Intern" }
+      ]
+    },
+    {
+      "year": "2025",
+      "roles": [{ "company": "Sauce Branding", "role": "Design Intern" }]
+    },
+    {
+      "year": "2024",
+      "roles": [
+        { "company": "Chula ISD", "role": "UX/UI Designer" },
+        { "company": "Rub Puen Gao Mai", "role": "UX/UI Designer" }
+      ]
+    }
+  ]
+}

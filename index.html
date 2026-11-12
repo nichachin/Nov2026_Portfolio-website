@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nicha Chinnapong — Designer</title>
+    <meta name="description" content="Nicha Chinnapong, a multidisciplinary designer working across graphic, UX/UI, and editorial design." />
+    <meta property="og:title" content="Nicha Chinnapong — Designer" />
+    <meta property="og:description" content="Graphic, UX/UI, and editorial design by Nicha Chinnapong." />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Lets Netlify Forms detect the contact form at deploy time (the visible one is rendered by React). -->
+    <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="email" />
+      <input name="subject" />
+      <textarea name="message"></textarea>
+      <input name="bot-field" />
+    </form>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

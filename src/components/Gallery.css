@@ -1,0 +1,45 @@
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.gallery__row {
+  display: flex;
+  gap: 20px;
+}
+
+.gallery__item {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: #ececec;
+}
+
+.gallery__item img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery__video video {
+  width: 100%;
+  height: auto;
+  background: var(--color-black);
+}
+
+.gallery__video figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+@media (max-width: 600px) {
+  .gallery,
+  .gallery__row {
+    gap: 12px;
+  }
+}

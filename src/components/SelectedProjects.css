@@ -1,0 +1,40 @@
+/* Figma: Selected Projects (174:245) — 120px / 40px padding, 64px heading gap */
+.projects {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 120px var(--page-gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 64px;
+}
+
+.projects__heading {
+  font-size: 20px;
+  text-align: center;
+}
+
+.projects__rows {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.projects__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .projects {
+    padding: 64px var(--page-gutter);
+    gap: 40px;
+  }
+
+  .projects__row {
+    flex-direction: column;
+    gap: 40px;
+  }
+}

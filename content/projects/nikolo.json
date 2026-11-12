@@ -1,0 +1,40 @@
+{
+  "title": "NIKOLO",
+  "disciplines": "Brand Identity, Illustration, Packaging Design",
+  "description": "NIKOLO is an Italian-Japanese fishmonger and restaurant, born from the meeting of two fishmongers from opposite shores. The identity pairs the Mediterranean’s breezy, color-rich spirit with Japan’s devotion to freshness and quiet ceremony, turning that contrast into playful, art-driven moments — from packaging and menus to posters — that feel sunlit, surprising, and alive with the sea.",
+  "year": 2026,
+  "deliverable": "Brand Identity",
+  "collaboration": [],
+  "cover": "/uploads/projects/nikolo/cover.jpg",
+  "cardMode": "auto",
+  "gallery": [
+    { "type": "images", "images": [{ "src": "/uploads/projects/nikolo/01-hero.jpg", "alt": "NIKOLO posters on an outdoor wall" }] },
+    { "type": "images", "images": [{ "src": "/uploads/projects/nikolo/02-logo.jpg", "alt": "NIKOLO wordmark in white on orange" }] },
+    { "type": "images", "images": [{ "src": "/uploads/projects/nikolo/03-tray.jpg", "alt": "Salmon fillet in NIKOLO branded packaging" }] },
+    { "type": "images", "images": [{ "src": "/uploads/projects/nikolo/04-bags.jpg", "alt": "NIKOLO carrier bags" }] },
+    {
+      "type": "images",
+      "images": [
+        { "src": "/uploads/projects/nikolo/05a-box.jpg", "alt": "NIKOLO takeaway box" },
+        { "src": "/uploads/projects/nikolo/05b-sleeve.jpg", "alt": "NIKOLO packaging sleeve" }
+      ]
+    },
+    { "type": "images", "images": [{ "src": "/uploads/projects/nikolo/06-poster.jpg", "alt": "NIKOLO illustrated print and business card" }] },
+    { "type": "images", "images": [{ "src": "/uploads/projects/nikolo/07-placemat.jpg", "alt": "NIKOLO illustrated placemat with chopsticks" }] },
+    {
+      "type": "images",
+      "images": [
+        { "src": "/uploads/projects/nikolo/08a-flyer.jpg", "alt": "NIKOLO trifold flyer" },
+        { "src": "/uploads/projects/nikolo/08b-menu.jpg", "alt": "NIKOLO menu" }
+      ]
+    },
+    { "type": "images", "images": [{ "src": "/uploads/projects/nikolo/09-takeaway.jpg", "alt": "NIKOLO takeaway packaging set" }] },
+    {
+      "type": "images",
+      "images": [
+        { "src": "/uploads/projects/nikolo/10a-details.jpg", "alt": "NIKOLO packaging details" },
+        { "src": "/uploads/projects/nikolo/10b-package.jpg", "alt": "NIKOLO branded fish packaging" }
+      ]
+    }
+  ]
+}

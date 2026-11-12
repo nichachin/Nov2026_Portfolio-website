@@ -1,0 +1,203 @@
+# Studio (Decap CMS) — open yoursite.com/admin to edit content without Figma.
+# Every save commits to GitHub; Netlify then rebuilds the site (about 1 minute).
+
+backend:
+  name: github
+  repo: nichachi/Nov2026_Portfolio-website
+  branch: main
+
+# `npm run cms` + `npm run dev`, then open http://localhost:5173/admin/ to edit locally without logging in.
+local_backend: true
+
+site_url: https://nichachi.co
+display_url: https://nichachi.co
+logo_url: /admin/logo.svg
+
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: projects
+    label: Projects
+    label_singular: Project
+    description: >
+      Each project becomes its own page and a card on the Projects page automatically.
+      Categories are worked out from "Disciplines" and "Deliverable" unless you pick them yourself.
+    folder: content/projects
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: '{{slug}}'
+    identifier_field: title
+    summary: '{{title}} — {{year}}'
+    sortable_fields: ['year', 'title']
+    media_folder: /public/uploads/projects
+    public_folder: /uploads/projects
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: titleNote, label: 'Title note (small grey text, e.g. "(unofficial)")', widget: string, required: false }
+      - name: disciplines
+        label: Disciplines
+        widget: string
+        hint: 'Shown under the title and on cards, e.g. "Brand Identity, Illustration". Also used to auto-categorize.'
+      - { name: description, label: Description, widget: text }
+      - { name: year, label: Year, widget: number, value_type: int }
+      - { name: deliverable, label: Deliverable, widget: string, required: false }
+      - name: collaboration
+        label: Collaboration
+        widget: list
+        required: false
+        field: { name: name, label: Name, widget: string }
+      - name: cover
+        label: Cover image (cards)
+        widget: image
+        required: false
+        hint: Leave empty to use the first gallery image.
+      - name: categories
+        label: Categories (optional override)
+        widget: select
+        multiple: true
+        required: false
+        hint: Leave empty and the site categorizes the project for you.
+        options:
+          - { label: Graphic Design, value: graphic-design }
+          - { label: Illustration, value: illustration }
+          - { label: Editorial, value: editorial }
+          - { label: UX/UI Design, value: ux-ui }
+          - { label: Others, value: others }
+      - name: cardMode
+        label: Card hover behaviour
+        widget: select
+        default: auto
+        options:
+          - { label: 'Automatic (video → plays, book → flips, brand identity → shuffles)', value: auto }
+          - { label: Shuffle through images, value: shuffle }
+          - { label: Play video, value: video }
+          - { label: Flip book pages, value: book }
+          - { label: Cover only, value: static }
+      - { name: order, label: 'Order (same year: lower comes first)', widget: number, value_type: int, required: false }
+      - { name: draft, label: 'Hidden (draft)', widget: boolean, default: false, required: false }
+      - name: gallery
+        label: Gallery
+        label_singular: block
+        widget: list
+        types:
+          - label: Image row
+            name: images
+            widget: object
+            summary: '{{fields.images}}'
+            fields:
+              - name: images
+                label: Images
+                label_singular: image
+                widget: list
+                hint: 1 image = full width. 2–3 images sit side by side at the same height.
+                fields:
+                  - { name: src, label: Image, widget: image }
+                  - { name: alt, label: Description (for screen readers), widget: string, required: false }
+                  - { name: width, label: 'Width % (optional, for a smaller single image)', widget: number, required: false }
+          - label: Video
+            name: video
+            widget: object
+            fields:
+              - { name: src, label: Video file (.mp4), widget: file }
+              - { name: poster, label: Poster image, widget: image, required: false }
+              - { name: caption, label: Caption, widget: string, required: false }
+          - label: Book (flip through pages)
+            name: book
+            widget: object
+            fields:
+              - { name: background, label: Background colour, widget: string, default: black }
+              - name: pages
+                label: Pages
+                label_singular: page
+                widget: list
+                fields:
+                  - { name: src, label: Page, widget: image }
+                  - { name: alt, label: Description, widget: string, required: false }
+
+  - name: pages
+    label: Pages
+    files:
+      - name: home
+        label: Home
+        file: content/home.json
+        format: json
+        fields:
+          - name: intro
+            label: Intro paragraphs
+            widget: list
+            hint: Wrap words in **double asterisks** to make them bold.
+            field: { name: paragraph, label: Paragraph, widget: text }
+          - { name: selectedHeading, label: Selected projects heading, widget: string, default: Selected Projects }
+          - name: selected
+            label: Selected projects (rows)
+            label_singular: row
+            widget: list
+            fields:
+              - name: items
+                label: Cards in this row
+                label_singular: card
+                widget: list
+                fields:
+                  - name: project
+                    label: Project
+                    widget: relation
+                    collection: projects
+                    search_fields: [title]
+                    value_field: '{{slug}}'
+                    display_fields: [title]
+                  - { name: height, label: Card height (px on desktop), widget: number, value_type: int, default: 531 }
+                  - { name: width, label: 'Fixed width (px, optional)', widget: number, value_type: int, required: false }
+
+      - name: about
+        label: About
+        file: content/about.json
+        format: json
+        fields:
+          - { name: name, label: Name, widget: string }
+          - { name: nickname, label: Nickname, widget: string, required: false }
+          - { name: intro, label: Intro paragraphs, widget: list, field: { name: paragraph, label: Paragraph, widget: text } }
+          - { name: portrait, label: Portrait, widget: image, media_folder: /public/uploads/about, public_folder: /uploads/about }
+          - { name: skills, label: Skills, widget: list, field: { name: skill, label: Skill, widget: string } }
+          - { name: software, label: Software, widget: list, field: { name: item, label: Software, widget: string } }
+          - { name: languages, label: Languages, widget: list, field: { name: language, label: Language, widget: string } }
+          - name: education
+            label: Education
+            widget: list
+            summary: '{{fields.years}} — {{fields.school}}'
+            fields:
+              - { name: years, label: Years, widget: string }
+              - { name: school, label: School, widget: string }
+              - { name: detail, label: Programme / detail, widget: string, required: false }
+          - name: experience
+            label: Experience (grouped by year)
+            widget: list
+            summary: '{{fields.year}}'
+            fields:
+              - { name: year, label: Year, widget: string }
+              - name: roles
+                label: Roles
+                widget: list
+                summary: '{{fields.company}} — {{fields.role}}'
+                fields:
+                  - { name: company, label: Company, widget: string }
+                  - { name: role, label: Role, widget: string }
+
+      - name: site
+        label: Contact & socials
+        file: content/site.json
+        format: json
+        fields:
+          - { name: name, label: Name (footer), widget: string }
+          - { name: phone, label: Phone, widget: string }
+          - { name: email, label: Email, widget: string }
+          - { name: website, label: Website, widget: string }
+          - name: socials
+            label: Social links
+            widget: list
+            summary: '{{fields.label}}'
+            fields:
+              - { name: label, label: Label, widget: string }
+              - { name: url, label: 'URL (leave empty to show as plain text)', widget: string, required: false }

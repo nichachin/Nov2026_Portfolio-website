@@ -1,0 +1,196 @@
+/* Figma: footer (201:435) — blue, 420px tall, 56px / 64px padding */
+.footer {
+  background: var(--color-blue);
+  color: var(--color-white);
+}
+
+.footer__inner {
+  max-width: var(--page-max);
+  min-height: 420px;
+  margin: 0 auto;
+  padding: 56px 64px;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(64px, 31.3vw, 474px);
+}
+
+/* Left column */
+.footer__about {
+  width: 296px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 91px;
+}
+
+.footer__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer__name,
+.footer__heading {
+  font-size: 32px;
+}
+
+.footer__contact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+  font-style: normal;
+}
+
+.footer__socials {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font-alt);
+  font-size: 14px;
+}
+
+.footer__socials span {
+  opacity: 0.85;
+}
+
+.footer__contact a:hover,
+.footer__socials a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Right column: Get in touch form */
+.footer__form {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 303px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.footer__fields {
+  height: 161px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.footer__field-row {
+  display: flex;
+  gap: 31px;
+}
+
+.footer__field {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+/* The input occupies the 56px gap between the label and the underline */
+.footer__field input,
+.footer__field textarea {
+  height: 56px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-white);
+  font: inherit;
+  resize: none;
+}
+
+.footer__field input:focus-visible,
+.footer__field textarea:focus-visible {
+  outline: none;
+}
+
+.footer__line {
+  width: 100%;
+  height: 0.75px;
+  margin-top: -0.75px;
+}
+
+.footer__field:focus-within .footer__line {
+  filter: brightness(1.8);
+}
+
+.footer__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.footer__status {
+  font-size: 14px;
+}
+
+.footer__submit {
+  width: 111px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--color-white);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.footer__submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.footer__submit:hover {
+  background: rgb(251 251 251 / 0.12);
+}
+
+.footer__submit-icon {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+}
+
+@media (max-width: 900px) {
+  .footer__inner {
+    flex-direction: column;
+    gap: 56px;
+    padding: 48px var(--page-gutter);
+  }
+
+  .footer__about {
+    width: 100%;
+    gap: 40px;
+  }
+
+  .footer__form {
+    width: 100%;
+    flex: none;
+    height: auto;
+    gap: 32px;
+  }
+
+  .footer__fields {
+    height: auto;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .footer__field-row {
+    flex-direction: column;
+    gap: 24px;
+  }
+}

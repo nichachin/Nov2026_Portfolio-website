@@ -1,0 +1,19 @@
+{
+  "title": "Disaster Guidebook: Punk edition",
+  "disciplines": "Illustration",
+  "description": "A wordless illustrated guidebook that teaches disaster-survival steps to the punk scene. Every instruction is told entirely through bold, zine-style pictures, so the message lands without a single line of text.",
+  "year": 2026,
+  "deliverable": "Illustrated Booklet",
+  "collaboration": [],
+  "cover": "/uploads/projects/disaster-guidebook/cover.jpg",
+  "cardMode": "auto",
+  "gallery": [
+    { "type": "images", "images": [{ "src": "/uploads/projects/disaster-guidebook/01-hero.jpg", "alt": "Hands holding the Disaster Guidebook against a pink background" }] },
+    { "type": "images", "images": [{ "src": "/uploads/projects/disaster-guidebook/02-spreads.jpg", "alt": "Illustrated spreads from the guidebook" }] },
+    {
+      "type": "book",
+      "background": "black",
+      "pages": [{ "src": "/uploads/projects/disaster-guidebook/03-book-cover.jpg", "alt": "Survive a Flood — guidebook cover" }]
+    }
+  ]
+}

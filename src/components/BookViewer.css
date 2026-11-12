@@ -1,0 +1,138 @@
+/* Figma 241:6175 — 819 × 482 dark spread, arrows at the sides, dots at the bottom */
+.book {
+  position: relative;
+  aspect-ratio: 819 / 482;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.book:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 3px;
+}
+
+.book__stage {
+  position: absolute;
+  inset: 0 0 56px;
+  display: grid;
+  place-items: center;
+  padding-top: 24px;
+  perspective: 1800px;
+}
+
+.book__page {
+  max-width: 88%;
+  max-height: 100%;
+  object-fit: contain;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.4);
+}
+
+/* Page turn: the new page swings in from the spine side */
+.book__page--next {
+  transform-origin: left center;
+  animation: book-turn-next 0.6s var(--ease-out) both;
+}
+
+.book__page--prev {
+  transform-origin: right center;
+  animation: book-turn-prev 0.6s var(--ease-out) both;
+}
+
+@keyframes book-turn-next {
+  from {
+    transform: rotateY(-80deg);
+    opacity: 0.3;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes book-turn-prev {
+  from {
+    transform: rotateY(80deg);
+    opacity: 0.3;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.book__arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.book__arrow:hover {
+  background: rgb(251 251 251 / 0.12);
+}
+
+.book__arrow--prev {
+  left: 20px;
+}
+
+.book__arrow--next {
+  right: 20px;
+}
+
+.book__dots {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  translate: -50% 0;
+  display: flex;
+  gap: 4px;
+}
+
+.book__dot {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+}
+
+.book__dot::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--color-white);
+  opacity: 0.35;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.book__dot[aria-current='true']::after {
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+@media (max-width: 600px) {
+  .book {
+    aspect-ratio: 4 / 3;
+  }
+
+  .book__arrow--prev {
+    left: 4px;
+  }
+
+  .book__arrow--next {
+    right: 4px;
+  }
+}

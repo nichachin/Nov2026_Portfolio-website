@@ -1,0 +1,155 @@
+/* Figma: Project Card — image fills the frame, 28px gap, then title + tags */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  color: var(--color-black);
+}
+
+.card--dark {
+  color: var(--color-white);
+}
+
+/* Fixed slot (landing rows, Other projects): total height from Figma */
+.card--slot {
+  flex: 1 0 0;
+  height: var(--card-h);
+}
+
+.card--fixed-w {
+  flex: 0 0 var(--card-w);
+}
+
+.card--slot .card__media {
+  flex: 1 0 0;
+  min-height: 1px;
+}
+
+/* Natural (Projects page): image keeps its own proportions */
+.card--natural .card__media {
+  aspect-ratio: var(--cover-ar, 4 / 3);
+}
+
+.card__media {
+  position: relative;
+  overflow: hidden;
+  background: #e9e9e9;
+  border-radius: 0;
+  transition: border-radius 0.35s var(--ease-out);
+}
+
+.card--dark .card__media {
+  background: #1a1a1a;
+}
+
+/* Brief 2.2: corners round up a little on hover */
+.card:hover .card__media,
+.card:focus-visible .card__media {
+  border-radius: var(--card-radius-hover);
+}
+
+.card__media-inner {
+  position: absolute;
+  inset: 0;
+}
+
+.card__cover,
+.card__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Book cards flip through pages on a black spread */
+.card__book {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-black);
+  perspective: 1400px;
+}
+
+.card__book-page {
+  max-width: 82%;
+  max-height: 82%;
+  object-fit: contain;
+  transform-origin: left center;
+  animation: card-page-turn 0.55s var(--ease-out) both;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+@keyframes card-page-turn {
+  from {
+    transform: rotateY(-75deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.card__video {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.card__video.is-playing {
+  opacity: 1;
+}
+
+.card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card__title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.card__title {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.card__note {
+  font-size: 16px;
+  opacity: 0.5;
+}
+
+.card__year {
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.card__tags {
+  font-size: 16px;
+}
+
+.card:hover .card__title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .card--slot,
+  .card--fixed-w {
+    flex: none;
+    width: 100%;
+    height: auto;
+  }
+
+  .card--slot .card__media {
+    flex: none;
+    aspect-ratio: 4 / 3;
+  }
+}

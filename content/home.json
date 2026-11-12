@@ -1,0 +1,22 @@
+{
+  "intro": [
+    "I’m **Nicha Chinnapong**, a multidisciplinary designer working across graphic, UX/UI, and editorial. I turn everyday ideas into engrossing design that solves a problem or answers a curiosity.",
+    "Through iteration, I make the familiar feel new, so every piece leaves people with something: a laugh, an insight, or a question."
+  ],
+  "selectedHeading": "Selected Projects",
+  "selected": [
+    {
+      "items": [
+        { "project": "nikolo", "height": 455, "width": 443 },
+        { "project": "disaster-guidebook", "height": 611 },
+        { "project": "commba-in", "height": 398 }
+      ]
+    },
+    {
+      "items": [
+        { "project": "little-birds-tea-time", "height": 531 },
+        { "project": "pata-rebranding", "height": 531 }
+      ]
+    }
+  ]
+}
