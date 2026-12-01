@@ -1,38 +1,137 @@
 {
-  "name": "Nicha Chinnapong",
-  "nickname": "Pimmy",
-  "intro": [
-    "I’m Nicha Chinnapong, a multidisciplinary designer working across graphic, UX/UI, and editorial. I turn everyday ideas into engrossing design that solves a problem or answers a curiosity.",
-    "Through iteration, I make the familiar feel new, so every piece leaves people with something: a laugh, an insight, or a question."
+  "skills": [
+    "Illustration",
+    "Graphic Design",
+    "Branding",
+    "Video Editing",
+    "3D Design",
+    "Photography",
+    "UI Design"
   ],
-  "portrait": "/uploads/about/portrait.jpg",
-  "skills": ["Graphic Design", "UX/UI Design", "Motion Graphic"],
-  "software": ["Adobe Illustrator", "Figma"],
-  "languages": ["Thai", "English"],
   "education": [
-    { "years": "2024–Now", "school": "Chulalongkorn University", "detail": "Communication Design" },
-    { "years": "2020–2022", "school": "Mahidol University Demonstration School", "detail": "" },
-    { "years": "2020–2022", "school": "Rajini School", "detail": "" }
+    {
+      "years": "2024 – Present",
+      "school": "Chulalongkorn University",
+      "detail": "Communication Design, Faculty of Architecture"
+    },
+    {
+      "years": "2021 – 2023",
+      "school": "Mahidol University International Demonstration School",
+      "detail": ""
+    },
+    {
+      "years": "2011 – 2020",
+      "school": "Rajini School",
+      "detail": ""
+    }
   ],
   "experience": [
     {
       "year": "2026",
       "roles": [
-        { "company": "Bowers", "role": "Design Intern" },
-        { "company": "Kirx.com", "role": "Design Intern" },
-        { "company": "Exciting Store", "role": "Design Intern" }
+        {
+          "role": "Graphic Designer",
+          "type": "Internship",
+          "where": "at Kirx.com"
+        },
+        {
+          "role": "UX/UI Designer",
+          "type": "Internship",
+          "where": "at Bowers.app"
+        },
+        {
+          "role": "Graphic Design Lead",
+          "type": "Freelance",
+          "where": "at Neighbor dudes Hanoi project"
+        },
+        {
+          "role": "Art Director",
+          "where": "The Routes of Roots Exhibition by Commde16"
+        }
       ]
     },
     {
       "year": "2025",
-      "roles": [{ "company": "Sauce Branding", "role": "Design Intern" }]
+      "roles": [
+        {
+          "role": "Graphic Designer",
+          "type": "Internship",
+          "where": "at Exciting Store"
+        },
+        {
+          "role": "Graphic Designer",
+          "type": "Internship",
+          "where": "at Sauce Branding"
+        },
+        {
+          "role": "Art Director",
+          "where": "CommBa-In Exhibition by Commde16",
+          "link": "/projects/commba-in"
+        },
+        {
+          "role": "Graphic / UI Designer",
+          "type": "Part-time",
+          "where": "at CUpid Project by Thinc. (Thailand Incubator)"
+        }
+      ]
     },
     {
       "year": "2024",
       "roles": [
-        { "company": "Chula ISD", "role": "UX/UI Designer" },
-        { "company": "Rub Puen Gao Mai", "role": "UX/UI Designer" }
+        {
+          "role": "UX/UI Designer",
+          "type": "Part-time",
+          "where": "at Information System Development (ISD), Chulalongkorn University"
+        },
+        {
+          "role": "Graphic Designer",
+          "type": "Freelance",
+          "where": "at TAS Consulting Partner"
+        }
       ]
     }
-  ]
+  ],
+  "name": "Nicha Chinnapong",
+  "intro": [
+    "I’m Nicha Chinnapong, a multidisciplinary designer working across graphic, UX/UI, and editorial. I turn everyday ideas into engrossing design that solves a problem or answers a curiosity.",
+    "Through iteration, I make the familiar feel new, so every piece leaves people with something: a laugh, an insight, or a question."
+  ],
+  "nickname": "Pimmy",
+  "languages": [
+    {
+      "level": "Native",
+      "name": "Thai"
+    },
+    {
+      "level": "Upper intermediate",
+      "name": "English"
+    }
+  ],
+  "tools": [
+    {
+      "level": "Advanced",
+      "items": [
+        "Adobe Illustrator",
+        "Adobe Photoshop",
+        "Adobe InDesign",
+        "Procreate"
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "items": [
+        "Figma",
+        "Blender",
+        "Adobe Lightroom"
+      ]
+    },
+    {
+      "level": "Novice",
+      "items": [
+        "Adobe After Effects",
+        "Adobe Premiere Pro"
+      ]
+    }
+  ],
+  "portrait": "/uploads/about/portrait.jpg"
 }

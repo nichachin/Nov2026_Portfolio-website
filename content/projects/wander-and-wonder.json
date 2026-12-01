@@ -1,0 +1,649 @@
+{
+  "draft": false,
+  "archived": false,
+  "disciplines": "Community Design, Game Design, Illustration, Graphic Design",
+  "collaboration": [],
+  "thumbnail": {
+    "mode": "video",
+    "play": "always"
+  },
+  "gallery": [
+    {
+      "type": "images",
+      "ratio": 1.7952,
+      "play": 0.8,
+      "overlay": "rgba(42, 38, 28, 0.32)",
+      "logo": "/uploads/projects/wander-and-wonder/wander-and-wonder-logo.svg",
+      "logoWidth": 62.7,
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/hero/01-_MG_4193.jpg",
+          "alt": "Wander & Wonder: everyday moments in Benjasiri Park"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/hero/02-_MG_4211.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/hero/04-_MG_3982.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/hero/05-_MG_4178.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/hero/06-_MG_4192.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/hero/07-DSCF7072.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/hero/08-_MG_4143.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/hero/09-_MG_4165.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/hero/10-_MG_4014.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/activity-booklet.jpg",
+          "alt": "The activity booklet"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "heading": "Game play",
+      "body": "Each game in the booklet grew out of something we found in Benjasiri Park — its cats, its fallen flowers, its zones, its 18 sculptures and the everyday objects people leave behind. Every challenge sends players back out to find the real thing."
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/game/01-cover.jpg",
+          "alt": "Booklet cover: A Game of Discovery in Benjasiri Park"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/game/02-how-to-play.jpg",
+          "alt": "Bored at the park? How to play"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "small": true,
+      "heading": "1. Color Your Cat",
+      "body": "Fill in the blank cat outlines with the patterns of the cats you meet around the park, then give each one a name. Inspired by the park’s resident cats, napping on the benches and waiting for the gardeners at feeding time."
+    },
+    {
+      "type": "images",
+      "ratio": 2.3193,
+      "gap": 24,
+      "stack": true,
+      "widths": [
+        62.9,
+        18.55,
+        18.55
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/game/05-cats.jpg",
+          "alt": "Fill in the pattern of cats and name them"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/cat-on-bench.jpg",
+          "alt": "A white cat asleep on a park bench"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/feeding-the-cat.jpg",
+          "alt": "A gardener feeding a cat"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "small": true,
+      "heading": "2. Build Your Flower Bouquet",
+      "body": "Design your own bouquet or vase arrangement from fallen flowers collected around the park’s flower beds — no picking needed."
+    },
+    {
+      "type": "images",
+      "ratio": 2.3193,
+      "gap": 24,
+      "stack": true,
+      "widths": [
+        62.9,
+        18.55,
+        18.55
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/game/04-bouquet.jpg",
+          "alt": "Build your bouquet"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/flower-bed.jpg",
+          "alt": "Red flowers in a park flower bed"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/bouquet-from-fallen-flowers.jpg",
+          "alt": "A finished bouquet made from fallen flowers"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "small": true,
+      "heading": "3. Map & Match Crossword",
+      "body": "Explore the park, discover its different zones — the skate park, the lake, the ponds — and use what you find to complete the crossword."
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/game/07-crossword.jpg",
+          "alt": "Do you know all the areas in this park? Map and crossword"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "gap": 24,
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/skate-park.jpg",
+          "alt": "The skate park"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/lake-and-pyramid.jpg",
+          "alt": "The lake and the pyramid sculpture"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/pond.jpg",
+          "alt": "A family at the pond"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "small": true,
+      "heading": "4. Complete the Sculpture",
+      "body": "Benjasiri Park is home to 18 contemporary sculptures. Find them around the park and draw in their missing parts."
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/game/08-sculptures.jpg",
+          "alt": "Complete these broken sculptures"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "gap": 24,
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/seated-figure-sculpture.jpg",
+          "alt": "Bronze seated figure sculpture"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/white-flame-sculpture.jpg",
+          "alt": "White flame sculpture"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/dancers-sculpture.jpg",
+          "alt": "Dancers sculpture"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "small": true,
+      "heading": "5. Scavenger Bingo",
+      "body": "Search the park for everyday objects, people and details — a life jacket by the lake, a skateboard, a pigeon, a stroller — and cross them off to complete your bingo. Each square is drawn from something we found on site."
+    },
+    {
+      "type": "images",
+      "ratio": 1.5929,
+      "gap": 24,
+      "stack": true,
+      "widths": [
+        45.1,
+        27.45,
+        27.45
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/game/03-bingo.jpg",
+          "alt": "Can you spot them? Park bingo"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/life-jacket.jpg",
+          "alt": "A life jacket by the lake"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/skateboarders.jpg",
+          "alt": "Skateboarders at the skate park"
+        }
+      ]
+    },
+    {
+      "type": "slides",
+      "ratio": 3.4087,
+      "slides": [
+        {
+          "gap": 24,
+          "widths": [
+            45.1,
+            54.9
+          ],
+          "images": [
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/pigeon.jpg",
+              "alt": "Pigeon in Benjasiri Park"
+            },
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/pigeon-icon.svg",
+              "alt": "Pigeon icon",
+              "inset": [
+                18,
+                30,
+                38,
+                30
+              ],
+              "fit": "contain",
+              "label": "Pigeon"
+            }
+          ]
+        },
+        {
+          "gap": 24,
+          "widths": [
+            45.1,
+            54.9
+          ],
+          "images": [
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/pyramid-sculpture.jpg",
+              "alt": "Pyramid sculpture in Benjasiri Park"
+            },
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/pyramid-sculpture-icon.svg",
+              "alt": "Pyramid sculpture icon",
+              "inset": [
+                18,
+                30,
+                38,
+                30
+              ],
+              "fit": "contain",
+              "label": "Pyramid sculpture"
+            }
+          ]
+        },
+        {
+          "gap": 24,
+          "widths": [
+            45.1,
+            54.9
+          ],
+          "images": [
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/skateboard.jpg",
+              "alt": "Skateboard in Benjasiri Park"
+            },
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/skateboard-icon.svg",
+              "alt": "Skateboard icon",
+              "inset": [
+                18,
+                30,
+                38,
+                30
+              ],
+              "fit": "contain",
+              "label": "Skateboard"
+            }
+          ]
+        },
+        {
+          "gap": 24,
+          "widths": [
+            45.1,
+            54.9
+          ],
+          "images": [
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/centipede.jpg",
+              "alt": "Centipede in Benjasiri Park"
+            },
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/centipede-icon.svg",
+              "alt": "Centipede icon",
+              "inset": [
+                18,
+                30,
+                38,
+                30
+              ],
+              "fit": "contain",
+              "label": "Centipede"
+            }
+          ]
+        },
+        {
+          "gap": 24,
+          "widths": [
+            45.1,
+            54.9
+          ],
+          "images": [
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/stroller.jpg",
+              "alt": "Stroller in Benjasiri Park"
+            },
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/stroller-icon.svg",
+              "alt": "Stroller icon",
+              "inset": [
+                18,
+                30,
+                38,
+                30
+              ],
+              "fit": "contain",
+              "label": "Stroller"
+            }
+          ]
+        },
+        {
+          "gap": 24,
+          "widths": [
+            45.1,
+            54.9
+          ],
+          "images": [
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/wheelchair.jpg",
+              "alt": "Wheelchair in Benjasiri Park"
+            },
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/wheelchair-icon.svg",
+              "alt": "Wheelchair icon",
+              "inset": [
+                18,
+                30,
+                38,
+                30
+              ],
+              "fit": "contain",
+              "label": "Wheelchair"
+            }
+          ]
+        },
+        {
+          "gap": 24,
+          "widths": [
+            45.1,
+            54.9
+          ],
+          "images": [
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/water-bottle.jpg",
+              "alt": "Water bottle in Benjasiri Park"
+            },
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/water-bottle-icon.svg",
+              "alt": "Water bottle icon",
+              "inset": [
+                18,
+                30,
+                38,
+                30
+              ],
+              "fit": "contain",
+              "label": "Water bottle"
+            }
+          ]
+        },
+        {
+          "gap": 24,
+          "widths": [
+            45.1,
+            54.9
+          ],
+          "images": [
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/exercise-bars.jpg",
+              "alt": "Exercise bars in Benjasiri Park"
+            },
+            {
+              "src": "/uploads/projects/wander-and-wonder/park-objects/exercise-bars-icon.svg",
+              "alt": "Exercise bars icon",
+              "inset": [
+                18,
+                30,
+                38,
+                30
+              ],
+              "fit": "contain",
+              "label": "Exercise bars"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "small": true,
+      "heading": "6. Lost in Benjasiri",
+      "body": "A maze that turns the park into a puzzle: help Mr. Ben find his way to the sculpture, and see the hedge gardens from a new perspective."
+    },
+    {
+      "type": "images",
+      "ratio": 1.5929,
+      "gap": 24,
+      "stack": true,
+      "widths": [
+        45.1,
+        27.45,
+        27.45
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/game/06-maze.jpg",
+          "alt": "Help Mr. Ben find the way to the sculpture"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/hedge-garden-pyramid.jpg",
+          "alt": "The hedge garden around the pyramid sculpture"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/inspiration/golden-sculpture.jpg",
+          "alt": "The golden sculpture"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/playing-in-the-park.jpg"
+        }
+      ],
+      "ratio": 1.4662
+    },
+    {
+      "type": "video",
+      "src": "/uploads/projects/wander-and-wonder/benjasiri-documentary.mp4",
+      "poster": "/uploads/projects/wander-and-wonder/benjasiri-documentary-poster.jpg",
+      "caption": "Documentary: Benjasiri Park and the people who use it"
+    },
+    {
+      "type": "book",
+      "background": "black",
+      "pages": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-01.jpg",
+          "alt": "Shared Ground: findings from Benjasiri Park, cover"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-02.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-03.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-04.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-05.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-06.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-07.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-08.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-09.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-10.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-11.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-12.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-13.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-14.jpg"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/research-book/page-16.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/park/lake-pavilion.jpg",
+          "alt": "The lake and pavilion in Benjasiri Park, with the city behind"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "ratio": 1.4662,
+      "gap": 24,
+      "widths": [
+        50,
+        25,
+        25
+      ],
+      "stack": true,
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/park/golden-sculpture.jpg",
+          "alt": "Golden sculpture in the park"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/park/pyramid-sculpture.jpg",
+          "alt": "Pyramid sculpture"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/park/ring-sculpture.jpg",
+          "alt": "Ring sculpture"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/park-moments.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "gap": 24,
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/park/lawn.jpg",
+          "alt": "Families on the lawn"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/park/flowers.jpg",
+          "alt": "Flowers along the paths"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "ratio": 1.4662,
+      "gap": 24,
+      "widths": [
+        50,
+        25,
+        25
+      ],
+      "stack": true,
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/booklet-maze.jpg",
+          "alt": "Playing the booklet in the park"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/booklet-flower-collecting.jpg",
+          "alt": "The flower-collecting page"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/booklet-crossword.jpg",
+          "alt": "The crossword page"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "gap": 24,
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/park/steel-sculpture.jpg",
+          "alt": "Steel sculpture by the water"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/park/guardian-statue.jpg",
+          "alt": "Guardian statue in the garden"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/benjasiri-park.jpg"
+        }
+      ],
+      "ratio": 1.461
+    }
+  ],
+  "cover": "",
+  "title": "Wander & Wonder",
+  "description": "Wander & Wonder is a paper-based activity booklet made for Benjasiri Park in Bangkok. Visiting the park, talking with the people who use it and watching their routines, we found that teenagers from the nearby schools come after class but spend most of their time on their phones. The booklet turns the park itself into the game: a crossword, a maze, bingo, flower collecting and drawing the missing parts send players walking, looking closely and spotting details they would usually overlook, together with their friends.",
+  "year": 2026,
+  "deliverable": "Activity booklet, Research booklet, Logo, Icons, Documentary"
+}

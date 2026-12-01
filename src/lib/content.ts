@@ -9,15 +9,98 @@ import siteJson from '../../content/site.json';
 
 /* ---------- Types ---------- */
 
-export type ImageItem = { src: string; alt?: string; /** % of the column width; omit for auto */ width?: number };
+/** Which part of the image shows when it's cropped to its frame: focal point in % and zoom (≥ 1). */
+export type Crop = { x: number; y: number; zoom?: number };
+
+export type ImageItem = {
+  /** An image — or a short .mp4 / .webm, which plays silently on a loop like a GIF. */
+  src: string;
+  alt?: string;
+  /** % of the column width; omit for auto */
+  width?: number;
+  crop?: Crop;
+  /** Colour of the box around the image (shows where the image is inset, or behind a transparent one). */
+  background?: string;
+  /** Inset the image inside its box: [top, right, bottom, left] in % of the box's height / width. */
+  inset?: [number, number, number, number];
+  /** "contain" shows the whole image inside its box (icons, artwork) instead of cropping it to fill. */
+  fit?: 'cover' | 'contain';
+  /** A short label under the image, inside its box (e.g. an icon's name). */
+  label?: string;
+};
+
+/** One slide of a slideshow: images side by side, like an image row. */
+export type Slide = { images: ImageItem[]; widths?: number[]; gap?: number };
 
 export type GalleryBlock =
-  | { type: 'images'; images: ImageItem[] }
+  /** `widths`: optional % split for a row of 2+ images (set by dragging in /admin). Without it,
+   *  widths follow each image's proportions so nothing is cropped. Empty slots (src "") are ignored. */
+  /** `ratio`: fixed frame shape (width ÷ height) — of the image for a 1-image row, of the whole row
+   *  otherwise. Images crop to fill it (see `crop`). Omit for natural height. */
+  /** Art-directed extras (all optional): `gap` between images in px at the 824px design width (default 20);
+   *  `background` + `padding` ([top, right, bottom, left] px at 824) put the row on a coloured panel;
+   *  `specs` = label / value columns under the images, inside the panel;
+   *  `stack`: the first image fills the left, the others stack on top of each other on the right;
+   *  `play`: images take turns in one frame like a GIF, optionally under an `overlay` and a `logo`. */
+  | {
+      type: 'images';
+      images: ImageItem[];
+      widths?: number[];
+      ratio?: number;
+      gap?: number;
+      background?: string;
+      padding?: [number, number, number, number];
+      specs?: { label: string; value: string }[];
+      stack?: boolean;
+      /** Seconds per image: the row shows its images one at a time, on a loop (like a GIF). */
+      play?: number;
+      /** Colour laid over the images (e.g. "rgba(42,38,28,0.32)" to darken them under a logo). */
+      overlay?: string;
+      /** An image (e.g. a white logo) centred on top; `logoWidth` = its width in % of the row. */
+      logo?: string;
+      logoWidth?: number;
+    }
+  /** A heading and/or text between the images (e.g. to start a section). Blank lines split paragraphs. */
+  /** `small`: a smaller heading, for a sub-part of a section (e.g. one game). */
+  | { type: 'text'; heading?: string; body?: string; small?: boolean }
+  /** Slides that change with arrows / dots / swipe. `ratio` = frame shape (width ÷ height). */
+  | { type: 'slides'; slides: Slide[]; ratio?: number }
   | { type: 'video'; src: string; poster?: string; caption?: string }
-  | { type: 'book'; pages: ImageItem[]; background?: string };
+  /** `zoom`: page size in % (100 = fit the dark frame); above 100 the page is enlarged and cropped by the frame. */
+  | { type: 'book'; pages: ImageItem[]; background?: string; zoom?: number };
 
 export type CategoryId = 'graphic-design' | 'illustration' | 'editorial' | 'ux-ui' | 'others';
-export type CardMode = 'shuffle' | 'video' | 'book' | 'static';
+
+/**
+ * What the card thumbnail does:
+ *  - still:     just the cover, no animation
+ *  - slideshow: plays through images like a GIF (your picks, or auto-picked from the gallery)
+ *  - gif:       your own ready-made GIF (or short MP4/WebM)
+ *  - video:     the project's video
+ *  - book:      flips through the book pages
+ */
+export type ThumbMode = 'still' | 'slideshow' | 'gif' | 'video' | 'book';
+
+type RawThumbnail = {
+  mode?: ThumbMode | 'auto';
+  /** Slideshow images, in order. Empty = auto-pick gallery images that suit the card's shape. */
+  images?: string[] | string;
+  /** Ready-made GIF / MP4 / WebM for mode "gif". */
+  gif?: string;
+  /** hover = plays while hovered (in view on touch screens); always = plays whenever on screen. */
+  play?: 'hover' | 'always';
+  /** Seconds each slideshow image / book page stays up. */
+  speed?: number;
+};
+
+export type Thumbnail = {
+  mode: ThumbMode;
+  images: string[];
+  gif?: string;
+  play: 'hover' | 'always';
+  /** milliseconds per frame */
+  frameMs: number;
+};
 
 type RawProject = {
   title: string;
@@ -30,17 +113,19 @@ type RawProject = {
   cover?: string;
   /** Manual override. Leave empty to auto-categorize. */
   categories?: CategoryId[];
-  cardMode?: CardMode | 'auto';
+  thumbnail?: RawThumbnail;
   order?: number;
   draft?: boolean;
+  /** Taken off the website but kept in /admin (its "Archive" list). */
+  archived?: boolean;
   gallery?: GalleryBlock[];
 };
 
-export type Project = Omit<RawProject, 'categories' | 'cardMode' | 'gallery' | 'cover'> & {
+export type Project = Omit<RawProject, 'categories' | 'thumbnail' | 'gallery' | 'cover'> & {
   slug: string;
   cover: string;
   categories: CategoryId[];
-  cardMode: CardMode;
+  thumbnail: Thumbnail;
   gallery: GalleryBlock[];
 };
 
@@ -50,7 +135,7 @@ export const CATEGORIES: { id: CategoryId; label: string }[] = [
   { id: 'graphic-design', label: 'Graphic Design' },
   { id: 'illustration', label: 'Illustration' },
   { id: 'editorial', label: 'Editorial' },
-  { id: 'ux-ui', label: 'UX/UI Design' },
+  { id: 'ux-ui', label: 'Web Design' },
   { id: 'others', label: 'Others' },
 ];
 
@@ -70,26 +155,51 @@ export function autoCategorize(p: Pick<RawProject, 'disciplines' | 'deliverable'
 
 /* ---------- Card behaviour ---------- */
 
-function autoCardMode(p: RawProject): CardMode {
+function autoThumbMode(p: RawProject): ThumbMode {
   const gallery = p.gallery ?? [];
+  if (p.thumbnail?.images?.length) return 'slideshow';
   if (gallery.some((b) => b.type === 'video')) return 'video';
   if (gallery.some((b) => b.type === 'book')) return 'book';
-  if (/brand|identity/i.test(`${p.disciplines} ${p.deliverable ?? ''}`)) return 'shuffle';
-  return 'static';
+  if (/brand|identity/i.test(`${p.disciplines} ${p.deliverable ?? ''}`)) return 'slideshow';
+  return 'still';
+}
+
+function normalizeThumbnail(raw: RawProject): Thumbnail {
+  const t = raw.thumbnail ?? {};
+  let mode = t.mode && t.mode !== 'auto' ? t.mode : autoThumbMode(raw);
+  if (mode === 'gif' && !t.gif) mode = 'still';
+  const images = (Array.isArray(t.images) ? t.images : t.images ? [t.images] : []).filter(Boolean);
+  const fallbackMs = mode === 'book' ? 900 : 420;
+  return {
+    mode,
+    images,
+    gif: t.gif || undefined,
+    play: t.play === 'always' ? 'always' : 'hover',
+    frameMs: t.speed && t.speed > 0 ? Math.max(80, Math.round(t.speed * 1000)) : fallbackMs,
+  };
 }
 
 export function galleryImages(p: Project): string[] {
   const out: string[] = [];
   for (const b of p.gallery) {
     if (b.type === 'images') b.images.forEach((i) => out.push(i.src));
+    if (b.type === 'slides') b.slides.forEach((sl) => sl.images.forEach((i) => out.push(i.src)));
     if (b.type === 'book') b.pages.forEach((i) => out.push(i.src));
   }
-  return out;
+  return out.filter((src) => src && !isMotion(src));
+}
+
+/** A video file used in place of an image (plays like a GIF). */
+export const isMotion = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
+
+export function bookZoom(p: Project): number {
+  const book = p.gallery.find((b): b is Extract<GalleryBlock, { type: 'book' }> => b.type === 'book');
+  return book?.zoom && book.zoom > 0 ? book.zoom : 100;
 }
 
 export function bookPages(p: Project): string[] {
   const book = p.gallery.find((b): b is Extract<GalleryBlock, { type: 'book' }> => b.type === 'book');
-  return book ? book.pages.map((pg) => pg.src) : [];
+  return book ? book.pages.map((pg) => pg.src).filter(Boolean) : [];
 }
 
 export function firstVideo(p: Project) {
@@ -102,23 +212,53 @@ const modules = import.meta.glob<RawProject>('../../content/projects/*.json', { 
 
 function normalize(path: string, raw: RawProject): Project {
   const slug = path.split('/').pop()!.replace(/\.json$/, '');
-  const gallery = raw.gallery ?? [];
+  // Drop empty slots / blocks left in the admin's layout editor.
+  const gallery = (raw.gallery ?? [])
+    .map((b): GalleryBlock => {
+      if (b.type === 'images') {
+        const keep = b.images.map((im, i) => [im, b.widths?.[i]] as const).filter(([im]) => im?.src);
+        const widths = b.widths && b.widths.length === b.images.length ? keep.map(([, w]) => w ?? 0) : undefined;
+        return { ...b, images: keep.map(([im]) => im), widths: widths && widths.length > 1 ? widths : undefined };
+      }
+      if (b.type === 'book') return { ...b, pages: (b.pages ?? []).filter((pg) => pg?.src) };
+      if (b.type === 'slides')
+        return {
+          ...b,
+          slides: (b.slides ?? [])
+            .map((sl) => ({ ...sl, images: (sl.images ?? []).filter((im) => im?.src) }))
+            .filter((sl) => sl.images.length),
+        };
+      return b;
+    })
+    .filter((b) =>
+      b.type === 'images'
+        ? b.images.length
+        : b.type === 'book'
+          ? b.pages.length
+          : b.type === 'slides'
+            ? b.slides.length
+            : b.type === 'text'
+              ? !!(b.heading?.trim() || b.body?.trim())
+              : !!b.src,
+    );
   const firstImage =
-    gallery.flatMap((b) => (b.type === 'images' ? b.images : b.type === 'book' ? b.pages : [])).at(0)?.src ?? '';
-  const mode = raw.cardMode && raw.cardMode !== 'auto' ? raw.cardMode : autoCardMode(raw);
+    gallery
+      .flatMap((b) => (b.type === 'images' ? b.images : b.type === 'book' ? b.pages : b.type === 'slides' ? b.slides[0].images : []))
+      .find((im) => !isMotion(im.src))?.src ?? '';
+  const thumbnail = normalizeThumbnail(raw);
   return {
     ...raw,
     slug,
-    cover: raw.cover || firstImage,
+    cover: raw.cover || thumbnail.images[0] || firstImage,
     categories: raw.categories?.length ? raw.categories : autoCategorize(raw),
-    cardMode: mode,
+    thumbnail,
     gallery,
   };
 }
 
 export const projects: Project[] = Object.entries(modules)
   .map(([path, raw]) => normalize(path, raw))
-  .filter((p) => !p.draft)
+  .filter((p) => !p.draft && !p.archived)
   .sort((a, b) => b.year - a.year || (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title));
 
 export const projectBySlug = (slug: string) => projects.find((p) => p.slug === slug);
@@ -126,9 +266,11 @@ export const projectBySlug = (slug: string) => projects.find((p) => p.slug === s
 /* ---------- Pages ---------- */
 
 export type HomeContent = {
+  /** Big line at the top of the landing page */
+  headline?: string;
   intro: string[];
   selectedHeading?: string;
-  selected: { items: { project: string; height: number; width?: number }[] }[];
+  selected: { items: { project: string; width?: number }[] }[];
 };
 export const home = homeJson as HomeContent;
 
@@ -138,10 +280,12 @@ export type AboutContent = {
   intro: string[];
   portrait?: string;
   skills: string[];
-  software: string[];
-  languages: string[];
+  /** Tools grouped by level, e.g. Advanced: Illustrator, Photoshop… */
+  tools: { level: string; items: string[] }[];
+  languages: { name: string; level?: string }[];
   education: { years: string; school: string; detail?: string }[];
-  experience: { year: string; roles: { company: string; role: string }[] }[];
+  /** `where` is shown as written (e.g. "at Sauce Branding"); `link` makes it clickable. */
+  experience: { year: string; roles: { role: string; type?: string; where?: string; link?: string }[] }[];
 };
 export const about = aboutJson as AboutContent;
 
@@ -150,6 +294,30 @@ export type SiteContent = {
   phone: string;
   email: string;
   website: string;
-  socials: { label: string; url: string }[];
+  /** Paste a full profile link or just the username/handle for each platform (empty = hidden). */
+  socials: { linkedin?: string; facebook?: string; instagram?: string };
 };
 export const site = siteJson as SiteContent;
+
+const SOCIAL_PLATFORMS = [
+  { key: 'linkedin', label: 'LinkedIn', base: 'https://www.linkedin.com/in/' },
+  { key: 'facebook', label: 'Facebook', base: 'https://www.facebook.com/' },
+  { key: 'instagram', label: 'Instagram', base: 'https://www.instagram.com/' },
+] as const;
+
+/** Turns whatever was pasted (full link, "www.…", "@handle" or "handle") into a profile URL. */
+function profileUrl(value: string | undefined, base: string): string {
+  const v = (value ?? '').trim();
+  if (!v) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^(www\.)?[a-z0-9-]+\.[a-z]{2,}\//i.test(v)) return `https://${v}`;
+  return base + v.replace(/^@/, '').replace(/^\/+|\/+$/g, '');
+}
+
+/** Social links for the footer and About page: only platforms with a link, then Gmail. */
+export const socialLinks: { label: string; url: string; external: boolean }[] = [
+  ...SOCIAL_PLATFORMS.map((p) => ({ label: p.label, url: profileUrl(site.socials?.[p.key], p.base), external: true })).filter(
+    (s) => s.url,
+  ),
+  ...(site.email ? [{ label: 'Gmail', url: `mailto:${site.email}`, external: false }] : []),
+];

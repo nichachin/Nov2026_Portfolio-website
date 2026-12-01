@@ -2,6 +2,16 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import './styles/global.css';
+import './styles/facet.css';
+import './styles/button.css';
+import './styles/underline.css';
+import { applyTypography } from './lib/typography';
+import { installUnderlineRun } from './lib/underline';
+
+// Text sizes / weights chosen in /admin → Typography
+applyTypography();
+// Click → the underline runs (styles/underline.css)
+installUnderlineRun();
 import App from './App';
 import HomePage from './pages/HomePage';
 import ProjectsPage from './pages/ProjectsPage';

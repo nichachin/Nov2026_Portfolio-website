@@ -3,7 +3,7 @@
 
 backend:
   name: github
-  repo: nichachi/Nov2026_Portfolio-website
+  repo: nichachin/Nov2026_Portfolio-website
   branch: main
 
 # `npm run cms` + `npm run dev`, then open http://localhost:5173/admin/ to edit locally without logging in.
@@ -30,18 +30,26 @@ collections:
     delete: true
     slug: '{{slug}}'
     identifier_field: title
-    summary: '{{title}} — {{year}}'
+    # Archived projects live in the "Archive" collection below (same files, archived: true).
+    filter: { field: archived, value: false }
+    # ({{year}} alone means the entry's date in Decap; fields.year is the Year field.)
+    summary: '{{title}} — {{fields.year}}'
     sortable_fields: ['year', 'title']
-    media_folder: /public/uploads/projects
-    public_folder: /uploads/projects
-    fields:
+    # The image layout editor below is its own preview, so the side preview is off for more room.
+    editor: { preview: false }
+    media_folder: /public/uploads/projects/{{slug}}
+    public_folder: /uploads/projects/{{slug}}
+    fields: &project_fields
       - { name: title, label: Title, widget: string }
       - { name: titleNote, label: 'Title note (small grey text, e.g. "(unofficial)")', widget: string, required: false }
       - name: disciplines
         label: Disciplines
         widget: string
         hint: 'Shown under the title and on cards, e.g. "Brand Identity, Illustration". Also used to auto-categorize.'
-      - { name: description, label: Description, widget: text }
+      - name: description
+        label: Description
+        widget: ai-text
+        hint: '✦ AI rewrite gives three options from your text (or rough notes); nothing changes until you click "Use this".'
       - { name: year, label: Year, widget: number, value_type: int }
       - { name: deliverable, label: Deliverable, widget: string, required: false }
       - name: collaboration
@@ -50,10 +58,52 @@ collections:
         required: false
         field: { name: name, label: Name, widget: string }
       - name: cover
-        label: Cover image (cards)
+        label: Cover image (card at rest)
         widget: image
         required: false
-        hint: Leave empty to use the first gallery image.
+        hint: Shown on the card when it isn't playing, and sets the card's shape. Leave empty to use the first slideshow image or the first gallery image.
+      - name: thumbnail
+        label: Card thumbnail
+        widget: object
+        collapsed: false
+        hint: What the card does on the Projects page, landing and "Other projects".
+        fields:
+          - name: mode
+            label: Type
+            widget: select
+            default: auto
+            options:
+              - { label: 'Automatic (brand identity → slideshow, video → plays, book → flips, else still)', value: auto }
+              - { label: 'Still image — no animation', value: still }
+              - { label: 'Slideshow made from my images (plays like a GIF)', value: slideshow }
+              - { label: 'My own GIF (or short .mp4 / .webm)', value: gif }
+              - { label: 'Play the project video', value: video }
+              - { label: 'Flip through the book pages', value: book }
+          - name: images
+            label: Slideshow images
+            widget: image-list
+            required: false
+            hint: 'For "Slideshow": the images that play, in order. Leave empty and the site picks gallery images that suit the card shape.'
+          - name: gif
+            label: GIF / video file
+            widget: file
+            required: false
+            hint: 'For "My own GIF". Tip: an .mp4 looks sharper and loads ~10× faster than the same GIF.'
+          - name: play
+            label: When it plays
+            widget: select
+            default: hover
+            options:
+              - { label: 'On hover (on phones: when scrolled into view)', value: hover }
+              - { label: 'All the time (while on screen; pauses when hovered)', value: always }
+          - name: speed
+            label: Seconds per image (slideshow / book)
+            widget: number
+            value_type: float
+            min: 0.1
+            step: 0.1
+            required: false
+            hint: Leave empty for the default (0.4 s slideshow, 0.9 s book).
       - name: categories
         label: Categories (optional override)
         widget: select
@@ -66,90 +116,66 @@ collections:
           - { label: Editorial, value: editorial }
           - { label: UX/UI Design, value: ux-ui }
           - { label: Others, value: others }
-      - name: cardMode
-        label: Card hover behaviour
-        widget: select
-        default: auto
-        options:
-          - { label: 'Automatic (video → plays, book → flips, brand identity → shuffles)', value: auto }
-          - { label: Shuffle through images, value: shuffle }
-          - { label: Play video, value: video }
-          - { label: Flip book pages, value: book }
-          - { label: Cover only, value: static }
       - { name: order, label: 'Order (same year: lower comes first)', widget: number, value_type: int, required: false }
       - { name: draft, label: 'Hidden (draft)', widget: boolean, default: false, required: false }
+      - name: archived
+        label: Archived
+        widget: boolean
+        default: false
+        required: false
+        hint: On = taken off the website (page, cards, landing) and moved to "Archive" here. Turn off to bring it back.
       - name: gallery
-        label: Gallery
-        label_singular: block
-        widget: list
-        types:
-          - label: Image row
-            name: images
-            widget: object
-            summary: '{{fields.images}}'
-            fields:
-              - name: images
-                label: Images
-                label_singular: image
-                widget: list
-                hint: 1 image = full width. 2–3 images sit side by side at the same height.
-                fields:
-                  - { name: src, label: Image, widget: image }
-                  - { name: alt, label: Description (for screen readers), widget: string, required: false }
-                  - { name: width, label: 'Width % (optional, for a smaller single image)', widget: number, required: false }
-          - label: Video
-            name: video
-            widget: object
-            fields:
-              - { name: src, label: Video file (.mp4), widget: file }
-              - { name: poster, label: Poster image, widget: image, required: false }
-              - { name: caption, label: Caption, widget: string, required: false }
-          - label: Book (flip through pages)
-            name: book
-            widget: object
-            fields:
-              - { name: background, label: Background colour, widget: string, default: black }
-              - name: pages
-                label: Pages
-                label_singular: page
-                widget: list
-                fields:
-                  - { name: src, label: Page, widget: image }
-                  - { name: alt, label: Description, widget: string, required: false }
+        label: Images (page layout)
+        widget: gallery-layout
+        required: false
+        hint: >
+          Laid out like the project page. ⊕ = choose or upload an image · drag the blue handle between
+          images to change the split (double-click = auto) · drag a single image's right edge to make it
+          narrower · drag an image onto another slot to swap · hover a row for move / add column / delete.
+
+  - name: archive
+    label: Archive
+    label_singular: Archived project
+    description: >
+      Projects taken off the website but kept here. Open one and turn "Archived" off to put it back on the site.
+    folder: content/projects
+    extension: json
+    format: json
+    create: false
+    delete: true
+    slug: '{{slug}}'
+    identifier_field: title
+    filter: { field: archived, value: true }
+    summary: '{{title}} — {{fields.year}}'
+    sortable_fields: ['year', 'title']
+    editor: { preview: false }
+    media_folder: /public/uploads/projects/{{slug}}
+    public_folder: /uploads/projects/{{slug}}
+    fields: *project_fields
 
   - name: pages
     label: Pages
+    # These are forms (text, lists, settings); the side preview only showed raw values.
+    editor: { preview: false }
     files:
       - name: home
         label: Home
         file: content/home.json
         format: json
         fields:
+          - { name: headline, label: Headline (big line at the top), widget: string, required: false }
           - name: intro
             label: Intro paragraphs
             widget: list
             hint: Wrap words in **double asterisks** to make them bold.
             field: { name: paragraph, label: Paragraph, widget: text }
           - { name: selectedHeading, label: Selected projects heading, widget: string, default: Selected Projects }
+          # Visual editor (public/admin/selected-widget.js): rows of cards like the landing page —
+          # drag to reorder, drag a card's right edge for a fixed width, ⊕ / tray to add projects.
+          # Saves [{ items: [{ project: <slug>, width?: px }] }].
           - name: selected
-            label: Selected projects (rows)
-            label_singular: row
-            widget: list
-            fields:
-              - name: items
-                label: Cards in this row
-                label_singular: card
-                widget: list
-                fields:
-                  - name: project
-                    label: Project
-                    widget: relation
-                    collection: projects
-                    search_fields: [title]
-                    value_field: '{{slug}}'
-                    display_fields: [title]
-                  - { name: height, label: Card height (px on desktop), widget: number, value_type: int, default: 531 }
-                  - { name: width, label: 'Fixed width (px, optional)', widget: number, value_type: int, required: false }
+            label: Selected projects
+            widget: selected-layout
 
       - name: about
         label: About
@@ -161,8 +187,22 @@ collections:
           - { name: intro, label: Intro paragraphs, widget: list, field: { name: paragraph, label: Paragraph, widget: text } }
           - { name: portrait, label: Portrait, widget: image, media_folder: /public/uploads/about, public_folder: /uploads/about }
           - { name: skills, label: Skills, widget: list, field: { name: skill, label: Skill, widget: string } }
-          - { name: software, label: Software, widget: list, field: { name: item, label: Software, widget: string } }
-          - { name: languages, label: Languages, widget: list, field: { name: language, label: Language, widget: string } }
+          - name: tools
+            label: Tools (grouped by level)
+            label_singular: level
+            widget: list
+            summary: '{{fields.level}}'
+            fields:
+              - { name: level, label: 'Level (e.g. Advanced)', widget: string }
+              - { name: items, label: Tools, widget: list, field: { name: item, label: Tool, widget: string } }
+          - name: languages
+            label: Languages
+            label_singular: language
+            widget: list
+            summary: '{{fields.level}} — {{fields.name}}'
+            fields:
+              - { name: level, label: 'Level (e.g. Native)', widget: string, required: false }
+              - { name: name, label: Language, widget: string }
           - name: education
             label: Education
             widget: list
@@ -180,10 +220,774 @@ collections:
               - name: roles
                 label: Roles
                 widget: list
-                summary: '{{fields.company}} — {{fields.role}}'
+                summary: '{{fields.role}} — {{fields.where}}'
                 fields:
-                  - { name: company, label: Company, widget: string }
-                  - { name: role, label: Role, widget: string }
+                  - { name: role, label: 'Role (e.g. Graphic Designer)', widget: string }
+                  - { name: type, label: 'Type (e.g. Internship, Freelance, Part-time)', widget: string, required: false }
+                  - { name: where, label: 'Where (shown as written, e.g. "at Sauce Branding")', widget: string, required: false }
+                  - { name: link, label: 'Link (optional, e.g. /projects/commba-in or https://…)', widget: string, required: false }
+
+      - name: typography
+        label: Typography
+        file: content/typography.json
+        format: json
+        description: Text size and weight for each kind of text. Only the sizes and weights used in the Figma file can be chosen. On phones, the big headings scale down in proportion.
+        fields:
+          - name: landing
+            label: Landing page
+            widget: object
+            collapsed: true
+            fields:
+              - name: headline
+                label: 'Headline'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 64
+                    options:
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                      - { label: '64 px', value: 64 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: intro
+                label: 'Intro paragraphs'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 18
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: sectionHeading
+                label: 'Section headings ("Selected Projects", "Other projects")'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 20
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+          - name: cards
+            label: Project cards
+            widget: object
+            collapsed: true
+            fields:
+              - name: title
+                label: 'Card title'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 18
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 500
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: year
+                label: 'Card year'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 500
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: disciplines
+                label: 'Card disciplines'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+          - name: project
+            label: Project pages
+            widget: object
+            collapsed: true
+            fields:
+              - name: title
+                label: 'Project title'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 42
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 500
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: titleNote
+                label: 'Title note ("(unofficial)")'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 18
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: disciplines
+                label: 'Disciplines under the title'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 16
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: description
+                label: 'Description'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: details
+                label: 'Year / Deliverable / Collaboration'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: caption
+                label: 'Video captions'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+          - name: about
+            label: About page
+            widget: object
+            collapsed: true
+            fields:
+              - name: name
+                label: 'Name'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 42
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 500
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: nickname
+                label: 'Nickname'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 32
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: intro
+                label: 'Intro paragraphs'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: contact
+                label: 'Contact + social links'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: sectionHeading
+                label: 'Section headings ("Skills", "Education"…)'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 16
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 600
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: text
+                label: 'Years, schools, roles'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 500
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: list
+                label: 'List items (Skills, Tools, Language)'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: subheading
+                label: 'Level headings ("Advanced", "Native")'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 600
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: secondary
+                label: 'Secondary lines ("at Sauce Branding", programme)'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+          - name: footer
+            label: Footer
+            widget: object
+            collapsed: true
+            fields:
+              - name: heading
+                label: 'Name + "Get in touch"'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 32
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: lede
+                label: 'Line under Get in touch'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 16
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: text
+                label: 'Contact, socials, field labels, messages'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+          - name: interface
+            label: Navigation & buttons
+            widget: object
+            collapsed: true
+            fields:
+              - name: nav
+                label: 'Nav links'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: breadcrumb
+                label: 'Breadcrumb'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: buttons
+                label: 'Buttons (Send)'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 14
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
+              - name: filter
+                label: 'Projects page menu (Category list)'
+                widget: object
+                summary: '{{fields.size}} px · {{fields.weight}}'
+                fields:
+                  - name: size
+                    label: Size
+                    widget: select
+                    default: 18
+                    options:
+                      - { label: '14 px', value: 14 }
+                      - { label: '16 px', value: 16 }
+                      - { label: '18 px', value: 18 }
+                      - { label: '20 px', value: 20 }
+                      - { label: '24 px', value: 24 }
+                      - { label: '32 px', value: 32 }
+                      - { label: '42 px', value: 42 }
+                      - { label: '48 px', value: 48 }
+                  - name: weight
+                    label: Weight (the current category is always SemiBold)
+                    widget: select
+                    default: 400
+                    options:
+                      - { label: 'Regular (400)', value: 400 }
+                      - { label: 'Medium (500)', value: 500 }
+                      - { label: 'SemiBold (600)', value: 600 }
 
       - name: site
         label: Contact & socials
@@ -195,9 +999,11 @@ collections:
           - { name: email, label: Email, widget: string }
           - { name: website, label: Website, widget: string }
           - name: socials
-            label: Social links
-            widget: list
-            summary: '{{fields.label}}'
+            label: Social profiles
+            widget: object
+            collapsed: false
+            hint: 'Paste the link to your profile (or just your username). Leave a box empty to hide that platform. Gmail uses the email above.'
             fields:
-              - { name: label, label: Label, widget: string }
-              - { name: url, label: 'URL (leave empty to show as plain text)', widget: string, required: false }
+              - { name: linkedin, label: LinkedIn, widget: string, required: false, hint: 'e.g. https://www.linkedin.com/in/your-name' }
+              - { name: facebook, label: Facebook, widget: string, required: false, hint: 'e.g. https://www.facebook.com/your.name' }
+              - { name: instagram, label: Instagram, widget: string, required: false, hint: 'e.g. https://www.instagram.com/pimyn__ — or just pimyn__' }

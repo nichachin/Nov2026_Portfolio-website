@@ -1,0 +1,54 @@
+/* Custom cursor (components/Cursor.tsx) */
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483000; /* above the intro, nav and image viewer */
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+
+.cursor.is-visible {
+  opacity: 1;
+}
+
+.cursor__shape {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px; /* hotspot = the shape's centre */
+  background: var(--color-blue);
+  /* The octagon (Portfolio_cursor.svg) as 9 points: the 9th sits flat in the
+     middle of the bottom edge, so it can grow into a new corner (below). */
+  clip-path: polygon(29.29% 0%, 70.71% 0%, 100% 29.29%, 100% 70.71%, 70.71% 100%, 50% 100%, 29.29% 100%, 0% 70.71%, 0% 29.29%);
+  transition:
+    transform 0.3s var(--ease-out),
+    clip-path 0.3s var(--ease-out);
+}
+
+/* Over something clickable: 20 → 28px, and a regular 9-sided shape */
+.cursor.is-active .cursor__shape {
+  transform: scale(1.4);
+  clip-path: polygon(32.64% 0.76%, 67.36% 0.76%, 93.97% 23.08%, 100% 57.29%, 82.64% 87.36%, 50% 99.24%, 17.36% 87.36%, 0% 57.29%, 6.03% 23.08%);
+}
+
+.cursor.is-down .cursor__shape {
+  transform: scale(0.8);
+}
+
+.cursor.is-active.is-down .cursor__shape {
+  transform: scale(1.2);
+}
+
+/* The octagon replaces the system pointer; text fields keep their I-beam. */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+html.has-cursor :is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button']), textarea, [contenteditable='true']) {
+  cursor: text !important;
+}

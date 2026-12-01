@@ -1,0 +1,100 @@
+/*
+ * Text buttons & links (after benditomockup.com).
+ *
+ *  - Hover: the text turns blue. No underline.
+ *  - Click: the underline runs.
+ *      · Things that become the current one (the page in the nav, a category
+ *        in the Projects menu): the line runs in from the left and stays; the
+ *        previous one's line runs out to the right at the same time.
+ *      · Everything else (breadcrumb, contact links, Send, Fit …): the line
+ *        runs through once — in from the left, out to the right
+ *        (.is-running, added on click by lib/underline.ts).
+ *  - Links inside text (.ul-on, About workplace links) stay underlined.
+ *
+ * The underline is a 1px line painted as a background so it can move.
+ * Exceptions to the blue: the nav is blended with `difference`, so it uses blue's
+ * inverse (#ed7b00), which the blend turns back into blue over the page; the blue
+ * footer keeps white text (blue would vanish).
+ *
+ * Opt in with the classes .ul / .ul-on, or add a selector to the lists below.
+ */
+
+:is(
+    .ul,
+    .ul-on,
+    .nav__links a,
+    .crumbs a,
+    .footer__contact a,
+    .footer__socials a,
+    .about__contact a,
+    .about__where a,
+    .btn__label,
+    .lightbox__fit span
+  ) {
+  text-decoration: none;
+  padding-bottom: 2px;
+  /* at rest: no line, anchored right — so a line that's taken away runs out to the right */
+  background: linear-gradient(currentColor, currentColor) no-repeat right bottom / 0% 1px;
+  transition:
+    background-size 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+    color 0.25s ease;
+}
+
+/* ---------- hover: blue ---------- */
+
+:is(.ul, .ul-on, .crumbs a, .about__contact a, .about__where a, .filter:not([aria-pressed='true'])):hover,
+.lightbox__fit:hover:not(:disabled) span {
+  color: var(--color-blue);
+}
+
+.nav__links a:hover {
+  color: #ed7b00; /* = blue after the nav's difference blend over the white page */
+}
+
+/* ---------- current / selected: underlined (runs in from the left when chosen) ---------- */
+
+.nav__links a.active {
+  background-position: left bottom;
+  background-size: 100% 1px;
+}
+
+/* Links inside text: always underlined */
+:is(.ul-on, .about__where a) {
+  background-size: 100% 1px;
+  transition: color 0.25s ease;
+}
+
+/* ---------- click on anything else: the line runs through once ---------- */
+
+.is-running {
+  animation: underline-run 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@keyframes underline-run {
+  0% {
+    background-position: left bottom;
+    background-size: 0% 1px;
+  }
+  50% {
+    background-position: left bottom;
+    background-size: 100% 1px;
+  }
+  50.01% {
+    background-position: right bottom;
+    background-size: 100% 1px;
+  }
+  100% {
+    background-position: right bottom;
+    background-size: 0% 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.ul, .ul-on, .nav__links a, .crumbs a, .footer__contact a, .footer__socials a, .about__contact a, .about__where a, .btn__label, .lightbox__fit span) {
+    transition: color 0.25s ease;
+  }
+
+  .is-running {
+    animation: none;
+  }
+}

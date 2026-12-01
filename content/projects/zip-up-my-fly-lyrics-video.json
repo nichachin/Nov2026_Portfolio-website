@@ -1,0 +1,20 @@
+{
+  "draft": false,
+  "archived": false,
+  "disciplines": "Motion Graphic, Illustration",
+  "titleNote": "(Unofficial)",
+  "thumbnail": {
+    "mode": "video",
+    "play": "always"
+  },
+  "gallery": [
+    {
+      "type": "video",
+      "src": "/uploads/projects/zip-up-my-fly-lyrics-video/zip-up-my-fly_pimmy_final.mp4"
+    }
+  ],
+  "title": "Zip Up My Fly Lyrics Video",
+  "description": "A motion lyrics video based on the narrative and lyrics of Zip Up My Fly by Malcolm Todd. The project translates the song’s playful character into a visual experience through kinetic typography, dynamic transitions, and rhythmic compositions. Each visual element is designed to complement the lyrics and flow of the music, using movement and typography to communicate the song’s narrative. The video explores how motion and visual storytelling can bring music to life.",
+  "year": 2026,
+  "deliverable": "Motion Graphic"
+}

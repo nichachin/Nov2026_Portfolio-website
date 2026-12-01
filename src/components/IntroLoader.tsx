@@ -4,14 +4,14 @@ import { markIntroDone, prefersReducedMotion } from '../lib/intro';
 import './IntroLoader.css';
 
 /*
- * Loading screen (brief 1.1): the n/cha. glyphs drop in one by one with the
- * "i" standing upright. Once every glyph is in, the i wobbles, loses its
- * balance and tips over into its slanted resting pose from the logo. The logo
- * then flies into the nav bar and the page is revealed.
+ * Loading screen (brief 1.1): the n/cha. glyphs are typed out one by one
+ * (no cursor), the "i" standing upright. After a beat the i falls into its
+ * slanted resting pose under gravity, with one small bounce. The logo
+ * (280px wide) then flies into the nav bar and the page is revealed.
  * Plays once per browser session, only when entering on the home page.
  */
 const SEEN_KEY = 'nicha:intro-seen';
-const PLAY_MS = 2750;
+const PLAY_MS = 2450;
 const EXIT_MS = 750;
 
 type Phase = 'play' | 'exit' | 'done';

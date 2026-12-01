@@ -1,3 +1,5 @@
+import './Logo.css';
+
 /*
  * The n/cha. logo as inline SVG so each glyph can be animated on its own.
  * Paths come straight from src/assets/logo.svg (Figma "Layer_1"), in reading order.

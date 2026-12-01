@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { ImageItem } from '../lib/content';
 import { img, srcSet } from '../lib/image';
 import arrowLeft from '../assets/icons/arrow-left.svg';
@@ -7,22 +7,29 @@ import './BookViewer.css';
 
 /*
  * Brief 3.2 / Figma 241:6175: a book shown one page at a time on a dark spread.
- * Left / right arrows (or arrow keys, or a swipe) turn the page; the dots jump
- * straight to a page.
+ * Left / right arrows (or arrow keys, or a swipe) change the page; the dots jump
+ * straight to a page. Pages simply swap (no page-turn effect); they're preloaded
+ * so each change is instant.
  */
-type Props = { pages: ImageItem[]; background?: string; title: string };
+type Props = { pages: ImageItem[]; background?: string; zoom?: number; title: string; onOpen?: (page: number) => void };
 
-export default function BookViewer({ pages, background = 'black', title }: Props) {
+export default function BookViewer({ pages, background = 'black', zoom = 100, title, onOpen }: Props) {
   const [index, setIndex] = useState(0);
-  const [dir, setDir] = useState<'next' | 'prev'>('next');
   const swipe = useRef<number | null>(null);
+  const press = useRef<number | null>(null); // to tell a click (open) from a swipe
   const multi = pages.length > 1;
+
+  // Warm the cache so swapping pages never shows a blank frame.
+  useEffect(() => {
+    pages.forEach((p) => {
+      const im = new Image();
+      im.src = img(p.src, 1400);
+    });
+  }, [pages]);
 
   const go = (to: number) => {
     const next = (to + pages.length) % pages.length;
-    if (next === index) return;
-    setDir(to > index ? 'next' : 'prev');
-    setIndex(next);
+    if (next !== index) setIndex(next);
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -56,8 +63,14 @@ export default function BookViewer({ pages, background = 'black', title }: Props
     >
       <div className="book__stage">
         <img
-          key={index}
-          className={`book__page book__page--${dir}`}
+          className={`book__page${onOpen ? ' is-openable' : ''}`}
+          onPointerDown={(e) => (press.current = e.clientX)}
+          onClick={(e) => {
+            const moved = press.current !== null && Math.abs(e.clientX - press.current) > 8;
+            press.current = null;
+            if (!moved) onOpen?.(index);
+          }}
+          style={zoom !== 100 ? { transform: `scale(${zoom / 100})` } : undefined}
           src={img(page.src, 1400)}
           srcSet={srcSet(page.src)}
           sizes="(max-width: 900px) 100vw, 820px"

@@ -3,10 +3,9 @@
   "phone": "(+66) 982501400",
   "email": "nichachinnapong@gmail.com",
   "website": "nichachi.co",
-  "socials": [
-    { "label": "LinkedIn", "url": "" },
-    { "label": "Facebook", "url": "" },
-    { "label": "Instagram", "url": "" },
-    { "label": "Gmail", "url": "mailto:nichachinnapong@gmail.com" }
-  ]
+  "socials": {
+    "linkedin": "",
+    "facebook": "",
+    "instagram": "pimyn__"
+  }
 }

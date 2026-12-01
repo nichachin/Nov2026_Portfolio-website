@@ -1,0 +1,69 @@
+/*
+ * Figma: Catagory Button (241:7313) — the one framed button used across the site.
+ * 1px outline, 8px faceted corners (styles/facet.css), --button-h tall (30px,
+ * same as the selected category pill), 16px side padding, min 120px wide,
+ * Schibsted Grotesk Regular 14px.
+ *   .btn                         default: black outline + text
+ *   .btn[aria-pressed=true]      selected: blue fill, white text
+ *   .btn--inverse                for dark / blue backgrounds: white outline + text,
+ *                                fills white on hover
+ * The outline is drawn as a faceted ring in currentColor (or --facet-line).
+ */
+.btn {
+  position: relative;
+  min-width: 120px;
+  height: var(--button-h);
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  --facet: 8px;
+  background: transparent;
+  color: var(--color-black);
+  font: inherit;
+  font-size: var(--t-button-size, 14px);
+  font-weight: var(--t-button-weight, 400);
+  line-height: normal;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgb(0 0 0 / 0.05);
+}
+
+.btn[aria-pressed='true'],
+.btn--selected {
+  --facet-line: var(--color-blue);
+  background: var(--color-blue);
+  color: var(--color-white);
+}
+
+.btn[aria-pressed='true']:hover {
+  background: var(--color-blue);
+}
+
+.btn--inverse {
+  color: var(--color-white);
+}
+
+.btn--inverse:hover:not(:disabled),
+.btn--inverse:focus-visible {
+  --facet-line: var(--color-white);
+  background: var(--color-white);
+  color: var(--color-blue);
+}
+
+.btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.btn:focus-visible {
+  outline-offset: -4px;
+}

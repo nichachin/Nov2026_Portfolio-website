@@ -1,15 +1,38 @@
 {
-  "title": "PATA Rebranding",
-  "titleNote": "(unofficial)",
   "disciplines": "Brand Identity",
+  "collaboration": [
+    "Nutchaya Kanjanapituk",
+    "Wannapat Krittayakiatkul"
+  ],
+  "titleNote": "(unofficial)",
+  "thumbnail": {
+    "mode": "auto",
+    "images": [],
+    "play": "hover"
+  },
+  "gallery": [
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/pata-rebranding/01-hero.jpg",
+          "alt": "PATA lily logo in white on pink"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": ""
+        }
+      ]
+    }
+  ],
+  "cover": "/uploads/projects/pata-rebranding/01-hero.jpg",
+  "title": "PATA Rebranding",
   "description": "An unofficial rebrand of PATA Department Store that reimagines it as a calm urban space where retail meets greenery. A simplified lily motif, drawn from the building’s original architecture, stands for memory and renewal. Soft, organic forms paired with modern elements create a warm, approachable identity that reconnects the community with a once-beloved landmark.",
   "year": 2025,
   "deliverable": "Brand Identity",
-  "collaboration": ["Nutchaya Kanjanapituk", "Wannapat Krittayakiatkul"],
-  "cover": "/uploads/projects/pata-rebranding/01-hero.jpg",
-  "cardMode": "auto",
-  "gallery": [
-    { "type": "images", "images": [{ "src": "/uploads/projects/pata-rebranding/01-hero.jpg", "alt": "PATA lily logo in white on pink" }] },
-    { "type": "images", "images": [{ "src": "/uploads/projects/pata-rebranding/02-logo.jpg", "alt": "PATA logo in pink and green", "width": 41 }] }
-  ]
+  "archived": false
 }

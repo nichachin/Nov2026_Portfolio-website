@@ -1,5 +1,7 @@
+import { Link } from 'react-router-dom';
 import Breadcrumb from '../components/Breadcrumb';
-import { about, site } from '../lib/content';
+import Rise from '../components/Rise';
+import { about, site, socialLinks } from '../lib/content';
 import { img, srcSet } from '../lib/image';
 import useTitle from '../lib/useTitle';
 import './AboutPage.css';
@@ -35,8 +37,12 @@ export default function AboutPage() {
             </address>
             <hr />
             <ul className="about__socials">
-              {site.socials.map((s) => (
-                <li key={s.label}>{s.url ? <a href={s.url}>{s.label}</a> : <span>{s.label}</span>}</li>
+              {socialLinks.map((s) => (
+                <li key={s.label}>
+                  <a href={s.url} {...(s.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                    {s.label}
+                  </a>
+                </li>
               ))}
             </ul>
           </div>
@@ -44,40 +50,52 @@ export default function AboutPage() {
 
         <div className="about__main">
           <header className="about__header">
-            <h1 className="about__name">
+            <Rise as="h1" className="about__name">
               {about.name}
               {about.nickname && <span className="about__nick">({about.nickname})</span>}
-            </h1>
+            </Rise>
             <div className="about__intro">
               {about.intro.map((p, i) => (
-                <p key={i}>{p}</p>
+                <Rise as="p" key={i} delay={140 + i * 140}>
+                  {p}
+                </Rise>
               ))}
             </div>
           </header>
 
           <section className="about__row about__row--skills" aria-label="Skills">
-            <h2>Skills</h2>
+            <Rise as="h2">Skills</Rise>
             <ul>
               {about.skills.map((s) => (
                 <li key={s}>{s}</li>
               ))}
             </ul>
-            <h2>Software</h2>
-            <ul>
-              {about.software.map((s) => (
-                <li key={s}>{s}</li>
+            <Rise as="h2">Tools</Rise>
+            <div className="about__groups">
+              {about.tools.map((g) => (
+                <div key={g.level}>
+                  <p className="about__level">{g.level}</p>
+                  <ul>
+                    {g.items.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
-            <h2>Language</h2>
-            <ul>
-              {about.languages.map((s) => (
-                <li key={s}>{s}</li>
+            </div>
+            <Rise as="h2">Language</Rise>
+            <div className="about__groups">
+              {about.languages.map((l) => (
+                <div key={l.name}>
+                  {l.level && <p className="about__level">{l.level}</p>}
+                  <p>{l.name}</p>
+                </div>
               ))}
-            </ul>
+            </div>
           </section>
 
           <section className="about__row about__row--list" aria-label="Education">
-            <h2>Education</h2>
+            <Rise as="h2">Education</Rise>
             <div className="about__entries">
               {about.education.map((e) => (
                 <div className="about__entry" key={e.school}>
@@ -91,17 +109,32 @@ export default function AboutPage() {
             </div>
           </section>
 
-          <section className="about__row about__row--list" aria-label="Experiences">
-            <h2>Experiences</h2>
+          <section className="about__row about__row--list" aria-label="Work experience">
+            <Rise as="h2">Work experience</Rise>
             <div className="about__entries">
               {about.experience.map((group) => (
                 <div className="about__entry about__entry--group" key={group.year}>
                   <p className="about__when">{group.year}</p>
                   <div className="about__roles">
                     {group.roles.map((r) => (
-                      <div className="about__what" key={`${r.company}-${r.role}`}>
-                        <p className="about__strong">{r.company}</p>
-                        <p>{r.role}</p>
+                      <div className="about__what" key={`${r.role}-${r.where}`}>
+                        <p className="about__strong">
+                          {r.role}
+                          {r.type && <span className="about__type"> · {r.type}</span>}
+                        </p>
+                        {r.where && (
+                          <p className="about__where">
+                            {!r.link ? (
+                              r.where
+                            ) : r.link.startsWith('/') ? (
+                              <Link to={r.link}>{r.where}</Link>
+                            ) : (
+                              <a href={r.link} target="_blank" rel="noreferrer">
+                                {r.where}
+                              </a>
+                            )}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>

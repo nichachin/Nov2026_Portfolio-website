@@ -14,15 +14,20 @@
 }
 
 .others__heading {
-  font-size: 20px;
+  font-size: var(--t-section-heading-size, 20px);
   text-align: center;
+  font-weight: var(--t-section-heading-weight, 400);
 }
 
 .others__row {
   width: 100%;
   display: flex;
   align-items: flex-start;
-  gap: 20px;
+  gap: 28px;
+}
+
+.others__row > .card {
+  flex: 1 0 0;
 }
 
 @media (max-width: 900px) {
@@ -38,11 +43,11 @@
   }
 
   .others__row .card__title {
-    font-size: 16px;
+    font-size: calc(var(--t-card-title-size, 16px) * 0.83);
   }
 
   .others__row .card__tags,
   .others__row .card__year {
-    font-size: 13px;
+    font-size: calc(var(--t-card-tags-size, 14px) * 0.86);
   }
 }

@@ -1,0 +1,126 @@
+{
+  "landing": {
+    "headline": {
+      "size": 64,
+      "weight": 400
+    },
+    "intro": {
+      "size": 16,
+      "weight": 400
+    },
+    "sectionHeading": {
+      "size": 20,
+      "weight": 400
+    }
+  },
+  "cards": {
+    "title": {
+      "size": 16,
+      "weight": 500
+    },
+    "year": {
+      "size": 16,
+      "weight": 500
+    },
+    "disciplines": {
+      "size": 14,
+      "weight": 400
+    }
+  },
+  "project": {
+    "title": {
+      "size": 42,
+      "weight": 500
+    },
+    "titleNote": {
+      "size": 18,
+      "weight": 400
+    },
+    "disciplines": {
+      "size": 18,
+      "weight": 400
+    },
+    "description": {
+      "size": 14,
+      "weight": 400
+    },
+    "details": {
+      "size": 14,
+      "weight": 400
+    },
+    "caption": {
+      "size": 14,
+      "weight": 400
+    }
+  },
+  "about": {
+    "name": {
+      "size": 42,
+      "weight": 500
+    },
+    "nickname": {
+      "size": 32,
+      "weight": 400
+    },
+    "intro": {
+      "size": 16,
+      "weight": 400
+    },
+    "contact": {
+      "size": 14,
+      "weight": 400
+    },
+    "sectionHeading": {
+      "size": 16,
+      "weight": 600
+    },
+    "text": {
+      "size": 14,
+      "weight": 500
+    },
+    "list": {
+      "size": 14,
+      "weight": 400
+    },
+    "subheading": {
+      "size": 14,
+      "weight": 600
+    },
+    "secondary": {
+      "size": 14,
+      "weight": 400
+    }
+  },
+  "footer": {
+    "heading": {
+      "size": 32,
+      "weight": 400
+    },
+    "lede": {
+      "size": 16,
+      "weight": 400
+    },
+    "text": {
+      "size": 14,
+      "weight": 400
+    }
+  },
+  "interface": {
+    "nav": {
+      "size": 14,
+      "weight": 400
+    },
+    "breadcrumb": {
+      "size": 14,
+      "weight": 400
+    },
+    "buttons": {
+      "size": 14,
+      "weight": 400
+    },
+    "filter": {
+      "size": 16,
+      "weight": 400
+    }
+  }
+}

@@ -1,8 +1,8 @@
-/* Figma: Selected Projects (174:245) — 120px / 40px padding, 64px heading gap */
+/* Figma: Selected Projects (174:245) — 80px top / 120px bottom, page gutter, 64px heading gap */
 .projects {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 120px var(--page-gutter);
+  padding: 80px var(--page-gutter) 120px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -10,21 +10,28 @@
 }
 
 .projects__heading {
-  font-size: 20px;
+  font-size: var(--t-section-heading-size, 20px);
   text-align: center;
+  font-weight: var(--t-section-heading-weight, 400);
 }
 
+/* 28px between cards, across and down */
 .projects__rows {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 28px;
 }
 
 .projects__row {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
+  gap: 28px;
+}
+
+/* Cards share the row equally (unless pinned to a fixed width) */
+.projects__row > .card:not(.card--fixed-w) {
+  flex: 1 0 0;
 }
 
 @media (max-width: 900px) {
@@ -36,5 +43,10 @@
   .projects__row {
     flex-direction: column;
     gap: 40px;
+  }
+
+  .projects__row > .card:not(.card--fixed-w) {
+    flex: none;
+    width: 100%;
   }
 }

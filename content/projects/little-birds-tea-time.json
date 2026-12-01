@@ -1,20 +1,40 @@
 {
-  "title": "Little Bird’s Tea Time",
   "disciplines": "3D Animation",
-  "description": "Little Bird’s Tea Time reimagines the Arts and Crafts Movement for children. It distills the movement’s intricate aesthetic into a playful 3D world of wood, glass, gems, and metal, built around William Morris’s bird motifs — keeping its historical character while making it approachable and fun for a new generation.",
-  "year": 2025,
-  "deliverable": "3D Animation",
   "collaboration": [],
-  "cover": "/uploads/projects/little-birds-tea-time/01-hero.jpg",
-  "cardMode": "auto",
+  "thumbnail": {
+    "mode": "gif",
+    "images": [],
+    "play": "always",
+    "gif": "/uploads/projects/little-bird’s-tea-time/full_art-and-crafts_final.mov"
+  },
   "gallery": [
-    { "type": "images", "images": [{ "src": "/uploads/projects/little-birds-tea-time/01-hero.jpg", "alt": "3D scene of birds, flowers, and a clock in the Arts and Crafts style" }] },
     {
       "type": "images",
       "images": [
-        { "src": "/uploads/projects/little-birds-tea-time/02a-detail.jpg", "alt": "Close-up of the bird and gem details" },
-        { "src": "/uploads/projects/little-birds-tea-time/02b-detail.jpg", "alt": "Close-up of the tea-time scene" }
+        {
+          "src": "/uploads/projects/little-birds-tea-time/01-hero.jpg",
+          "alt": "3D scene of birds, flowers, and a clock in the Arts and Crafts style"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/little-birds-tea-time/02a-detail.jpg",
+          "alt": "Close-up of the bird and gem details"
+        },
+        {
+          "src": "/uploads/projects/little-birds-tea-time/02b-detail.jpg",
+          "alt": "Close-up of the tea-time scene"
+        }
       ]
     }
-  ]
+  ],
+  "cover": "/uploads/projects/little-birds-tea-time/01-hero.jpg",
+  "title": "Little Bird’s Tea Time",
+  "description": "Little Bird’s Tea Time reimagines the Arts and Crafts Movement for children. It distills the movement’s intricate aesthetic into a playful 3D world of wood, glass, gems, and metal, built around William Morris’s bird motifs — keeping its historical character while making it approachable and fun for a new generation.",
+  "year": 2025,
+  "deliverable": "3D Animation",
+  "archived": false
 }

@@ -9,14 +9,20 @@
   --color-muted: #939393;
 
   --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
-  --font-alt: 'Plus Jakarta Sans', system-ui, sans-serif;
 
   --page-max: 1513px;
-  --page-gutter: 40px;
+  --page-gutter: 24px; /* page margin, site-wide (Dec 2026: 40 → 28 → 24) */
+  /* Layout grid: 12 stretch columns, 24px margin, 28px gutter */
+  --grid-columns: 12;
+  --grid-gutter: 28px;
   --nav-height: 86px;
+  /* Gap between the nav bar and the top of every page (where the breadcrumb sits) */
+  --page-top: 20px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --card-radius-hover: 14px;
+  --card-corner: 16px; /* faceted corner size on card hover (see facet.css) */
+  /* Every text button is this tall: the selected category pill (Figma 241:7231) */
+  --button-h: 30px;
 }
 
 *,
@@ -91,11 +97,12 @@ svg {
   white-space: nowrap;
 }
 
-/* Shared page shell (Figma: 40px gutters, content starts 64px under the nav) */
+/* Shared page shell (24px page margins, content starts --page-top (20px) under the nav,
+   so the breadcrumb sits in the same place on every page) */
 .page {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 64px var(--page-gutter) 120px;
+  padding: var(--page-top) var(--page-gutter) 120px;
 }
 
 @media (max-width: 768px) {
@@ -105,7 +112,7 @@ svg {
   }
 
   .page {
-    padding: 32px var(--page-gutter) 80px;
+    padding: var(--page-top) var(--page-gutter) 80px;
   }
 }
 

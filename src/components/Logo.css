@@ -1,0 +1,72 @@
+/*
+ * Shared logo motion: the "i" falls from upright into the logo's slant under
+ * gravity and pushes c h a . along into place. Used by the intro loader
+ * (IntroLoader.css) and replayed when the nav logo is hovered.
+ * Pivot = the i bar's bottom-right corner; lengths are SVG viewBox units.
+ */
+@keyframes i-fall {
+  0% {
+    transform: rotate(-30deg);
+    /* gravity: slow start, accelerating */
+    animation-timing-function: cubic-bezier(0.5, 0, 0.95, 0.4);
+  }
+  62% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  80% {
+    transform: rotate(-4deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  92% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  96% {
+    transform: rotate(-0.6deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Same curve as the fall, so the letters move exactly as the i leans into them;
+   the push carries them a hair past their spot before they settle. */
+@keyframes letters-pushed {
+  0% {
+    transform: translateX(-10.2px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.95, 0.4);
+  }
+  62% {
+    transform: translateX(0.5px);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+
+/* Nav logo hover: start from the "just typed" pose (upright i, normal spacing),
+   hold a beat, then the i tips over and pushes the letters into place. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nav__logo svg {
+    overflow: visible;
+  }
+
+  .nav__logo:hover .logo__glyph--i .logo__path {
+    transform-box: view-box;
+    transform-origin: 24.1px 30.2px;
+    animation: i-fall 680ms both;
+    animation-delay: 140ms;
+  }
+
+  .nav__logo:hover .logo__glyph--c .logo__path,
+  .nav__logo:hover .logo__glyph--h .logo__path,
+  .nav__logo:hover .logo__glyph--a .logo__path,
+  .nav__logo:hover .logo__glyph--dot .logo__path {
+    animation: letters-pushed 680ms both;
+    animation-delay: 140ms;
+  }
+}

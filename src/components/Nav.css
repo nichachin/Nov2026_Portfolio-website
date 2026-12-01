@@ -1,18 +1,20 @@
-/* Figma: Nav bar (174:334) — sticky, 86px tall, 40px side padding */
+/* Figma: Nav bar (159:1850) — sticky, 86px tall, page-gutter side padding.
+   No background: content scrolls underneath, and the white logo + links use
+   "difference" blending, so they invert against whatever is behind them
+   (black on the light page, white on black, inverted over images). */
 .nav {
   position: sticky;
   top: 0;
   z-index: 20;
   height: var(--nav-height);
-  background: var(--color-white);
-  color: var(--color-black);
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+  color: #fff;
+  mix-blend-mode: difference;
+  pointer-events: none; /* only the logo and links are clickable */
 }
 
-.nav--dark {
-  color: var(--color-white);
+.nav__logo,
+.nav__links a {
+  pointer-events: auto;
 }
 
 .nav__inner {
@@ -40,18 +42,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: var(--t-nav-size, 14px);
   white-space: nowrap;
+  font-weight: var(--t-nav-weight, 400);
 }
 
-.nav__links a {
-  text-underline-offset: 4px;
-}
-
-.nav__links a:hover,
-.nav__links a.active {
-  text-decoration: underline;
-}
+/* Links: running underline, current page underlined (styles/underline.css) */
 
 @media (max-width: 768px) {
   .nav__logo svg {

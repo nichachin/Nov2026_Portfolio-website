@@ -1,0 +1,169 @@
+/* Isolated image view (project pages) */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgb(0 0 0 / 0.97);
+  color: var(--color-white);
+  animation: lightbox-in 0.2s ease both;
+}
+
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.lightbox__stage {
+  position: absolute;
+  inset: 64px 72px;
+  /* flex (not grid) so the image's max-height: 100% resolves against the stage */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  cursor: zoom-in;
+  user-select: none;
+}
+
+.lightbox__stage.is-zoomed {
+  cursor: grab;
+}
+
+.lightbox__stage.is-zoomed:active {
+  cursor: grabbing;
+}
+
+.lightbox__img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.lightbox__img.is-animating {
+  transition: transform 0.28s var(--ease-out);
+}
+
+/* Top bar: counter, zoom controls, close */
+.lightbox__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: var(--t-nav-size, 14px);
+}
+
+.lightbox__count {
+  min-width: 64px;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.lightbox__zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lightbox__zoom > span {
+  min-width: 48px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.lightbox button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lightbox button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lightbox__zoom button {
+  width: var(--button-h);
+  height: var(--button-h); /* same height as every text button */
+  --facet: 15px; /* 12-sided "circle" (styles/facet.css) */
+  font-size: 20px;
+  line-height: 1;
+  transition: background-color 0.2s ease;
+}
+
+.lightbox__zoom .lightbox__fit {
+  width: auto;
+  padding: 0 12px;
+  --facet: 8px;
+  font-size: inherit;
+}
+
+.lightbox__close {
+  width: 44px;
+  height: 44px;
+  --facet: 22px;
+  font-size: 30px !important;
+  line-height: 1;
+  transition: background-color 0.2s ease;
+}
+
+.lightbox__arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  --facet: 26px;
+  transition: background-color 0.2s ease;
+}
+
+.lightbox__arrow--prev {
+  left: 12px;
+}
+
+.lightbox__arrow--next {
+  right: 12px;
+}
+
+.lightbox__zoom button:hover:not(:disabled),
+.lightbox__close:hover,
+.lightbox__arrow:hover {
+  background: rgb(251 251 251 / 0.14);
+}
+
+@media (max-width: 768px) {
+  .lightbox__stage {
+    inset: 56px 0 24px;
+  }
+
+  .lightbox__bar {
+    height: 56px;
+    padding: 0 12px;
+  }
+
+  .lightbox__zoom > span,
+  .lightbox__fit {
+    display: none;
+  }
+
+  .lightbox__arrow {
+    top: auto;
+    bottom: 8px;
+    translate: none;
+  }
+}

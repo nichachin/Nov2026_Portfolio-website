@@ -20,7 +20,7 @@
 }
 
 .intro__logo {
-  width: min(64vw, 620px);
+  width: min(280px, 72vw);
   transform-origin: 0 0;
   transition: transform 0.75s var(--ease-out);
 }
@@ -31,69 +31,73 @@
   overflow: visible;
 }
 
-/* Each glyph drops in and squashes on landing */
+/* Typed out: each glyph simply appears (no scaling, no cursor) at a slightly
+   uneven, human typing rhythm. */
 .logo--intro .logo__glyph {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: glyph-in 560ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
-  animation-delay: calc(var(--i) * 120ms + 150ms);
+  opacity: 0;
+  /* A 1ms linear fade = an instant "type". (Not steps(): a rounding error in the
+     end time can leave a step-based glyph stuck invisible — it hid the full stop.) */
+  animation: glyph-type 1ms linear both;
 }
 
-@keyframes glyph-in {
-  0% {
+.logo--intro .logo__glyph--n { animation-delay: 220ms; }
+.logo--intro .logo__glyph--i { animation-delay: 370ms; }
+.logo--intro .logo__glyph--c { animation-delay: 540ms; }
+.logo--intro .logo__glyph--h { animation-delay: 660ms; }
+.logo--intro .logo__glyph--a { animation-delay: 830ms; }
+.logo--intro .logo__glyph--dot { animation-delay: 1010ms; }
+
+@keyframes glyph-type {
+  from {
     opacity: 0;
-    transform: translateY(-70%) scale(0.6);
   }
-  55% {
+  to {
     opacity: 1;
-    transform: translateY(5%) scale(1.04, 0.94);
-  }
-  75% {
-    transform: translateY(-3%) scale(0.98, 1.02);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
   }
 }
 
-/* The i (bar + dot) arrives upright, wobbles, then falls to the logo angle.
-   Pivot = the bar's bottom-right corner (the edge it tips over), in viewBox units. */
+/* The i is typed standing upright, with normal font spacing around it: the
+   letters after it (c h a .) start 10.2 units further left than in the logo.
+   After a beat the i loses its balance and falls into the logo's slant under
+   gravity: slow start, accelerating, one small bounce. As it tips it pushes
+   c h a . along into their logo positions, and the word re-centres as it widens.
+   Pivot = the bar's bottom-right corner; lengths are SVG viewBox units. */
+.logo--intro {
+  --fall-delay: 1400ms;
+  --fall-ms: 680ms;
+  animation: logo-recentre var(--fall-ms) both;
+  animation-delay: var(--fall-delay);
+}
+
 .logo--intro .logo__glyph--i .logo__path {
   transform-box: view-box;
   transform-origin: 24.1px 30.2px;
   transform: rotate(-30deg);
-  animation: i-tip 1150ms both;
-  animation-delay: 1350ms;
+  animation: i-fall var(--fall-ms) both;
+  animation-delay: var(--fall-delay);
 }
 
-@keyframes i-tip {
+.logo--intro .logo__glyph--c .logo__path,
+.logo--intro .logo__glyph--h .logo__path,
+.logo--intro .logo__glyph--a .logo__path,
+.logo--intro .logo__glyph--dot .logo__path {
+  transform: translateX(-10.2px);
+  animation: letters-pushed var(--fall-ms) both;
+  animation-delay: var(--fall-delay);
+}
+
+/* i-fall and letters-pushed live in Logo.css (shared with the nav logo's hover). */
+
+/* Keeps the word centred: half the 10.2-unit growth, as a share of the 112-unit width */
+@keyframes logo-recentre {
   0% {
-    transform: rotate(-30deg);
-    animation-timing-function: ease-in-out;
+    transform: translateX(4.55%);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.95, 0.4);
   }
-  14% {
-    transform: rotate(-33.5deg);
-    animation-timing-function: ease-in-out;
-  }
-  30% {
-    transform: rotate(-25.5deg);
-    animation-timing-function: ease-in-out;
-  }
-  42% {
-    transform: rotate(-28.5deg);
-    /* gravity: accelerate as it tips */
-    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-  }
-  74% {
-    transform: rotate(2.5deg);
-    animation-timing-function: ease-out;
-  }
-  86% {
-    transform: rotate(-1.5deg);
-    animation-timing-function: ease-in-out;
+  62% {
+    transform: translateX(0);
   }
   100% {
-    transform: rotate(0deg);
+    transform: translateX(0);
   }
 }

@@ -1,48 +1,84 @@
-import { useState, type FormEvent } from 'react';
-import line1 from '../assets/footer/line-1.svg';
-import line2 from '../assets/footer/line-2.svg';
-import line3 from '../assets/footer/line-3.svg';
-import arrowUpRight from '../assets/footer/arrow-up-right.svg';
-import { site } from '../lib/content';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { site, socialLinks } from '../lib/content';
+import Rise from './Rise';
 import './Footer.css';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
+type Field = 'email' | 'message';
 
 const telHref = `tel:${site.phone.replace(/[^\d+]/g, '')}`;
 const websiteHref = /^https?:\/\//.test(site.website) ? site.website : `https://${site.website}`;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function ArrowUpRight() {
+  return (
+    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+      <path d="M0.5 10.5L10.5 0.5M10.5 10.5V0.5H0.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function Footer() {
   const [from, setFrom] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<Status>('idle');
+  const [touched, setTouched] = useState<Record<Field, boolean>>({ email: false, message: false });
+  const emailRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  const errors: Record<Field, string> = {
+    email: !from.trim() ? 'Add your email so I can reply.' : !EMAIL_RE.test(from.trim()) ? 'That email doesn’t look quite right.' : '',
+    message: !message.trim() ? 'Write a short message.' : '',
+  };
+  const show = (f: Field) => touched[f] && !!errors[f];
+
+  // The message box starts one line tall (underline right under the text, like
+  // the fields above) and grows a line at a time as you type, up to ~12 lines. It re-fits
+  // when the layout width changes (e.g. rotating a phone).
+  useEffect(() => {
+    const el = messageRef.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.height = 'auto';
+      el.style.height = `${Math.min(el.scrollHeight + 1, 320)}px`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [message]);
 
   // Netlify Forms stores every message in the Netlify dashboard and emails it
   // to you. If that fails (e.g. running locally) fall back to the mail app.
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (errors.email || errors.message) {
+      setTouched({ email: true, message: true });
+      (errors.email ? emailRef : messageRef).current?.focus();
+      return;
+    }
     setStatus('sending');
     try {
       const res = await fetch('/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ 'form-name': 'contact', email: from, subject, message }).toString(),
+        body: new URLSearchParams({ 'form-name': 'contact', email: from.trim(), subject, message }).toString(),
       });
       if (!res.ok) throw new Error(String(res.status));
       setStatus('sent');
-      setFrom('');
       setSubject('');
       setMessage('');
+      setTouched({ email: false, message: false });
     } catch {
       setStatus('error');
-      const body = from ? `${message}\n\n— ${from}` : message;
+      const body = `${message}\n\n— ${from.trim()}`;
       const params = new URLSearchParams({ subject, body }).toString().replace(/\+/g, '%20');
       window.location.href = `mailto:${site.email}?${params}`;
     }
   }
 
   return (
-    <footer className="footer" data-nav-theme="dark">
+    <footer className="footer">
       <div className="footer__inner">
         <div className="footer__about">
           <div className="footer__identity">
@@ -56,59 +92,96 @@ export default function Footer() {
             </address>
           </div>
           <ul className="footer__socials">
-            {site.socials.map((s) => (
+            {socialLinks.map((s) => (
               <li key={s.label}>
-                {s.url ? (
-                  <a href={s.url} target={s.url.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
-                    {s.label}
-                  </a>
-                ) : (
-                  <span>{s.label}</span>
-                )}
+                <a href={s.url} {...(s.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                  {s.label}
+                </a>
               </li>
             ))}
           </ul>
         </div>
 
-        <form className="footer__form" name="contact" onSubmit={handleSubmit}>
-          <p className="footer__heading">Get in touch</p>
-
-          <div className="footer__fields">
-            <div className="footer__field-row">
-              <label className="footer__field">
-                <span>Mail</span>
-                <input
-                  type="email"
-                  name="email"
-                  value={from}
-                  onChange={(e) => setFrom(e.target.value)}
-                  autoComplete="email"
-                  required
-                />
-                <img className="footer__line" src={line1} alt="" />
-              </label>
-              <label className="footer__field">
-                <span>Subject</span>
-                <input type="text" name="subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
-                <img className="footer__line" src={line2} alt="" />
-              </label>
-            </div>
-            <label className="footer__field">
-              <span>Message</span>
-              <textarea rows={1} name="message" value={message} onChange={(e) => setMessage(e.target.value)} required />
-              <img className="footer__line" src={line3} alt="" />
-            </label>
+        <form className="contact" name="contact" noValidate onSubmit={handleSubmit} aria-labelledby="contact-heading">
+          <div className="contact__head">
+            <Rise as="h2" id="contact-heading" className="footer__heading">
+              Get in touch
+            </Rise>
+            <Rise as="p" className="contact__lede" delay={140}>
+              A project, a role, or just a hello — drop me a line.
+            </Rise>
           </div>
 
-          <div className="footer__actions">
-            <button type="submit" className="footer__submit" disabled={status === 'sending'}>
-              <span>{status === 'sending' ? 'Sending…' : 'Submit'}</span>
-              <span className="footer__submit-icon" aria-hidden="true">
-                <img src={arrowUpRight} alt="" width={11} height={11} />
-              </span>
+          <div className="contact__grid">
+            <div className={`field${show('email') ? ' is-invalid' : ''}`}>
+              <label htmlFor="contact-email">Email</label>
+              <input
+                ref={emailRef}
+                id="contact-email"
+                type="email"
+                name="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+                onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                aria-invalid={show('email')}
+                aria-describedby={show('email') ? 'contact-email-error' : undefined}
+                required
+              />
+              {show('email') && (
+                <p className="field__error" id="contact-email-error">
+                  {errors.email}
+                </p>
+              )}
+            </div>
+
+            <div className="field">
+              <label htmlFor="contact-subject">
+                Subject <span className="field__optional">(optional)</span>
+              </label>
+              <input
+                id="contact-subject"
+                type="text"
+                name="subject"
+                placeholder="What’s it about?"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+              />
+            </div>
+
+            <div className={`field field--wide${show('message') ? ' is-invalid' : ''}`}>
+              <label htmlFor="contact-message">Message</label>
+              <textarea
+                ref={messageRef}
+                id="contact-message"
+                name="message"
+                rows={1}
+                placeholder="Tell me a little about your project, timeline or question."
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onBlur={() => setTouched((t) => ({ ...t, message: true }))}
+                aria-invalid={show('message')}
+                aria-describedby={show('message') ? 'contact-message-error' : undefined}
+                required
+              />
+              {show('message') && (
+                <p className="field__error" id="contact-message-error">
+                  {errors.message}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="contact__actions">
+            <button type="submit" className="btn btn--inverse footer__submit" disabled={status === 'sending'}>
+              <span className="btn__label">{status === 'sending' ? 'Sending…' : 'Send message'}</span>
+              <ArrowUpRight />
             </button>
-            <p className="footer__status" role="status">
-              {status === 'sent' && 'Thank you — your message has been sent.'}
+            <p className="contact__status" role="status">
+              {status === 'sent' && 'Thank you — your message is on its way. I’ll reply by email.'}
+              {status === 'error' && 'Couldn’t send from here, so your email app is opening instead.'}
             </p>
           </div>
         </form>

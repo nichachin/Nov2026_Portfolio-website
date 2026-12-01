@@ -31,15 +31,17 @@
 
 .footer__name,
 .footer__heading {
-  font-size: 32px;
+  font-size: var(--t-footer-heading-size, 32px);
+  font-weight: var(--t-footer-heading-weight, 400);
 }
 
 .footer__contact {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 14px;
+  font-size: var(--t-footer-text-size, 14px);
   font-style: normal;
+  font-weight: var(--t-footer-text-weight, 400);
 }
 
 .footer__socials {
@@ -49,118 +51,160 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-family: var(--font-alt);
-  font-size: 14px;
+  font-size: var(--t-footer-text-size, 14px);
+  font-weight: var(--t-footer-text-weight, 400);
 }
 
 .footer__socials span {
   opacity: 0.85;
 }
 
-.footer__contact a:hover,
-.footer__socials a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
+/* Contact + social links: running underline (styles/underline.css) */
 
-/* Right column: Get in touch form */
-.footer__form {
+/* Right column: Get in touch form.
+   Spacing on an 8px scale: label → field 8px, fields 32px apart,
+   heading → fields 40px, fields → button 40px. */
+.contact {
   flex: 1 0 0;
   min-width: 0;
-  height: 303px;
+  max-width: 720px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 40px;
 }
 
-.footer__fields {
-  height: 161px;
+.contact__head {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 12px;
 }
 
-.footer__field-row {
-  display: flex;
-  gap: 31px;
+.contact__lede {
+  font-size: var(--t-footer-lede-size, 16px);
+  line-height: 1.5;
+  opacity: 0.85;
+  font-weight: var(--t-footer-lede-weight, 400);
 }
 
-.footer__field {
-  flex: 1 0 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  font-size: 14px;
-}
-
-/* The input occupies the 56px gap between the label and the underline */
-.footer__field input,
-.footer__field textarea {
-  height: 56px;
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-white);
-  font: inherit;
-  resize: none;
-}
-
-.footer__field input:focus-visible,
-.footer__field textarea:focus-visible {
-  outline: none;
-}
-
-.footer__line {
-  width: 100%;
-  height: 0.75px;
-  margin-top: -0.75px;
-}
-
-.footer__field:focus-within .footer__line {
-  filter: brightness(1.8);
-}
-
-.footer__actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.footer__status {
-  font-size: 14px;
-}
-
-.footer__submit {
-  width: 111px;
-  padding: 8px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border: 1px solid var(--color-white);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--color-white);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.footer__submit:disabled {
-  opacity: 0.7;
-  cursor: progress;
-}
-
-.footer__submit:hover {
-  background: rgb(251 251 251 / 0.12);
-}
-
-.footer__submit-icon {
-  width: 16px;
-  height: 16px;
+.contact__grid {
   display: grid;
-  place-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field--wide {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: var(--t-footer-text-size, 14px);
+  opacity: 0.9;
+  font-weight: var(--t-footer-text-weight, 400);
+}
+
+.field__optional {
+  opacity: 0.65;
+}
+
+/* 16px text so phones don't zoom in; the underline thickens on focus without moving anything */
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 8px 0 12px;
+  border: 0;
+  border-bottom: 1px solid rgb(251 251 251 / 0.5);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-white);
+  caret-color: var(--color-white);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.field textarea {
+  display: block;
+  resize: none;
+  overflow-y: auto;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: rgb(251 251 251 / 0.5);
+}
+
+.field input:hover,
+.field textarea:hover {
+  border-bottom-color: rgb(251 251 251 / 0.8);
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--color-white);
+  box-shadow: 0 1px 0 var(--color-white);
+}
+
+/* Browser autofill would otherwise paint the field pale yellow */
+.field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-white);
+  box-shadow: 0 0 0 100px var(--color-blue) inset;
+  transition: background-color 9999s;
+}
+
+.field.is-invalid input,
+.field.is-invalid textarea {
+  border-bottom-color: var(--color-red);
+  box-shadow: 0 1px 0 var(--color-red);
+}
+
+.field__error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-footer-text-size, 14px);
+  font-weight: var(--t-footer-text-weight, 400);
+}
+
+.field__error::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: var(--color-red);
+  clip-path: polygon(0 50%, 13.4% 25%, 25% 13.4%, 50% 0, 75% 13.4%, 86.6% 25%, 100% 50%, 86.6% 75%, 75% 86.6%, 50% 100%, 25% 86.6%, 13.4% 75%);
+}
+
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.contact__status {
+  font-size: var(--t-footer-text-size, 14px);
+  line-height: 1.5;
+  font-weight: var(--t-footer-text-weight, 400);
+}
+
+/* Send button = the shared .btn (white-on-blue variant, styles/button.css) */
+.footer__submit svg {
+  transition: transform 0.2s var(--ease-out);
+}
+
+.footer__submit:hover:not(:disabled) svg {
+  transform: translate(2px, -2px);
 }
 
 @media (max-width: 900px) {
@@ -175,22 +219,24 @@
     gap: 40px;
   }
 
-  .footer__form {
+  .contact {
     width: 100%;
     flex: none;
-    height: auto;
     gap: 32px;
   }
 
-  .footer__fields {
-    height: auto;
-    gap: 24px;
+  .contact__grid {
+    gap: 28px 24px;
   }
 }
 
 @media (max-width: 560px) {
-  .footer__field-row {
-    flex-direction: column;
-    gap: 24px;
+  .contact__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer__submit {
+    width: 100%;
+    justify-content: center;
   }
 }

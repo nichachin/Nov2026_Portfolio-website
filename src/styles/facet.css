@@ -1,0 +1,109 @@
+/*
+ * Faceted corners — the site's "rounded corner".
+ * Every corner is a quarter-arc drawn as 3 straight segments (anchors at 0°, 30°,
+ * 60° and 90°), echoing the polygon circle in the landing-page blocks. A
+ * square with --facet = half its size becomes a 12-sided "circle".
+ *
+ *   --facet     corner size (animatable)
+ *   --facet-bw  outline width for outlined shapes (default 1px)
+ *   --facet-line outline colour
+ *
+ * Use the .facet / .facet-outline classes, or add a selector to the lists below.
+ * (A CSS border can't follow a clip-path, so outlined shapes draw their line
+ * as a faceted ring on ::before and keep a transparent border for spacing.)
+ */
+@property --facet {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Filled / clipped shapes */
+.facet,
+.card__media,
+.btn,
+.book__arrow,
+.lightbox__zoom button,
+.lightbox__close,
+.lightbox__arrow,
+.book__dot::after {
+  clip-path: polygon(
+    0px var(--facet),
+    calc(var(--facet) * 0.134) calc(var(--facet) * 0.5),
+    calc(var(--facet) * 0.5) calc(var(--facet) * 0.134),
+    var(--facet) 0px,
+    calc(100% - var(--facet)) 0px,
+    calc(100% - calc(var(--facet) * 0.5)) calc(var(--facet) * 0.134),
+    calc(100% - calc(var(--facet) * 0.134)) calc(var(--facet) * 0.5),
+    100% var(--facet),
+    100% calc(100% - var(--facet)),
+    calc(100% - calc(var(--facet) * 0.134)) calc(100% - calc(var(--facet) * 0.5)),
+    calc(100% - calc(var(--facet) * 0.5)) calc(100% - calc(var(--facet) * 0.134)),
+    calc(100% - var(--facet)) 100%,
+    var(--facet) 100%,
+    calc(var(--facet) * 0.5) calc(100% - calc(var(--facet) * 0.134)),
+    calc(var(--facet) * 0.134) calc(100% - calc(var(--facet) * 0.5)),
+    0px calc(100% - var(--facet))
+  );
+}
+
+/* Outlined shapes: the line is a faceted ring (outer path + inner path, even-odd) */
+.facet-outline::before,
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: -1px; /* cover the (transparent) 1px border */
+  --facet: inherit;
+  --facet-bw: 1px;
+  background: var(--facet-line, currentColor);
+  pointer-events: none;
+  clip-path: polygon(
+    evenodd,
+    0px var(--facet),
+    calc(var(--facet) * 0.134) calc(var(--facet) * 0.5),
+    calc(var(--facet) * 0.5) calc(var(--facet) * 0.134),
+    var(--facet) 0px,
+    calc(100% - var(--facet)) 0px,
+    calc(100% - calc(var(--facet) * 0.5)) calc(var(--facet) * 0.134),
+    calc(100% - calc(var(--facet) * 0.134)) calc(var(--facet) * 0.5),
+    100% var(--facet),
+    100% calc(100% - var(--facet)),
+    calc(100% - calc(var(--facet) * 0.134)) calc(100% - calc(var(--facet) * 0.5)),
+    calc(100% - calc(var(--facet) * 0.5)) calc(100% - calc(var(--facet) * 0.134)),
+    calc(100% - var(--facet)) 100%,
+    var(--facet) 100%,
+    calc(var(--facet) * 0.5) calc(100% - calc(var(--facet) * 0.134)),
+    calc(var(--facet) * 0.134) calc(100% - calc(var(--facet) * 0.5)),
+    0px calc(100% - var(--facet)),
+    0px var(--facet),
+    calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 1.0) var(--facet),
+    calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.866) calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.5),
+    calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.5) calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.866),
+    var(--facet) calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 1.0),
+    calc(100% - var(--facet)) calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 1.0),
+    calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.5)) calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.866),
+    calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.866)) calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.5),
+    calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 1.0)) var(--facet),
+    calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 1.0)) calc(100% - var(--facet)),
+    calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.866)) calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.5)),
+    calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.5)) calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.866)),
+    calc(100% - var(--facet)) calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 1.0)),
+    var(--facet) calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 1.0)),
+    calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.5) calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.866)),
+    calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.866) calc(100% - calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 0.5)),
+    calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 1.0) calc(100% - var(--facet)),
+    calc(var(--facet) - (var(--facet) - var(--facet-bw)) * 1.0) var(--facet)
+  );
+}
+
+.facet-outline,
+.btn {
+  position: relative;
+  border-color: transparent;
+}
+
+/* clip-path also clips focus outlines that sit outside the shape: draw them inside */
+.btn:focus-visible,
+.book__arrow:focus-visible {
+  outline-offset: -4px;
+}

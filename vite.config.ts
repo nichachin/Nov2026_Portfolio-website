@@ -1,10 +1,58 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  plugins: [react()],
-  define: {
-    // Netlify sets NETLIFY=true during its builds → use the Netlify Image CDN there.
-    __IMAGE_CDN__: JSON.stringify(process.env.NETLIFY === 'true'),
+/** In dev, serve the Studio at /admin and /admin/ (Netlify already does this in production). */
+const adminIndex = (): Plugin => ({
+  name: 'admin-index',
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      if (req.url && /^\/admin\/?(\?.*)?$/.test(req.url)) req.url = '/admin/index.html';
+      next();
+    });
   },
+});
+
+/**
+ * In dev, POST /api/rewrite runs the Studio's AI helper locally (on Netlify the
+ * function in netlify/functions/rewrite.mts does this). The dev server only
+ * listens on this computer, so no login check here. Key: ANTHROPIC_API_KEY in
+ * .env.local (never committed), or an `ant auth login` profile.
+ */
+const aiRewriteDev = (): Plugin => ({
+  name: 'ai-rewrite-dev',
+  configureServer(server) {
+    server.middlewares.use('/api/rewrite', async (req, res) => {
+      const send = (status: number, data: unknown) => {
+        res.statusCode = status;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify(data));
+      };
+      if (req.method !== 'POST') return send(405, { error: 'Method not allowed' });
+      try {
+        let raw = '';
+        for await (const chunk of req) raw += chunk;
+        const { rewriteDescription } = (await server.ssrLoadModule('/server/rewrite.ts')) as typeof import('./server/rewrite');
+        const result = await rewriteDescription(JSON.parse(raw || '{}'));
+        if ('error' in result) send(result.status, { error: result.error });
+        else send(200, result);
+      } catch (err) {
+        server.config.logger.error(`[ai-rewrite] ${String(err)}`);
+        send(500, { error: 'The AI helper hit an error — see the terminal.' });
+      }
+    });
+  },
+});
+
+export default defineConfig(({ mode }) => {
+  // Make ANTHROPIC_API_KEY from .env.local available to the dev helper (not to the browser).
+  const env = loadEnv(mode, process.cwd(), '');
+  if (env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_API_KEY) process.env.ANTHROPIC_API_KEY = env.ANTHROPIC_API_KEY;
+
+  return {
+    plugins: [react(), adminIndex(), aiRewriteDev()],
+    define: {
+      // Netlify sets NETLIFY=true during its builds → use the Netlify Image CDN there.
+      __IMAGE_CDN__: JSON.stringify(process.env.NETLIFY === 'true'),
+    },
+  };
 });

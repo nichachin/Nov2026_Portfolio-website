@@ -1,9 +1,10 @@
 import { home, projectBySlug } from '../lib/content';
 import ProjectCard from './ProjectCard';
+import Rise from './Rise';
 import './SelectedProjects.css';
 
-/* Figma: Selected Projects (174:245). Which projects appear (and each slot's
-   size) is curated in content/home.json — not automatic. */
+/* Figma: Selected Projects (174:245). Which projects appear (and optional
+   fixed widths) is curated in content/home.json — not automatic. */
 export default function SelectedProjects() {
   const rows = home.selected
     .map((row) =>
@@ -17,14 +18,14 @@ export default function SelectedProjects() {
 
   return (
     <section className="projects" id="projects" aria-labelledby="projects-heading">
-      <h2 id="projects-heading" className="projects__heading">
+      <Rise as="h2" id="projects-heading" className="projects__heading">
         {home.selectedHeading || 'Selected Projects'}
-      </h2>
+      </Rise>
       <div className="projects__rows">
         {rows.map((row, i) => (
           <div className="projects__row" key={i}>
             {row.map((item) => (
-              <ProjectCard key={item.project.slug} project={item.project} height={item.height} width={item.width} />
+              <ProjectCard key={item.project.slug} project={item.project} width={item.width} />
             ))}
           </div>
         ))}

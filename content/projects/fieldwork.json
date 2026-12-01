@@ -1,0 +1,93 @@
+{
+  "title": "Fieldwork",
+  "titleNote": "Issue 06: Steppe Trails",
+  "disciplines": "Editorial Design, Art Direction, Layout Design",
+  "description": "FIELDWORK is a sports magazine that looks past scores and medals to the land, labour and everyday life that shape a sport. Issue 06, Steppe Trails, celebrates the 2026 Year of the Horse and follows equestrian traditions across Asia: Kok Boru and Naadam racing on the Central Asian steppe, Yabusame in Japan, Pasola in Indonesia and the Mongol Derby across Mongolia. Full-bleed photography of the steppe runs alongside long-form essays, an interview and field notes over 20 pages.",
+  "year": 2026,
+  "deliverable": "Magazine (20 pages)",
+  "collaboration": [],
+  "draft": false,
+  "archived": false,
+  "gallery": [
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/fieldwork/magazine-mockup.jpg",
+          "background": "#000000"
+        }
+      ],
+      "ratio": 1.461
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/fieldwork/spread-steppe.jpg",
+          "background": "#000000",
+          "inset": [
+            11.1,
+            10.2,
+            11.1,
+            10.2
+          ]
+        }
+      ],
+      "ratio": 1.461
+    },
+    {
+      "type": "images",
+      "ratio": 1.4662,
+      "gap": 24,
+      "widths": [
+        51.8,
+        48.2
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/fieldwork/spread-open.png",
+          "background": "#000000",
+          "inset": [
+            15.1,
+            0,
+            2.3,
+            0
+          ],
+          "crop": {
+            "x": 80.8,
+            "y": 50
+          }
+        },
+        {
+          "src": "/uploads/projects/fieldwork/page-curl.jpg",
+          "background": "#000000",
+          "inset": [
+            0,
+            0,
+            0,
+            2.5
+          ]
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/fieldwork/cover-animation.mp4",
+          "alt": "The magazine, page by page"
+        }
+      ],
+      "ratio": 1.4955
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/fieldwork/spreads-grid.jpg"
+        }
+      ],
+      "ratio": 1.461
+    }
+  ]
+}

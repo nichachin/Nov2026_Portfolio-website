@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37.17 36.41">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #c4812a;
+      }
+
+      .cls-2 {
+        fill: #3d2c20;
+      }
+    </style>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <g>
+      <g>
+        <rect class="cls-1" x=".5" y=".5" width="2.54" height="35.41"/>
+        <path class="cls-2" d="M3.54,36.41H0V0h3.54V36.41ZM1,35.41h1.54V1h-1.54V35.41Z"/>
+      </g>
+      <g>
+        <rect class="cls-1" x="17.31" y=".5" width="2.54" height="35.41"/>
+        <path class="cls-2" d="M20.35,36.41h-3.54V0h3.54V36.41ZM17.82,35.41h1.53V1h-1.53V35.41Z"/>
+      </g>
+      <g>
+        <rect class="cls-1" x="9.15" y="-.68" width="2.05" height="14.28" transform="translate(16.64 -3.71) rotate(90)"/>
+        <path class="cls-2" d="M17.82,7.99H2.54v-3.06h15.28V7.99ZM3.54,6.99h13.27v-1.06H3.54V6.99Z"/>
+      </g>
+      <g>
+        <rect class="cls-1" x="25.96" y="3.1" width="2.05" height="14.28" transform="translate(37.22 -16.75) rotate(90)"/>
+        <path class="cls-2" d="M34.63,11.76h-15.28v-3.05h15.28V11.76ZM20.35,10.76h13.28v-1.05h-13.28V10.76Z"/>
+      </g>
+      <g>
+        <rect class="cls-1" x="34.13" y="6.06" width="2.54" height="29.86"/>
+        <path class="cls-2" d="M37.17,36.41h-3.54V5.55h3.54V36.41ZM34.63,35.41h1.53V6.56h-1.53V35.41Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

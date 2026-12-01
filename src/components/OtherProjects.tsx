@@ -1,9 +1,10 @@
 import { projects } from '../lib/content';
 import ProjectCard from './ProjectCard';
+import Rise from './Rise';
 import './OtherProjects.css';
 
-/* Figma: Frame 119 (212:2607) — black band, "Other projects", four staggered cards */
-const HEIGHTS = [620, 384, 522, 322];
+/* Figma: Frame 119 (212:2607) — black band, "Other projects", four cards.
+   Each card keeps its image's own proportions, which gives the staggered look. */
 
 export default function OtherProjects({ current }: { current: string }) {
   const start = projects.findIndex((p) => p.slug === current);
@@ -14,14 +15,14 @@ export default function OtherProjects({ current }: { current: string }) {
   if (!others.length) return null;
 
   return (
-    <section className="others" data-nav-theme="dark" aria-labelledby="others-heading">
+    <section className="others" aria-labelledby="others-heading">
       <div className="others__inner">
-        <h2 id="others-heading" className="others__heading">
+        <Rise as="h2" id="others-heading" className="others__heading">
           Other projects
-        </h2>
+        </Rise>
         <div className="others__row">
-          {others.map((p, i) => (
-            <ProjectCard key={p.slug} project={p} height={HEIGHTS[i % HEIGHTS.length]} tone="dark" />
+          {others.map((p) => (
+            <ProjectCard key={p.slug} project={p} tone="dark" />
           ))}
         </div>
       </div>

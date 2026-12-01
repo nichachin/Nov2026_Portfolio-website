@@ -1,0 +1,156 @@
+{
+  "draft": false,
+  "archived": false,
+  "disciplines": "Banner Design, Graphic Design, Textile Crafts",
+  "collaboration": [
+    "Panicha Ratanawichit"
+  ],
+  "titleNote": "(Unofficial)",
+  "thumbnail": {
+    "mode": "still",
+    "play": "hover"
+  },
+  "gallery": [
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/okinawa-churaumi-aquarium/banner-street-mockup.jpg"
+        }
+      ],
+      "ratio": 1.4874
+    },
+    {
+      "type": "images",
+      "ratio": 2.1074,
+      "gap": 0,
+      "widths": [
+        59.8,
+        40.2
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/okinawa-churaumi-aquarium/banner-back.jpg",
+          "background": "#000000",
+          "inset": [
+            16.3,
+            18.7,
+            16.3,
+            18.7
+          ],
+          "crop": {
+            "x": 99.3,
+            "y": 99.7,
+            "zoom": 1.09
+          }
+        },
+        {
+          "src": "/uploads/projects/okinawa-churaumi-aquarium/hibiscus.jpg",
+          "crop": {
+            "x": 50,
+            "y": 27.2,
+            "zoom": 1.06
+          }
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/okinawa-churaumi-aquarium/whale-shark-tank.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "ratio": 1.5636,
+      "gap": 0,
+      "widths": [
+        42.2,
+        57.8
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/okinawa-churaumi-aquarium/manta-graphic.svg",
+          "background": "#fdc4df"
+        },
+        {
+          "src": "/uploads/projects/okinawa-churaumi-aquarium/flame-tree-branches.jpg",
+          "background": "#000000",
+          "inset": [
+            12.9,
+            19.3,
+            12.9,
+            19.3
+          ],
+          "crop": {
+            "x": 73.1,
+            "y": 49.8,
+            "zoom": 1.51
+          }
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/okinawa-churaumi-aquarium/manta-ray-graphics.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "background": "#000000",
+      "padding": [
+        64,
+        114,
+        64,
+        114
+      ],
+      "gap": 24,
+      "ratio": 0.7891,
+      "widths": [
+        50,
+        50
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/okinawa-churaumi-aquarium/banner-front.jpg",
+          "alt": "Banner, front"
+        },
+        {
+          "src": "/uploads/projects/okinawa-churaumi-aquarium/banner-back.jpg",
+          "alt": "Banner, back"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Dimension",
+          "value": "50 × 120 cm"
+        },
+        {
+          "label": "Materials",
+          "value": "100% Fabric"
+        },
+        {
+          "label": "Technique",
+          "value": "Stencils, Sewing, Fabric adhesive, Carbon paper tracing"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/okinawa-churaumi-aquarium/banner-at-aquarium.jpg"
+        }
+      ]
+    }
+  ],
+  "title": "Okinawa Churaumi Aquarium",
+  "description": "The banner design for the Okinawa Churaumi Aquarium captures the refreshing, vibrant\natmosphere of Okinawa, Japan, through playful colors and the aquarium's highlight animals: the manta ray and the whale shark. Two iconic flowers of Okinawa are drawn in\na geometric, graphic style, along with graphic elements that echo traditional Japanese\npatterns.",
+  "year": 2024,
+  "deliverable": "Banner design"
+}

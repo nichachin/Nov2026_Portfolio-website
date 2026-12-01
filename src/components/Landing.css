@@ -1,15 +1,54 @@
-/* Figma: Landing (174:257) — 1513 × 860 at desktop */
+/* Figma: Landing (174:257). The headline starts at the top on the page margin; the
+   landing fills the first screen and the blocks (spanning the margins) sit at its
+   foot, their bottom edge 16px above the bottom of the window (fixed rule). The
+   intro is pinned just above the blocks, so it moves with them. On a short screen
+   the gap above the blocks shrinks to its minimum first; only then do the blocks
+   narrow (Landing.tsx, pickLevel; keep the gaps here in step with GAP there). */
 .landing {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 88px 41px 76px 42px;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100svh - var(--nav-height));
+  /* Rule: the blocks end 16px above the bottom of the window, on every screen */
+  padding: var(--page-top) var(--page-gutter) 16px;
 }
 
-.landing__intro {
-  width: 449px;
+/* Figma 472:1623: 64px, 968px wide, 57px under the nav */
+.landing__headline {
+  max-width: 968px;
+  margin-top: calc(57px - var(--page-top));
+  /* least room under it (Figma: 82px on a 946px-tall screen; the intro sits in
+     between, to the right of the headline's last line) */
+  margin-bottom: 32px;
+  font-size: var(--t-landing-headline-size, 64px);
+  font-weight: var(--t-landing-headline-weight, 400);
+  line-height: normal;
+  text-wrap: balance; /* even lines, no lone last word */
+}
+
+/* Holds the intro + blocks; cqw here = the blocks' width (1455px in Figma).
+   The blocks run margin to margin (24px, like the rest of the page); --blocks-w is
+   only set when the screen is too short for that. */
+.landing__stage {
+  position: relative;
+  align-self: center;
+  width: var(--blocks-w, 100%);
   max-width: 100%;
-  min-height: 213px; /* intro top (88) → blocks top (301) in the design */
-  font-size: 18px;
+  margin-top: auto;
+  container-type: inline-size;
+}
+
+/* Figma 174:258: 347px wide, left edge 868px into the blocks, resting right on
+   their top edge (so a longer intro grows upwards, never into the blocks) */
+.landing__intro {
+  position: absolute;
+  left: 59.66%;
+  bottom: 100%;
+  width: 347px;
+  font-size: var(--t-landing-intro-size, 16px);
+  font-weight: var(--t-landing-intro-weight, 400);
 }
 
 .landing__intro p + p {
@@ -20,8 +59,13 @@
   font-weight: 600;
 }
 
-/* Figma: Blocks (174:371) — 1430 × 483 artboard */
+/* Figma: Blocks (174:371) — 1430 × 483 artboard (step: 1124 × 647; pile: 485:1563,
+   393 × 459; the component sets the aspect ratio for the level in use).
+   --k (set by the component) = how much bigger a shape is on this artboard than on
+   the row, relative to the artboard's width, so labels and the hop stay locked to
+   the shapes (pile: shapes at 6/11 size on a 393 artboard → 6/11 × 1430/393 ≈ 1.9846). */
 .blocks {
+  --k: 1;
   position: relative;
   width: 100%;
   aspect-ratio: 1430 / 483;
@@ -35,13 +79,22 @@
   visibility: hidden;
 }
 
+.blocks--pile {
+  /* Tilted blocks' (empty) boxes poke past the screen edge; the shapes never do
+     (they rest against the edges). Clip sideways only, so blocks can still be
+     dragged up above the pile, and the page never scrolls sideways. */
+  overflow-x: clip;
+}
+
+/* Turned around its top-left corner, like a Figma layer's rotation. */
 .blocks__item {
   position: absolute;
   display: block;
+  pointer-events: none; /* hit-test the shape, not its box (see .blocks__shape path) */
+  transform-origin: 0 0;
   touch-action: none;
   cursor: grab;
   will-change: transform;
-  transition: color 0.25s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -58,11 +111,34 @@
   pointer-events: none;
 }
 
-/* Category blocks: switch to another palette colour on hover / focus / drag */
-.blocks__item--link:hover,
-.blocks__item--link:focus-visible,
-.blocks__item--link.is-dragging {
-  color: var(--hover) !important;
+/* The painted shape is what you hover, drag and click (events bubble to the block). */
+.blocks__shape svg :is(path, g) {
+  pointer-events: visiblePainted;
+}
+
+/* Hover (Landing.tsx): the block grows 5% up from its base (--grow) and comes to
+   the front; the blocks it would touch ease aside a little (--push). Both live on
+   this inner layer, so they never fight the physics transform on the block. The
+   item's box ignores the pointer; only the painted shape counts (see above). */
+.blocks__body {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate(var(--push, 0px, 0px)) scale(var(--grow, 1));
+  transform-origin: 50% 100%; /* grows up from where it stands, never into the floor */
+  transition: transform 0.35s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .blocks__item:hover {
+    z-index: 1000 !important; /* above the stacking order set while dragging */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blocks__body {
+    transition: none;
+  }
 }
 
 .blocks__item--link:focus-visible {
@@ -85,41 +161,74 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.958cqw;
+  font-size: calc(1.958cqw * var(--k));
   white-space: nowrap;
   pointer-events: none;
-  transition: color 0.25s ease;
 }
 
 .blocks__label--editorial {
   left: -0.1%;
   top: 86.444%;
-  padding: 0.699cqw 1.399cqw; /* 10px 20px */
+  padding: calc(0.699cqw * var(--k)) calc(1.399cqw * var(--k)); /* 10px 20px */
   color: var(--color-black);
-}
-
-.blocks__item--editorial:hover .blocks__label--editorial,
-.blocks__item--editorial:focus-visible .blocks__label--editorial,
-.blocks__item--editorial.is-dragging .blocks__label--editorial {
-  color: var(--color-white);
 }
 
 .blocks__label--uxui {
   left: 33.133%;
   top: 25.14%;
-  padding: 0.699cqw; /* 10px */
+  padding: calc(0.699cqw * var(--k)); /* 10px */
   color: var(--color-white);
 }
 
+/* Unless the intro sits beside the row (wide windows), it follows the headline.
+   Keep the 24 / 28 / 40 gaps in step with GAP in Landing.tsx. */
+.landing:not(.landing--beside) .landing__headline {
+  margin-bottom: 24px;
+}
+
+/* fills the rest of the screen: intro at its top, blocks at its foot */
+.landing:not(.landing--beside) .landing__stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 0;
+  container-type: normal;
+}
+
+.landing:not(.landing--beside) .landing__intro {
+  position: static;
+  width: 474px;
+  max-width: 100%;
+  margin-bottom: 16px; /* least room above the blocks */
+}
+
+/* margin to margin (or narrowed, centred), at the foot of the first screen */
+.landing:not(.landing--beside) .blocks {
+  align-self: center;
+  width: var(--blocks-w, 100%);
+  max-width: 100%;
+  margin-top: auto;
+}
+
 @media (max-width: 768px) {
-  .landing {
-    padding: 32px var(--page-gutter) 48px;
+
+  .landing__headline {
+    margin-top: 8px;
+    font-size: calc(var(--t-landing-headline-size, 64px) * 0.5);
   }
 
-  .landing__intro {
+  .landing:not(.landing--beside) .landing__intro {
     width: 100%;
-    min-height: 0;
-    margin-bottom: 40px;
-    font-size: 16px;
+    font-size: calc(var(--t-landing-intro-size, 16px) - 2px);
   }
+}
+
+/* Phones: the pile (Figma 476:2053) runs edge to edge across the screen, 16px
+   above the bottom of the window like everywhere else. */
+.landing.landing--bleed .blocks {
+  align-self: stretch;
+  width: auto;
+  max-width: none;
+  margin: auto calc(-1 * var(--page-gutter)) 0;
 }

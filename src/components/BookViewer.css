@@ -1,4 +1,5 @@
-/* Figma 241:6175 — 819 × 482 dark spread, arrows at the sides, dots at the bottom */
+/* Figma 241:6175 — 819 × 482 dark spread, arrows at the sides, dots at the bottom.
+   A book's "Page size" (zoom) scales the page; the frame crops whatever overflows. */
 .book {
   position: relative;
   aspect-ratio: 819 / 482;
@@ -16,9 +17,15 @@
   position: absolute;
   inset: 0 0 56px;
   display: grid;
+  /* definite track sizes, so the page's max-height: 100% applies and wide
+     (landscape) pages shrink to fit instead of running past the frame */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding-top: 24px;
-  perspective: 1800px;
+}
+
+.book__page.is-openable {
+  cursor: zoom-in;
 }
 
 .book__page {
@@ -26,39 +33,6 @@
   max-height: 100%;
   object-fit: contain;
   box-shadow: 0 12px 40px rgb(0 0 0 / 0.4);
-}
-
-/* Page turn: the new page swings in from the spine side */
-.book__page--next {
-  transform-origin: left center;
-  animation: book-turn-next 0.6s var(--ease-out) both;
-}
-
-.book__page--prev {
-  transform-origin: right center;
-  animation: book-turn-prev 0.6s var(--ease-out) both;
-}
-
-@keyframes book-turn-next {
-  from {
-    transform: rotateY(-80deg);
-    opacity: 0.3;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@keyframes book-turn-prev {
-  from {
-    transform: rotateY(80deg);
-    opacity: 0.3;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
 }
 
 .book__arrow {
@@ -71,7 +45,7 @@
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  --facet: 22px; /* half the size → 12-sided "circle" (styles/facet.css) */
   background: transparent;
   cursor: pointer;
   transition: background-color 0.2s ease;
@@ -112,7 +86,7 @@
   content: '';
   position: absolute;
   inset: 6px;
-  border-radius: 50%;
+  --facet: 3px;
   background: var(--color-white);
   opacity: 0.35;
   transition: opacity 0.2s ease, transform 0.2s ease;

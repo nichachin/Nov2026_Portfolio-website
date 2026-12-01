@@ -1,8 +1,11 @@
+import { useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import Breadcrumb from '../components/Breadcrumb';
 import Gallery from '../components/Gallery';
+import Rise from '../components/Rise';
 import OtherProjects from '../components/OtherProjects';
 import { projectBySlug } from '../lib/content';
+import useFitTitle from '../lib/useFitTitle';
 import useTitle from '../lib/useTitle';
 import NotFoundPage from './NotFoundPage';
 import './ProjectPage.css';
@@ -15,6 +18,10 @@ export default function ProjectPage() {
   const { slug = '' } = useParams();
   const project = projectBySlug(slug);
   useTitle(project?.title);
+  // The title note ("(Unofficial)", "Issue 06 …") is part of the title; long titles shrink to fit 2 lines.
+  const fullTitle = project ? [project.title, project.titleNote].filter(Boolean).join(' ') : '';
+  const nameRef = useRef<HTMLDivElement>(null);
+  useFitTitle(nameRef, fullTitle);
 
   if (!project) return <NotFoundPage />;
 
@@ -29,13 +36,18 @@ export default function ProjectPage() {
           <aside className="project__info">
             <div className="project__text">
               <header className="project__header">
-                <h1 className="project__title">
-                  {project.title}
-                  {project.titleNote && <span className="project__note"> {project.titleNote}</span>}
-                </h1>
-                <p className="project__disciplines">{project.disciplines}</p>
+                <div className="project__name" ref={nameRef}>
+                  <Rise as="h1" className="project__title" key={project.slug}>
+                    {fullTitle}
+                  </Rise>
+                </div>
+                <Rise as="p" className="project__disciplines" delay={120} key={project.slug + '-d'}>
+                  {project.disciplines}
+                </Rise>
               </header>
-              <p className="project__description">{project.description}</p>
+              <Rise as="p" className="project__description" delay={220} key={project.slug + '-t'}>
+                {project.description}
+              </Rise>
             </div>
 
             <dl className="project__meta">

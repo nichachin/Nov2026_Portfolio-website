@@ -12,7 +12,7 @@ export function img(src: string, width: number): string {
   return `/.netlify/images?url=${encodeURIComponent(src)}&w=${width}`;
 }
 
-export function srcSet(src: string, widths = [480, 800, 1200, 1600]): string | undefined {
+export function srcSet(src: string, widths = [480, 800, 1200, 1600, 2400, 3200]): string | undefined {
   if (skip(src)) return undefined;
   return widths.map((w) => `${img(src, w)} ${w}w`).join(', ');
 }

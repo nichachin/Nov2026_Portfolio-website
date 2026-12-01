@@ -1,22 +1,24 @@
-/* Figma: Frame 96 — 1432 wide: 467px info column, 819px gallery, 58px under the breadcrumb */
-.project {
+/* Figma: Frame 96 (150:406) — starts --page-top under the nav (shared .page); 1432 wide:
+   459px info column, 149px gap, 824px gallery; columns 58px under the breadcrumb top */
+.project.page {
   padding-bottom: 80px;
 }
 
 .project__body {
   display: grid;
-  grid-template-columns: minmax(0, 467fr) minmax(0, 819fr);
-  column-gap: clamp(40px, 10vw, 146px);
+  grid-template-columns: minmax(0, 459fr) minmax(0, 824fr);
+  column-gap: clamp(40px, 10vw, 149px);
   align-items: start;
   margin-top: 40px;
 }
 
-/* Brief 3.1: the info panel stays put while the gallery scrolls,
-   parked just under the sticky nav so the two never overlap. */
+/* Brief 3.1: the info panel stays put while the gallery scrolls, parked --page-top
+   under the nav (the same gap as the top of the page) so the two never overlap.
+   The gallery itself scrolls on up underneath the see-through nav. */
 .project__info {
   position: sticky;
-  top: calc(var(--nav-height) + 24px);
-  min-height: min(640px, calc(100vh - var(--nav-height) - 48px));
+  top: calc(var(--nav-height) + var(--page-top));
+  min-height: min(640px, calc(100vh - var(--nav-height) - 2 * var(--page-top)));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -32,42 +34,53 @@
 .project__header {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
+/* Title incl. its note, e.g. "NIKOLO (Unofficial)". Past 2 lines the size steps
+   down the type scale (--title-fit, set by lib/useFitTitle.ts). */
 .project__title {
-  font-size: 42px;
-  font-weight: 500;
+  font-size: var(--title-fit, var(--t-project-title-size, 42px));
+  font-weight: var(--t-project-title-weight, 500);
   line-height: 1.2;
 }
 
-.project__note {
-  font-size: 24px;
-  color: rgb(0 0 0 / 0.4);
+.project__name {
+  max-width: 459px;
 }
 
+/* Grey tags straight under the title — no divider lines */
 .project__disciplines {
-  font-size: 16px;
+  font-size: var(--t-project-disciplines-size, 18px);
+  font-weight: var(--t-project-disciplines-weight, 400);
+  line-height: 1.3;
+  color: var(--color-muted);
+  max-width: 459px;
 }
 
 .project__description {
-  font-size: 14px;
+  font-size: var(--t-project-description-size, 14px);
   line-height: 19px;
-  max-width: 467px;
+  max-width: 459px;
+  font-weight: var(--t-project-description-weight, 400);
 }
 
+/* Three equal columns across the full width of the text above, so the gaps
+   between Year / Deliverable / Collaboration are the same and the block lines
+   up with the description's right edge. */
 .project__meta {
   display: grid;
-  grid-template-columns: 50px 160px 160px;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 24px;
+  max-width: 459px;
+  font-size: var(--t-project-meta-size, 14px);
+  font-weight: var(--t-project-meta-weight, 400);
 }
 
 .project__meta div {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .project__meta dt {
@@ -77,7 +90,8 @@
 .project__meta dd {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 900px) {
@@ -94,14 +108,10 @@
   }
 
   .project__title {
-    font-size: 32px;
-  }
-
-  .project__note {
-    font-size: 18px;
+    font-size: var(--title-fit, calc(var(--t-project-title-size, 42px) * 0.76));
   }
 
   .project__meta {
-    grid-template-columns: auto 1fr 1fr;
+    max-width: none;
   }
 }
