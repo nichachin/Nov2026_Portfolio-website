@@ -13,12 +13,7 @@
       "type": "images",
       "images": [
         {
-          "src": "/uploads/projects/thai-traditional-massaging-tools-leaflets/map_folded_flyer_mockup_2-_verti.png",
-          "crop": {
-            "x": 50,
-            "y": 50,
-            "zoom": 1.12
-          }
+          "src": "/uploads/projects/thai-traditional-massaging-tools-leaflets/map_folded_flyer_mockup_2-_verti.png"
         }
       ],
       "ratio": 0.8
