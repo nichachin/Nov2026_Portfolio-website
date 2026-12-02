@@ -1,0 +1,42 @@
+{
+  "draft": false,
+  "archived": false,
+  "disciplines": "Information Design",
+  "thumbnail": {
+    "mode": "auto"
+  },
+  "gallery": [
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/thai-traditional-massage-tools-leaflet/map_folded_flyer_mockup_2-copy.png"
+        }
+      ],
+      "ratio": 0.8
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/thai-traditional-massage-tools-leaflet/infographic-leaflet_1.png"
+        },
+        {
+          "src": "/uploads/projects/thai-traditional-massage-tools-leaflet/infographic-leaflet_2-.png"
+        }
+      ],
+      "background": "#000000",
+      "padding": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "radius": 7
+    }
+  ],
+  "title": "Thai Traditional Massage Tools Leaflet",
+  "description": "A two-page infographic leaflet about mor noi (\"the little doctor\"), the traditional Thai self-massage tools I found at Jatujak Market. It sorts 20 wooden tools by how they're used and which parts of the body they treat, with hand-drawn isometric illustrations drawn to actual scale.",
+  "year": 2025,
+  "deliverable": "Infographic Leaflet"
+}
