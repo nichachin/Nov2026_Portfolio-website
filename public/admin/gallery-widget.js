@@ -825,6 +825,15 @@
           }),
         }, framed ? 'Remove frame' : 'Black frame'),
       );
+      // On a framed row: round the images' corners (like the cover) or keep them square
+      if (framed)
+        tools.push(
+          h('button', {
+            key: 'corners', type: 'button',
+            title: b.radius ? 'Make the corners of the images in this frame square' : 'Round the corners of the images in this frame',
+            onClick: () => this.update((bs) => { if (bs[i].radius) delete bs[i].radius; else bs[i].radius = 7; }),
+          }, b.radius ? 'Square corners' : 'Rounded corners'),
+        );
       tools.push(
         h(
           'select',
@@ -949,10 +958,11 @@
                     style: { marginTop: 64 * scale + 'px', gridTemplateColumns: specs.map((_, k) => (k === specs.length - 1 && specs.length > 1 ? '268fr' : '160fr')).join(' ') },
                   }, specs.map((sp, k) => h('div', { key: k }, h('dt', null, sp.label + ':'), h('dd', null, sp.value))))
                 : null,
-              // one short line under the images, typed in place (Gallery.css .gallery__caption)
+              // one short line under the images, typed in place (Gallery.css .gallery__caption). With no
+              // caption it floats in the frame's bottom padding (shown on hover) so it takes no space, as on the site.
               h('input', {
-                className: 'gl__panel-caption', placeholder: 'Short caption (optional)', value: b.caption || '',
-                style: { marginTop: 24 * scale + 'px' },
+                className: 'gl__panel-caption' + (b.caption ? '' : ' is-empty'), placeholder: 'Short caption (optional)', value: b.caption || '',
+                style: b.caption ? { marginTop: 24 * scale + 'px' } : { left: pad[3] + 'px', bottom: Math.max(4, pad[2] / 2 - 10) + 'px', width: 'calc(100% - ' + (pad[1] + pad[3]) + 'px)' },
                 onChange: (e) => { const v = e.target.value; this.update((bs) => { bs[i].caption = v; if (!v) delete bs[i].caption; }); },
               }))
           : rowBox,
@@ -1794,6 +1804,9 @@
   .gl__panel-caption { display: block; width: 100%; max-width: 560px; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 2px;
     background: transparent; color: rgba(255,255,255,.85); font: 14px/19px 'Schibsted Grotesk', system-ui, sans-serif; outline: none; }
   .gl__panel-caption::placeholder { color: rgba(255,255,255,.35); }
+  .gl__panel { position: relative; }
+  .gl__panel-caption.is-empty { position: absolute; margin: 0; opacity: 0; transition: opacity .15s; }
+  .gl__panel:hover .gl__panel-caption.is-empty, .gl__panel-caption.is-empty:focus { opacity: 1; }
   .gl__panel-caption:hover, .gl__panel-caption:focus { box-shadow: 0 0 0 4px rgba(14,128,253,.25); }
   .gl__specs { display: grid; column-gap: 4px; margin: 0; font-size: 14px; color: #fbfbfb; }
   .gl__specs dt { color: #939393; margin-bottom: 1.2em; }

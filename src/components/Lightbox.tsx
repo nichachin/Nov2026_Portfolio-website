@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { img } from '../lib/image';
 import { isMotion } from '../lib/content';
 import arrowLeft from '../assets/icons/arrow-left.svg';
 import arrowRight from '../assets/icons/arrow-right.svg';
@@ -79,7 +78,7 @@ export default function Lightbox({ images, index, onIndex, onClose }: Props) {
     setView({ s: 1, x: 0, y: 0 });
     [index - 1, index + 1].forEach((k) => {
       const n = images[(k + total) % total];
-      if (n && !isMotion(n.src)) new Image().src = img(n.src, 2400);
+      if (n && !isMotion(n.src)) new Image().src = n.src; // the original file, at the resolution it was exported
     });
   }, [index, images, total]);
 
@@ -240,7 +239,7 @@ export default function Lightbox({ images, index, onIndex, onClose }: Props) {
             ref={imgRef}
             key={current.src}
             className={`lightbox__img${animate ? ' is-animating' : ''}`}
-            src={img(current.src, 2400)}
+            src={current.src}
             alt={current.alt}
             draggable={false}
             style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
