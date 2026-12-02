@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import Breadcrumb from '../components/Breadcrumb';
 import Rise from '../components/Rise';
-import { about, site, socialLinks } from '../lib/content';
+import { about, cvFileName, site, socialLinks } from '../lib/content';
 import { img, srcSet } from '../lib/image';
 import useTitle from '../lib/useTitle';
 import './AboutPage.css';
@@ -35,6 +35,14 @@ export default function AboutPage() {
                 {site.website}
               </a>
             </address>
+            {site.cv && (
+              <a className="btn about__cv" href={site.cv} download={cvFileName()}>
+                <span className="btn__label">Download CV</span>
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+                  <path d="M5.5 0.5V10.5M1 6L5.5 10.5L10 6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </a>
+            )}
             <hr />
             <ul className="about__socials">
               {socialLinks.map((s) => (

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { img } from '../lib/image';
+import { isMotion } from '../lib/content';
 import arrowLeft from '../assets/icons/arrow-left.svg';
 import arrowRight from '../assets/icons/arrow-right.svg';
 import './Lightbox.css';
 
 /*
- * Isolated image view for project pages. Click an image in the gallery (or a
+ * Isolated image / video view for project pages (videos loop silently, like in the gallery). Click an image in the gallery (or a
  * book page) to open it on its own. Zoom: click / double-tap toggles, mouse
  * wheel or trackpad / touch pinch zooms smoothly, + / − / fit buttons and keys.
  * Drag to pan when zoomed. ← → (or swipe when not zoomed) move between images.
@@ -22,7 +23,7 @@ const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
 
 export default function Lightbox({ images, index, onIndex, onClose }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
+  const imgRef = useRef<HTMLImageElement & HTMLVideoElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [view, setView] = useState({ s: 1, x: 0, y: 0 });
   const [animate, setAnimate] = useState(false);
@@ -78,7 +79,7 @@ export default function Lightbox({ images, index, onIndex, onClose }: Props) {
     setView({ s: 1, x: 0, y: 0 });
     [index - 1, index + 1].forEach((k) => {
       const n = images[(k + total) % total];
-      if (n) new Image().src = img(n.src, 2400);
+      if (n && !isMotion(n.src)) new Image().src = img(n.src, 2400);
     });
   }, [index, images, total]);
 
@@ -221,15 +222,30 @@ export default function Lightbox({ images, index, onIndex, onClose }: Props) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        <img
-          ref={imgRef}
-          key={current.src}
-          className={`lightbox__img${animate ? ' is-animating' : ''}`}
-          src={img(current.src, 2400)}
-          alt={current.alt}
-          draggable={false}
-          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
-        />
+        {isMotion(current.src) ? (
+          <video
+            ref={imgRef}
+            key={current.src}
+            className={`lightbox__img${animate ? ' is-animating' : ''}`}
+            src={current.src}
+            aria-label={current.alt}
+            autoPlay
+            muted
+            loop
+            playsInline
+            style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
+          />
+        ) : (
+          <img
+            ref={imgRef}
+            key={current.src}
+            className={`lightbox__img${animate ? ' is-animating' : ''}`}
+            src={img(current.src, 2400)}
+            alt={current.alt}
+            draggable={false}
+            style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
+          />
+        )}
       </div>
 
       <div className="lightbox__bar">

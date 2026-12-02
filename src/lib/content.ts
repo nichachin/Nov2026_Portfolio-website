@@ -312,7 +312,12 @@ export type SiteContent = {
   website: string;
   /** Paste a full profile link or just the username/handle for each platform (empty = hidden). */
   socials: { linkedin?: string; facebook?: string; instagram?: string };
+  /** CV (PDF) — a "Download CV" button after the contacts in the footer and on the About page (empty = hidden). */
+  cv?: string;
 };
+
+/** The name the downloaded CV gets, e.g. "Nicha-Chinnapong-CV.pdf". */
+export const cvFileName = () => `${siteJson.name.trim().replace(/\s+/g, '-')}-CV.pdf`;
 export const site = siteJson as SiteContent;
 
 const SOCIAL_PLATFORMS = [

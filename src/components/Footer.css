@@ -240,3 +240,32 @@
     justify-content: center;
   }
 }
+
+/* Download CV: right after the contacts */
+.footer__cv {
+  align-self: flex-start;
+}
+
+/* Social links: always underlined, with an arrow; black on hover */
+.footer__socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  transition: color 0.2s ease;
+}
+
+.footer__social-label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.footer__socials a svg {
+  flex: none;
+}
+
+.footer__socials a:hover,
+.footer__socials a:focus-visible {
+  color: var(--color-black);
+}

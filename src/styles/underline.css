@@ -25,8 +25,7 @@
     .nav__links a,
     .crumbs a,
     .footer__contact a,
-    .footer__socials a,
-    .about__contact a,
+    .about__contact a:not(.btn),
     .about__where a,
     .btn__label,
     .lightbox__fit span
@@ -42,7 +41,7 @@
 
 /* ---------- hover: blue ---------- */
 
-:is(.ul, .ul-on, .crumbs a, .about__contact a, .about__where a, .filter:not([aria-pressed='true'])):hover,
+:is(.ul, .ul-on, .crumbs a, .about__contact a:not(.btn), .about__where a, .filter:not([aria-pressed='true'])):hover,
 .lightbox__fit:hover:not(:disabled) span {
   color: var(--color-blue);
 }
@@ -90,7 +89,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.ul, .ul-on, .nav__links a, .crumbs a, .footer__contact a, .footer__socials a, .about__contact a, .about__where a, .btn__label, .lightbox__fit span) {
+  :is(.ul, .ul-on, .nav__links a, .crumbs a, .footer__contact a, .about__contact a:not(.btn), .about__where a, .btn__label, .lightbox__fit span) {
     transition: color 0.25s ease;
   }
 

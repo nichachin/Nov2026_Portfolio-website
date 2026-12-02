@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { site, socialLinks } from '../lib/content';
+import { cvFileName, site, socialLinks } from '../lib/content';
 import Rise from './Rise';
 import './Footer.css';
 
@@ -9,6 +9,14 @@ type Field = 'email' | 'message';
 const telHref = `tel:${site.phone.replace(/[^\d+]/g, '')}`;
 const websiteHref = /^https?:\/\//.test(site.website) ? site.website : `https://${site.website}`;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function ArrowDown() {
+  return (
+    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+      <path d="M5.5 0.5V10.5M1 6L5.5 10.5L10 6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 function ArrowUpRight() {
   return (
@@ -90,12 +98,19 @@ export default function Footer() {
                 {site.website}
               </a>
             </address>
+            {site.cv && (
+              <a className="btn btn--inverse footer__cv" href={site.cv} download={cvFileName()}>
+                <span className="btn__label">Download CV</span>
+                <ArrowDown />
+              </a>
+            )}
           </div>
           <ul className="footer__socials">
             {socialLinks.map((s) => (
               <li key={s.label}>
                 <a href={s.url} {...(s.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
-                  {s.label}
+                  <span className="footer__social-label">{s.label}</span>
+                  <ArrowUpRight />
                 </a>
               </li>
             ))}
@@ -177,7 +192,6 @@ export default function Footer() {
           <div className="contact__actions">
             <button type="submit" className="btn btn--inverse footer__submit" disabled={status === 'sending'}>
               <span className="btn__label">{status === 'sending' ? 'Sending…' : 'Send message'}</span>
-              <ArrowUpRight />
             </button>
             <p className="contact__status" role="status">
               {status === 'sent' && 'Thank you — your message is on its way. I’ll reply by email.'}

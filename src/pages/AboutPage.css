@@ -247,3 +247,8 @@
     row-gap: 24px;
   }
 }
+
+/* Download CV: right after the contacts */
+.about__cv {
+  align-self: flex-start;
+}

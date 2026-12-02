@@ -28,12 +28,11 @@ const GALLERY_GAP = 18;
 export default function Gallery({ blocks, title }: { blocks: GalleryBlock[]; title: string }) {
   const [open, setOpen] = useState<number | null>(null);
 
-  // Every still image on the page, in order, for the lightbox — and, per block,
-  // where each of its images sits in that list (-1 = not openable, e.g. a video).
+  // Every image and looping video on the page, in order, for the full view — and,
+  // per block, where each of its items sits in that list.
   const { all, index } = useMemo(() => {
     const all: LightboxImage[] = [];
     const add = (im: ImageItem, alt: string) => {
-      if (isMotion(im.src)) return -1;
       all.push({ src: im.src, alt });
       return all.length - 1;
     };
@@ -254,9 +253,12 @@ function Figure({
           {im.label}
         </figcaption>
       )}
-      {!motion && (
-        <button type="button" className="gallery__open" onClick={onOpen} aria-label={`View ${im.alt || 'image'} larger`} />
-      )}
+      <button
+        type="button"
+        className="gallery__open"
+        onClick={onOpen}
+        aria-label={`View ${im.alt || (motion ? 'video' : 'image')} full size`}
+      />
     </figure>
   );
 }

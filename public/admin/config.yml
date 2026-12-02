@@ -991,6 +991,13 @@ collections:
           - { name: phone, label: Phone, widget: string }
           - { name: email, label: Email, widget: string }
           - { name: website, label: Website, widget: string }
+          - name: cv
+            label: CV (PDF)
+            widget: file
+            required: false
+            media_folder: /public/uploads/cv
+            public_folder: /uploads/cv
+            hint: 'Upload your CV as a PDF. A "Download CV" button appears after your contacts in the footer and on the About page. Upload a new file any time to replace it; leave empty to hide the button.'
           - name: socials
             label: Social profiles
             widget: object
