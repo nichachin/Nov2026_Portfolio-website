@@ -1,10 +1,13 @@
 # Studio (Decap CMS) — open yoursite.com/admin to edit content without Figma.
-# Every save commits to GitHub; Netlify then rebuilds the site (about 1 minute).
+# Every save commits to GitHub; Cloudflare Pages then rebuilds the site (about 1 minute).
+# Login: GitHub, through functions/api/auth.ts + callback.ts on the site itself.
 
 backend:
   name: github
   repo: nichachin/Nov2026_Portfolio-website
   branch: main
+  base_url: https://nichachi.co
+  auth_endpoint: api/auth
 
 # `npm run cms` + `npm run dev`, then open http://localhost:5173/admin/ to edit locally without logging in.
 local_backend: true

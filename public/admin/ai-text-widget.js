@@ -4,7 +4,7 @@
  * rewrites → "Use this" replaces the text (with Undo). It only rephrases what
  * you wrote; nothing changes until you click "Use this", and nothing is
  * published until you press Publish.
- * Calls POST /api/rewrite (Netlify Function in production, Vite middleware locally).
+ * Calls POST /api/rewrite (Cloudflare Pages Function in production, Vite middleware locally).
  */
 (function () {
   const CMS = window.CMS;

@@ -9,6 +9,7 @@ type Field = 'email' | 'message';
 const telHref = `tel:${site.phone.replace(/[^\d+]/g, '')}`;
 const websiteHref = /^https?:\/\//.test(site.website) ? site.website : `https://${site.website}`;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FORM_KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
 
 function ArrowDown() {
   return (
@@ -56,8 +57,9 @@ export default function Footer() {
     return () => window.removeEventListener('resize', fit);
   }, [message]);
 
-  // Netlify Forms stores every message in the Netlify dashboard and emails it
-  // to you. If that fails (e.g. running locally) fall back to the mail app.
+  // Messages go through Web3Forms (free), which emails them to you. Its access key is set as
+  // VITE_WEB3FORMS_KEY in the Cloudflare Pages project. Without a key (or if sending fails,
+  // e.g. running locally) the visitor's mail app opens with the message filled in instead.
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (errors.email || errors.message) {
@@ -67,12 +69,21 @@ export default function Footer() {
     }
     setStatus('sending');
     try {
-      const res = await fetch('/', {
+      if (!FORM_KEY) throw new Error('No form service set up');
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ 'form-name': 'contact', email: from.trim(), subject, message }).toString(),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: FORM_KEY,
+          subject: subject.trim() || 'New message from nichachi.co',
+          from_name: 'nichachi.co contact form',
+          email: from.trim(),
+          message,
+          botcheck: '',
+        }),
       });
-      if (!res.ok) throw new Error(String(res.status));
+      const data = (await res.json().catch(() => ({}))) as { success?: boolean };
+      if (!res.ok || !data.success) throw new Error(String(res.status));
       setStatus('sent');
       setSubject('');
       setMessage('');

@@ -13,8 +13,8 @@ const adminIndex = (): Plugin => ({
 });
 
 /**
- * In dev, POST /api/rewrite runs the Studio's AI helper locally (on Netlify the
- * function in netlify/functions/rewrite.mts does this). The dev server only
+ * In dev, POST /api/rewrite runs the Studio's AI helper locally (on Cloudflare Pages
+ * the function in functions/api/rewrite.ts does this). The dev server only
  * listens on this computer, so no login check here. Key: ANTHROPIC_API_KEY in
  * .env.local (never committed), or an `ant auth login` profile.
  */
@@ -51,8 +51,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), adminIndex(), aiRewriteDev()],
     define: {
-      // Netlify sets NETLIFY=true during its builds → use the Netlify Image CDN there.
-      __IMAGE_CDN__: JSON.stringify(process.env.NETLIFY === 'true'),
+      // Set IMAGE_CDN=cloudflare in the Cloudflare Pages project once Image Transformations are on.
+      __IMAGE_CDN__: JSON.stringify(process.env.IMAGE_CDN === 'cloudflare'),
     },
   };
 });
