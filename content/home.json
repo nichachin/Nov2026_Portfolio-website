@@ -1,21 +1,45 @@
 {
-  "headline": "An idea starts as loose pieces, played with until it holds.",
+  "headline": "",
   "intro": [
-    "I’m **Nicha Chinnapong**, a multidisciplinary designer working across art direction, graphic, web, and editorial design."
+    "I’m **Nicha Chinnapong**, a multidisciplinary designer working across different forms of art and design. I turn everyday ideas into engrossing design that solves a problem or answers a curiosity."
   ],
   "selectedHeading": "Selected Projects",
   "selected": [
     {
       "items": [
-        { "project": "nikolo", "width": 443 },
-        { "project": "disaster-guidebook" },
-        { "project": "commba-in" }
+        {
+          "project": "commba-in",
+          "width": 480
+        },
+        {
+          "project": "fieldwork"
+        }
       ]
     },
     {
       "items": [
-        { "project": "little-birds-tea-time" },
-        { "project": "pata-rebranding" }
+        {
+          "project": "nikolo",
+          "width": 480
+        },
+        {
+          "project": "okinawa-churaumi-aquarium"
+        },
+        {
+          "project": "disaster-guidebook",
+          "width": 350
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "project": "wander-and-wonder",
+          "width": 860
+        },
+        {
+          "project": "hala-bala-forest-identity"
+        }
       ]
     }
   ]

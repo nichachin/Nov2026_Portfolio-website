@@ -1,11 +1,14 @@
 {
-  "disciplines": "Art Direction, Graphic Design",
+  "archived": false,
+  "disciplines": "Exhibition Identity",
   "collaboration": [
     "Manamon Vorarat"
   ],
   "thumbnail": {
     "mode": "auto",
-    "images": [],
+    "images": [
+      "/uploads/projects/commba-in/01-storefront.jpg"
+    ],
     "play": "hover"
   },
   "gallery": [
@@ -35,9 +38,34 @@
       "type": "images",
       "images": [
         {
-          "src": "/uploads/projects/commba-in-exhibition/maeduep.png"
+          "src": "/uploads/projects/commba-in/03-palace-gate.jpg",
+          "alt": "Royal guards at Gwanghwamun Gate, Gyeongbokgung Palace"
         }
       ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/commba-in/04a-maedeup-panel.mp4",
+          "alt": "Maedeup (매듭), the traditional Korean knot, embodies the delicate balance between complexity and elegance. The motif reflects the dynamic coexistence of order and chaos, an essence that mirrors Seoul itself, where structure and playfulness intertwine."
+        },
+        {
+          "src": "/uploads/projects/commba-in/04b-knots.jpg",
+          "alt": "Maedeup knots in pink, green and yellow cord",
+          "crop": {
+            "x": 14.5,
+            "y": 100,
+            "zoom": 1.06
+          }
+        }
+      ],
+      "gap": 4,
+      "widths": [
+        60,
+        40
+      ],
+      "ratio": 1.5
     },
     {
       "type": "images",
@@ -53,19 +81,121 @@
       "images": [
         {
           "src": "/uploads/projects/commba-in/05a-workshop.jpg",
-          "alt": "Installing the exhibition"
+          "alt": "A visitor browsing prints at the exhibition"
         },
         {
           "src": "/uploads/projects/commba-in/05b-poster.jpg",
-          "alt": "CommBa-In poster"
+          "alt": "The CommBa-In entrance signage"
         }
+      ],
+      "widths": [
+        64.1,
+        35.9
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/commba-in/06a-friends.jpg",
+          "alt": "Friends on the field trip at Gyeongbokgung Palace",
+          "crop": {
+            "x": 57,
+            "y": 100,
+            "zoom": 1.06
+          }
+        },
+        {
+          "src": "/uploads/projects/commba-in/06b-artworks.jpg",
+          "alt": "Framed prints on a gallery wall in Seoul"
+        }
+      ],
+      "widths": [
+        50,
+        50
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/commba-in/07-palace-knots.jpg",
+          "alt": "Gyeongbokgung Palace with the Maedeup knot motif"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/commba-in-exhibition/_dsc1659.jpg"
+        }
+      ],
+      "ratio": 1.5
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/commba-in/09a-crosswalk.jpg",
+          "alt": "Crosswalk sign on a Seoul street"
+        },
+        {
+          "src": "/uploads/projects/commba-in/09b-trees.jpg",
+          "alt": "Tree-lined street beside the palace wall"
+        }
+      ],
+      "ratio": 1.7777777777777777
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/commba-in-exhibition/3e043de3-57bd-4ec7-9181-26b984b17108.png",
+          "crop": {
+            "x": 50,
+            "y": 31.7
+          }
+        }
+      ],
+      "ratio": 1.7777777777777777
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/commba-in-exhibition/commba-in-1521.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/commba-in-exhibition/d79bc1b9-762a-473a-9ce9-5af17341f466.jpg",
+          "crop": {
+            "x": 0,
+            "y": 51.8
+          }
+        },
+        {
+          "src": "/uploads/projects/commba-in-exhibition/img_3041.jpg",
+          "crop": {
+            "x": 32.7,
+            "y": 50
+          }
+        }
+      ],
+      "ratio": 1.7778,
+      "widths": [
+        50,
+        50
       ]
     }
   ],
-  "cover": "/uploads/projects/commba-in/cover.jpg",
+  "cover": "",
   "title": "CommBa-In Exhibition",
   "description": "An exhibition of the contrasts and harmony we found on CommDe 16’s art and design field trip to Seoul — a city where ancient tradition and cutting-edge innovation live side by side. As art director, I set the exhibition’s overall look, developed its central theme and title, and worked with each zone’s team to keep the whole experience visually cohesive and meaningful.",
   "year": 2025,
-  "deliverable": "Exhibition art direction",
-  "archived": false
+  "deliverable": "Exhibition art direction"
 }

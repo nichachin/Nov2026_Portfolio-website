@@ -1,4 +1,5 @@
 {
+  "archived": true,
   "disciplines": "Brand Identity",
   "collaboration": [
     "Nutchaya Kanjanapituk",
@@ -33,6 +34,5 @@
   "title": "PATA Rebranding",
   "description": "An unofficial rebrand of PATA Department Store that reimagines it as a calm urban space where retail meets greenery. A simplified lily motif, drawn from the building’s original architecture, stands for memory and renewal. Soft, organic forms paired with modern elements create a warm, approachable identity that reconnects the community with a once-beloved landmark.",
   "year": 2025,
-  "deliverable": "Brand Identity",
-  "archived": false
+  "deliverable": "Brand Identity"
 }

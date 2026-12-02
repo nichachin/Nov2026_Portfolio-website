@@ -1,5 +1,5 @@
 .gallery {
-  --gallery-gap: 24px; /* between blocks and between images in a row (= the page margin) */
+  --gallery-gap: 18px; /* between blocks (vertical) and between images in a row (horizontal) */
   display: flex;
   flex-direction: column;
   gap: var(--gallery-gap);
@@ -265,9 +265,88 @@
   font-weight: var(--t-caption-weight, 400);
 }
 
-@media (max-width: 600px) {
-  .gallery,
-  .gallery__row {
-    --gallery-gap: 20px;
+/* ---------- Palette (columns of swatches + 80 / 50 / 30% tints) ---------- */
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.palette__col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.palette__main {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(300 * 100cqw / 824);
+  padding: 16px;
+}
+
+.palette__name {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  margin-bottom: 10px;
+}
+
+.palette__code span,
+.palette__tint span:first-child {
+  opacity: 0.75;
+}
+
+.palette__role {
+  margin-top: auto;
+  padding-top: 24px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.palette__tint {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: calc(78 * 100cqw / 824);
+  padding: 12px 16px;
+}
+
+.palette__note {
+  flex: 1;
+  padding: 12px 16px;
+  opacity: 0.85;
+  white-space: pre-line;
+}
+
+/* a narrow column: two colours a line */
+@container (max-width: 560px) {
+  .palette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .palette__main {
+    min-height: 200px;
+  }
+}
+
+/* `radius`: the images inside a panel get rounded corners (the panel stays square) */
+.gallery__panel .gallery__item {
+  border-radius: var(--item-radius, 0);
+}
+
+/* A short line under a panel's images */
+.gallery__caption {
+  max-width: 560px;
+  margin-top: calc(24 * 100cqw / 824);
+  font-size: var(--t-caption-size, 14px);
+  line-height: 19px;
+  color: rgb(255 255 255 / 0.85);
 }

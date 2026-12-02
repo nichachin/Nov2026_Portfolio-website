@@ -5,6 +5,10 @@ import './SelectedProjects.css';
 
 /* Figma: Selected Projects (174:245). Which projects appear (and optional
    fixed widths) is curated in content/home.json — not automatic. */
+
+/** The section's colours: 'light' = white background, 'dark' = black background
+ *  (background, text and cards all follow). */
+const TONE = 'dark' as const;
 export default function SelectedProjects() {
   const rows = home.selected
     .map((row) =>
@@ -17,18 +21,20 @@ export default function SelectedProjects() {
   if (!rows.length) return null;
 
   return (
-    <section className="projects" id="projects" aria-labelledby="projects-heading">
-      <Rise as="h2" id="projects-heading" className="projects__heading">
-        {home.selectedHeading || 'Selected Projects'}
-      </Rise>
-      <div className="projects__rows">
-        {rows.map((row, i) => (
-          <div className="projects__row" key={i}>
-            {row.map((item) => (
-              <ProjectCard key={item.project.slug} project={item.project} width={item.width} />
-            ))}
-          </div>
-        ))}
+    <section className={`projects projects--${TONE}`} id="projects" aria-labelledby="projects-heading">
+      <div className="projects__inner">
+        <Rise as="h2" id="projects-heading" className="projects__heading">
+          {home.selectedHeading || 'Selected Projects'}
+        </Rise>
+        <div className="projects__rows">
+          {rows.map((row, i) => (
+            <div className="projects__row" key={i}>
+              {row.map((item) => (
+                <ProjectCard key={item.project.slug} project={item.project} width={item.width} tone={TONE} />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -40,12 +40,14 @@
   container-type: inline-size;
 }
 
-/* Figma 174:258: 347px wide, left edge 868px into the blocks, resting right on
-   their top edge (so a longer intro grows upwards, never into the blocks) */
+/* Figma 500:2341: starts on grid column 7 (the blocks' middle + half a gutter),
+   347px wide; its last line sits 44.2px (of 1455) below the blocks' top, just
+   above the h (cqw = the blocks' width); a longer intro grows upwards. Keep in
+   step with pickLevel(). */
 .landing__intro {
   position: absolute;
-  left: 59.66%;
-  bottom: 100%;
+  left: calc(50% + var(--grid-gutter) / 2);
+  bottom: calc(100% - 44.2 * 100cqw / 1455);
   width: 347px;
   font-size: var(--t-landing-intro-size, 16px);
   font-weight: var(--t-landing-intro-weight, 400);
@@ -196,10 +198,12 @@
   container-type: normal;
 }
 
+/* narrower screens: the intro sits right above the blocks, both at the foot */
 .landing:not(.landing--beside) .landing__intro {
   position: static;
   width: 474px;
   max-width: 100%;
+  margin-top: auto;
   margin-bottom: 16px; /* least room above the blocks */
 }
 
@@ -208,7 +212,6 @@
   align-self: center;
   width: var(--blocks-w, 100%);
   max-width: 100%;
-  margin-top: auto;
 }
 
 @media (max-width: 768px) {
@@ -230,5 +233,5 @@
   align-self: stretch;
   width: auto;
   max-width: none;
-  margin: auto calc(-1 * var(--page-gutter)) 0;
+  margin: 0 calc(-1 * var(--page-gutter)); /* the intro above takes the free space */
 }

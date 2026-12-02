@@ -1,7 +1,7 @@
 /*
  * Studio: visual layout editor for a project's image column (Figma "Admin" 249:11360).
  *
- * Rows of slots laid out like the real project page (819px column, 24px gaps):
+ * Rows of slots laid out like the real project page (819px column, 18px gaps):
  *   - ⊕ in an empty slot → choose / upload an image (opens in this project's folder)
  *   - drag image files from Finder onto a box (fill / replace), onto a gap between
  *     rows (new rows there), or onto a book / video block — they upload automatically
@@ -26,9 +26,21 @@
     return;
   }
 
-  // Image column 819px wide, 24px gaps (Dec 2026), empty slot 464px tall.
-  const DESIGN_W = 819;
-  const GAP = 24;
+  // Drawn like the project page's gallery column (src/components/Gallery.tsx + .css):
+  // 824px design width, 18px gaps (fixed); art-directed sizes scale with the width.
+  const DESIGN_W = 824;
+  const GAP = 18;
+  /** The gap a row uses: the standard 18px stays 18px; a custom gap (e.g. 0) scales. */
+  const gapOf = (b, scale) => (b.gap != null && b.gap !== GAP ? b.gap * scale : GAP);
+  /** Grows a textarea to fit its text, like the paragraph it stands for. */
+  const autoGrow = (el) => {
+    if (!el) return;
+    el.style.height = '0px';
+    el.style.height = el.scrollHeight + 'px';
+  };
+  const ARROW = (dir) =>
+    h('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
+      h('path', { d: dir < 0 ? 'M19 12H5M12 5L5 12L12 19' : 'M5 12H19M12 19L19 12L12 5', stroke: '#FBFBFB', strokeLinecap: 'round', strokeLinejoin: 'round' }));
   const EMPTY_H = 464;
   const MIN_SHARE = 12; // % — narrowest a column can be dragged
   const MAX_COLS = 4;
@@ -105,6 +117,17 @@
     return { type: 'images', images: Array.from({ length: n }, () => ({ src: '' })) };
   }
 
+  /** A new palette block: four columns to rename and recolour (like the reference: 2 core, 2 secondary). */
+  const NEW_PALETTE = () => ({
+    type: 'palette',
+    colors: [
+      { name: 'Main colour', hex: '#53A7FF', role: 'Core color' },
+      { name: 'Second colour', hex: '#FFF8EB', role: 'Core color' },
+      { name: 'Ink', hex: '#2A2824', role: 'Secondary color' },
+      { name: 'Background', hex: '#FFFCF7', role: 'Secondary color', tints: false, note: 'No tints.\nWeb background.' },
+    ],
+  });
+
   const GalleryLayoutControl = createClass({
     // Decap only re-renders a widget when its value changes unless the widget opts out.
     // We must also re-render when the media library hands back picked images (mediaPaths).
@@ -116,6 +139,7 @@
       return {
         width: 0, ratios: {}, drag: null, dragFrom: null, dropOn: null, crop: null, cropLive: null,
         uploading: {}, fileOver: null, insertAt: null,
+        now: Date.now(), editing: {}, slide: {},
       };
     },
 
@@ -124,6 +148,10 @@
       this.prefix = 'gl-' + uid() + '-';
       this.loading = new Set();
       this.ro = new ResizeObserver(([e]) => this.setState({ width: Math.floor(e.contentRect.width) }));
+      // Rows that play on the site (one image at a time) play here too.
+      this.tick = setInterval(() => {
+        if (this.blocks().some((b) => b.play && !this.state.editing['p' + this.blocks().indexOf(b)])) this.setState({ now: Date.now() });
+      }, 150);
       if (this.canvas) this.ro.observe(this.canvas);
       // Scroll to zoom while cropping (native listener: React's wheel handler can't preventDefault).
       this.onWheel = (e) => {
@@ -142,6 +170,7 @@
 
     componentWillUnmount() {
       if (this.ro) this.ro.disconnect();
+      clearInterval(this.tick);
       if (this.canvas && this.onWheel) this.canvas.removeEventListener('wheel', this.onWheel);
       Object.keys(this.pending || {}).forEach((cid) => this.props.onRemoveMediaControl && this.props.onRemoveMediaControl(cid));
     },
@@ -252,7 +281,7 @@
     rowLayout(b, W, scale, live) {
       const imgs = b.images || [];
       const n = imgs.length;
-      const gap = (b.gap != null ? b.gap : GAP) * scale;
+      const gap = gapOf(b, scale);
       const avail = W - gap * (n - 1);
       const ratio = (im) => (im.src ? this.state.ratios[im.src] || 4 / 3 : null);
       const widths = live && live.widths ? live.widths : b.widths;
@@ -265,6 +294,19 @@
         const w = (share / 100) * W;
         const r = frame || ratio(imgs[0]) || DESIGN_W / EMPTY_H;
         return { mode: single ? 'narrow' : 'auto', frame, shares: [share], ws: [w], h: w / r, gap };
+      }
+      if (frame && b.stack && n > 1) {
+        // `stack`: first image on the left, the rest on top of each other on the right.
+        const avail2 = W - gap;
+        const c0 = custom ? custom[0] : 1;
+        const cr = custom ? custom.slice(1).reduce((a, c) => a + c, 0) : 1;
+        const w0 = (c0 / (c0 + cr)) * avail2;
+        const hh = W / frame;
+        return {
+          mode: custom ? 'custom' : 'auto', frame, stack: true, gap, h: hh,
+          shares: [(c0 / (c0 + cr)) * 100, (cr / (c0 + cr)) * 100],
+          ws: [w0, avail2 - w0], sh: (hh - gap * (n - 2)) / (n - 1),
+        };
       }
       if (frame) {
         // Fixed row shape: images share the width (custom or by proportions) and fill the height.
@@ -327,6 +369,42 @@
       el.addEventListener('pointermove', move);
       el.addEventListener('pointerup', up);
       el.addEventListener('pointercancel', up);
+    },
+
+    /** Stack rows: drag between the big image and the stack. */
+    startStackSplit(e, i, L, innerW) {
+      e.preventDefault();
+      e.stopPropagation();
+      const el = e.currentTarget;
+      el.setPointerCapture(e.pointerId);
+      const b = this.blocks()[i];
+      const n = b.images.length;
+      const rest = b.widths && b.widths.length === n ? b.widths.slice(1) : Array.from({ length: n - 1 }, () => 1);
+      const restSum = rest.reduce((a, c) => a + c, 0) || 1;
+      const avail = innerW - L.gap;
+      const start = L.shares[0];
+      const x0 = e.clientX;
+      const move = (ev) => {
+        let a = clamp(start + ((ev.clientX - x0) / avail) * 100, MIN_SHARE, 100 - MIN_SHARE);
+        if (Math.abs(a - 50) < 1.5) a = 50;
+        a = round1(a);
+        this.setState({ drag: { i, widths: [a].concat(rest.map((w) => round1((w / restSum) * (100 - a)))) } });
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        const d = this.state.drag;
+        this.setState({ drag: null });
+        if (d && d.widths) this.update((bs) => { bs[i].widths = d.widths; });
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    },
+
+    toggleEdit(key) {
+      this.setState({ editing: { ...this.state.editing, [key]: !this.state.editing[key] } });
     },
 
     startEdge(e, i, layout) {
@@ -523,6 +601,7 @@
         ['Video', () => ({ type: 'video', src: '' })],
         ['Book', () => ({ type: 'book', background: 'black', pages: [] })],
         ['Text', () => ({ type: 'text', heading: '' })],
+        ['Palette', () => NEW_PALETTE()],
       ];
       return h(
         'div',
@@ -548,12 +627,12 @@
       );
     },
 
-    startHeight(e, i, L) {
+    startHeight(e, i, L, rowW) {
       e.preventDefault();
       e.stopPropagation();
       const el = e.currentTarget;
       el.setPointerCapture(e.pointerId);
-      const frameW = L.ws.length === 1 ? L.ws[0] : this.state.width;
+      const frameW = L.ws.length === 1 ? L.ws[0] : rowW || this.state.width;
       const startH = L.h;
       const y0 = e.clientY;
       const move = (ev) => {
@@ -636,7 +715,7 @@
 
       return h(
         'div',
-        { className: 'gl', id: this.props.forID },
+        { className: 'gl', id: this.props.forID, style: { '--gl-scale': scale } },
         h(
           'div',
           {
@@ -649,7 +728,7 @@
             ? [this.renderInserter(0, 12)].concat(
                 ...blocks.map((b, i) => [
                   this.renderBlock(b, i, blocks.length, W, scale),
-                  this.renderInserter(i + 1, i === blocks.length - 1 ? 12 : GAP * scale),
+                  this.renderInserter(i + 1, i === blocks.length - 1 ? 12 : GAP),
                 ]),
               )
             : h(
@@ -672,6 +751,7 @@
           ),
           h('button', { type: 'button', className: 'gl__add-btn', onClick: () => this.commit(blocks.concat([{ type: 'video', src: '' }])) }, '▶ Video'),
           h('button', { type: 'button', className: 'gl__add-btn', onClick: () => this.commit(blocks.concat([{ type: 'book', background: 'black', pages: [] }])) }, '📖 Book'),
+          h('button', { type: 'button', className: 'gl__add-btn', onClick: () => this.commit(blocks.concat([NEW_PALETTE()])) }, '🎨 Palette'),
         ),
       );
     },
@@ -708,14 +788,21 @@
       if (b.type === 'book') return this.renderBook(b, i, count, W, scale);
       if (b.type === 'slides') return this.renderSlides(b, i, count, W);
       if (b.type === 'text') return this.renderText(b, i, count);
+      if (b.type === 'palette') return this.renderPalette(b, i, count);
       return this.renderRow(b, i, count, W, scale);
     },
 
     renderRow(b, i, count, W, scale) {
       const imgs = b.images || [];
-      const live = this.state.drag && this.state.drag.i === i ? this.state.drag : null;
-      const L = this.rowLayout(b, W, scale, live);
       const n = imgs.length;
+      if (b.play && n > 1 && !this.state.editing['p' + i]) return this.renderPlay(b, i, count, W);
+      const live = this.state.drag && this.state.drag.i === i ? this.state.drag : null;
+      // A row on a coloured panel (padding in px at 824 → scales), with a specs line.
+      const specs = b.specs && b.specs.length ? b.specs : null;
+      const panel = !!(b.background || b.padding || specs || b.caption);
+      const pad = b.padding ? b.padding.map((v) => (v / DESIGN_W) * W) : [0, 0, 0, 0];
+      const innerW = W - pad[1] - pad[3];
+      const L = this.rowLayout(b, innerW, scale, live);
 
       const tools = [];
       if (n < MAX_COLS)
@@ -725,6 +812,19 @@
             onClick: () => this.update((bs) => { bs[i].images.push({ src: '' }); delete bs[i].widths; delete bs[i].images[0].width; }),
           }, '+ Box'),
         );
+      // Black frame: put the row on a black panel (square; the images inside round off like the cover), or take it away
+      const framed = !!(b.background || b.padding);
+      tools.push(
+        h('button', {
+          key: 'blackframe', type: 'button',
+          title: framed ? 'Take this row off its frame' : 'Put this row on a black frame',
+          onClick: () => this.update((bs) => {
+            const r = bs[i];
+            if (r.background || r.padding) { delete r.background; delete r.padding; delete r.radius; }
+            else { r.background = '#000000'; r.padding = [40, 40, 40, 40]; r.radius = 7; }
+          }),
+        }, framed ? 'Remove frame' : 'Black frame'),
+      );
       tools.push(
         h(
           'select',
@@ -744,6 +844,22 @@
           L.frame && !FRAMES.some(([, v]) => Math.abs(v - L.frame) / v < 0.005) ? h('option', { value: frameLabel(L.frame) }, 'Frame ' + frameLabel(L.frame)) : null,
         ),
       );
+      if (n > 1)
+        tools.push(
+          h('button', {
+            key: 'stack', type: 'button',
+            title: b.stack ? 'Images side by side again' : 'First image on the left, the others stacked on the right',
+            onClick: () => this.update((bs) => {
+              if (bs[i].stack) delete bs[i].stack;
+              else {
+                bs[i].stack = true;
+                if (!bs[i].ratio) bs[i].ratio = Math.round((innerW / L.h) * 10000) / 10000;
+              }
+            }),
+          }, b.stack ? 'Unstack' : 'Stack'),
+        );
+      if (b.play)
+        tools.push(h('button', { key: 'play', type: 'button', title: 'Back to how it plays on the site', onClick: () => this.toggleEdit('p' + i) }, '▶ Done'));
       if (L.mode !== 'auto')
         tools.push(
           h('button', {
@@ -754,7 +870,16 @@
 
       // Handles sit in the gaps (between columns) or on the right edge (single image).
       const handles = [];
-      if (n > 1) {
+      if (L.stack) {
+        handles.push(
+          h('div', {
+            key: 'hs', className: 'gl__handle', style: { left: L.ws[0] + L.gap / 2 + 'px' },
+            title: 'Drag to resize · double-click for an even split',
+            onPointerDown: (e) => this.startStackSplit(e, i, L, innerW),
+            onDoubleClick: () => this.update((bs) => { delete bs[i].widths; }),
+          }),
+        );
+      } else if (n > 1) {
         let x = 0;
         for (let k = 0; k < n - 1; k++) {
           x += L.ws[k];
@@ -781,9 +906,9 @@
 
       handles.push(
         h('div', {
-          key: 'bottom', className: 'gl__handle gl__handle--bottom', style: { width: (n === 1 ? L.ws[0] : W) + 'px' },
+          key: 'bottom', className: 'gl__handle gl__handle--bottom', style: { width: (n === 1 ? L.ws[0] : innerW) + 'px' },
           title: 'Drag to change the frame height (images crop to fill) · double-click for natural height',
-          onPointerDown: (e) => this.startHeight(e, i, L),
+          onPointerDown: (e) => this.startHeight(e, i, L, innerW),
           onDoubleClick: () => this.update((bs) => { delete bs[i].ratio; }),
         }),
       );
@@ -793,17 +918,84 @@
           ? h('span', { className: 'gl__share gl__share--frame' }, '▶ On the site these play one at a time, ' + b.play + ' s each' + (b.logo ? ', under the logo' : ''))
           : null;
 
+      const slots = L.stack
+        ? [
+            this.renderSlot(imgs[0], i, 0, n, L.ws[0], L.h, live && live.widths ? L.shares[0] : null),
+            h('div', { key: 'stack', className: 'gl__stack', style: { width: L.ws[1] + 'px', gap: L.gap + 'px' } },
+              imgs.slice(1).map((im, k) => this.renderSlot(im, i, k + 1, n, L.ws[1], L.sh, null))),
+          ]
+        : imgs.map((im, j) => this.renderSlot(im, i, j, n, L.ws[j], L.h, live && live.widths ? L.shares[j] : null));
+      const rowBox = h(
+        'div',
+        { className: 'gl__rowbox', style: { height: L.h + 'px' } },
+        h('div', { className: 'gl__row', style: { gap: L.gap + 'px' } }, slots),
+        handles,
+      );
       return h(
         'div',
-        { key: 'b' + i, className: 'gl__block' + (live ? ' is-dragging' : ''), style: { height: L.h + 'px' } },
-        h(
-          'div',
-          { className: 'gl__row', style: { gap: L.gap + 'px' } },
-          imgs.map((im, j) => this.renderSlot(im, i, j, n, L.ws[j], L.h, live && live.widths ? L.shares[j] : null)),
-        ),
-        handles,
+        { key: 'b' + i, className: 'gl__block' + (live ? ' is-dragging' : '') },
+        panel
+          ? h('div', {
+              className: 'gl__panel' + (b.radius ? ' is-rounded' : ''),
+              style: {
+                background: b.background, padding: pad.map((v) => v + 'px').join(' '),
+                '--gl-item-r': b.radius ? b.radius * scale + 'px' : undefined,
+              },
+            },
+              rowBox,
+              specs
+                ? h('dl', {
+                    className: 'gl__specs',
+                    style: { marginTop: 64 * scale + 'px', gridTemplateColumns: specs.map((_, k) => (k === specs.length - 1 && specs.length > 1 ? '268fr' : '160fr')).join(' ') },
+                  }, specs.map((sp, k) => h('div', { key: k }, h('dt', null, sp.label + ':'), h('dd', null, sp.value))))
+                : null,
+              // one short line under the images, typed in place (Gallery.css .gallery__caption)
+              h('input', {
+                className: 'gl__panel-caption', placeholder: 'Short caption (optional)', value: b.caption || '',
+                style: { marginTop: 24 * scale + 'px' },
+                onChange: (e) => { const v = e.target.value; this.update((bs) => { bs[i].caption = v; if (!v) delete bs[i].caption; }); },
+              }))
+          : rowBox,
         frameTag,
         this.rowTools(i, count, tools),
+      );
+    },
+
+    /** A row that plays on the site: its images take turns in one frame, overlay + logo on top. */
+    renderPlay(b, i, count, W) {
+      const imgs = b.images || [];
+      const n = imgs.length;
+      const per = Math.max(0.15, b.play || 0.8) * 1000;
+      const idx = Math.floor(this.state.now / per) % n;
+      return h(
+        'div',
+        { key: 'b' + i, className: 'gl__block' },
+        h('div', { className: 'gl__play', style: { height: W / (b.ratio || 3 / 2) + 'px' } },
+          imgs.map((im, k) => (im.src
+            ? h('img', { key: k, src: this.url(im.src), alt: '', draggable: false, style: { ...cropCss({ ...DEFAULT_CROP, ...(im.crop || {}) }), visibility: k === idx ? 'visible' : 'hidden' } })
+            : null)),
+          b.overlay ? h('span', { className: 'gl__overlay', style: { background: b.overlay } }) : null,
+          b.logo ? h('img', { className: 'gl__logo', src: this.url(b.logo), alt: '', style: { width: (b.logoWidth || 62.7) + '%' } }) : null,
+        ),
+        this.rowTools(i, count, [
+          h('span', { key: 'tag', className: 'gl__tooltag' }, '▶ ' + n + ' images take turns, ' + (b.play || 0.8) + ' s each'),
+          h('button', { key: 'edit', type: 'button', title: 'Show the images side by side to change them', onClick: () => this.toggleEdit('p' + i) }, 'Edit images'),
+        ]),
+      );
+    },
+
+    /** An image the way the site shows it (no editing): crop, inset, background, label. */
+    staticFigure(im, w, hh, key) {
+      const ins = im.inset;
+      const media = !im.src ? null : isMotionSrc(im.src)
+        ? h('video', { src: this.url(im.src), muted: true, autoPlay: true, loop: true, playsInline: true, style: cropCss({ ...DEFAULT_CROP, ...(im.crop || {}) }) })
+        : h('img', { src: this.url(im.src), alt: '', draggable: false, style: cropCss({ ...DEFAULT_CROP, ...(im.crop || {}) }) });
+      return h('div', {
+          key, className: 'gl__fig' + (im.fit === 'contain' ? ' is-contain' : ''),
+          style: { width: w + 'px', height: hh + 'px', background: im.background },
+        },
+        ins ? h('div', { className: 'gl__inset', style: { top: ins[0] + '%', right: ins[1] + '%', bottom: ins[2] + '%', left: ins[3] + '%' } }, media) : media,
+        im.label ? h('span', { className: 'gl__label', style: { top: 100 - ((ins && ins[2]) || 0) + 11.7 + '%' } }, im.label) : null,
       );
     },
 
@@ -916,7 +1108,7 @@
         'div',
         {
           ...base, ...dnd,
-          className: 'gl__slot is-filled' + (isDrop ? ' is-drop' : '') + (im.crop ? ' has-crop' : '') + fileCls,
+          className: 'gl__slot is-filled' + (im.fit === 'contain' ? ' is-contain' : '') + (isDrop ? ' is-drop' : '') + (im.crop ? ' has-crop' : '') + fileCls,
           draggable: true,
           onDragStart: (e) => {
             e.dataTransfer.effectAllowed = 'move';
@@ -925,6 +1117,7 @@
           onDragEnd: () => this.setState({ dragFrom: null, dropOn: null }),
         },
         img,
+        im.label ? h('span', { className: 'gl__label', style: { top: 100 - ((ins && ins[2]) || 0) + 11.7 + '%' } }, im.label) : null,
         h(
           'div',
           { className: 'gl__slottools' },
@@ -953,30 +1146,128 @@
       const set = (key) => (e) => { const v = e.target.value; this.update((bs) => { bs[i][key] = v; if (!v) delete bs[i][key]; }); };
       return h(
         'div',
-        { key: 'b' + i, className: 'gl__block gl__textblock' },
+        { key: 'b' + i, className: 'gl__block gl__textblock' + (b.small ? ' is-small' : '') },
         h('input', { className: 'gl__text-heading', placeholder: 'Heading (e.g. Game play)', value: b.heading || '', onChange: set('heading') }),
-        h('textarea', { className: 'gl__text-body', placeholder: 'Text (optional) — leave a blank line between paragraphs', rows: 3, value: b.body || '', onChange: set('body') }),
-        this.rowTools(i, count, null),
+        h('textarea', {
+          className: 'gl__text-body', placeholder: 'Text (optional) — leave a blank line between paragraphs', rows: 1,
+          ref: autoGrow, value: b.body || '',
+          onChange: (e) => { autoGrow(e.target); set('body')(e); },
+        }),
+        this.rowTools(i, count, [
+          h('button', {
+            key: 'small', type: 'button', title: 'Heading size (and the space above it)',
+            onClick: () => this.update((bs) => { if (bs[i].small) delete bs[i].small; else bs[i].small = true; }),
+          }, b.small ? 'Large heading' : 'Small heading'),
+        ]),
+      );
+    },
+
+    /* Palette (Gallery.tsx Palette): a column per colour, tints worked out from its HEX. Typed in place. */
+    renderPalette(b, i, count) {
+      const colors = b.colors || [];
+      const rgbOf = (hex) => {
+        let s = String(hex || '').trim().replace(/^#/, '');
+        if (s.length === 3) s = s.replace(/./g, (c) => c + c);
+        const n = parseInt(s.slice(0, 6), 16) || 0;
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      };
+      const hexOf = (rgb) => '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join('').toUpperCase();
+      const tintOf = (rgb, p) => rgb.map((c) => Math.round((c * p + 255 * (100 - p)) / 100));
+      const inkOf = (rgb) => {
+        const [r, g, bl] = rgb.map((c) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); });
+        const L = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+        return 1.05 / (L + 0.05) > (L + 0.05) / 0.05 ? '#fff' : '#1a1a1a';
+      };
+      const setC = (k, key, v) => this.update((bs) => { const c = bs[i].colors[k]; c[key] = v; if (v === '' || v == null) delete c[key]; });
+      const field = (k, key, ph, cls) => h('input', {
+        className: 'gl__pal-input ' + cls, placeholder: ph, value: (colors[k] && colors[k][key]) || '',
+        onChange: (e) => setC(k, key, e.target.value),
+      });
+      return h(
+        'div',
+        { key: 'b' + i, className: 'gl__block' },
+        h('div', { className: 'gl__palette', style: { gridTemplateColumns: 'repeat(' + Math.max(1, colors.length) + ', minmax(0, 1fr))' } },
+          colors.map((c, k) => {
+            const rgb = rgbOf(c.hex);
+            const hex = hexOf(rgb);
+            const color = inkOf(rgb);
+            return h('div', { key: k, className: 'gl__pal-col' },
+              h('div', { className: 'gl__pal-main', style: { background: hex, color } },
+                field(k, 'name', 'Colour name', 'is-name'),
+                h('div', { className: 'gl__pal-hex' },
+                  h('span', null, 'HEX'),
+                  h('input', {
+                    className: 'gl__pal-input', value: c.hex || '', placeholder: '#000000',
+                    onChange: (e) => setC(k, 'hex', e.target.value),
+                  }),
+                  h('input', {
+                    type: 'color', className: 'gl__pal-pick', title: 'Pick a colour', value: hex.toLowerCase(),
+                    onChange: (e) => setC(k, 'hex', e.target.value.toUpperCase()),
+                  }),
+                ),
+                h('div', { className: 'gl__pal-rgb' }, h('span', null, 'RGB'), ' ' + rgb.join(' ')),
+                field(k, 'role', 'Role (e.g. Core color)', 'is-role'),
+                h('div', { className: 'gl__pal-tools' },
+                  h('button', { type: 'button', title: 'Move left', disabled: k === 0, onClick: () => this.update((bs) => { const cs = bs[i].colors; [cs[k - 1], cs[k]] = [cs[k], cs[k - 1]]; }) }, '←'),
+                  h('button', { type: 'button', title: 'Move right', disabled: k === colors.length - 1, onClick: () => this.update((bs) => { const cs = bs[i].colors; [cs[k + 1], cs[k]] = [cs[k], cs[k + 1]]; }) }, '→'),
+                  h('button', { type: 'button', title: c.tints === false ? 'Show 80 / 50 / 30% tints' : 'No tints (show a note instead)', onClick: () => this.update((bs) => { const cc = bs[i].colors[k]; if (cc.tints === false) delete cc.tints; else cc.tints = false; }) }, c.tints === false ? 'Tints' : 'No tints'),
+                  h('button', { type: 'button', title: 'Remove this colour', className: 'is-danger', onClick: () => this.update((bs) => bs[i].colors.splice(k, 1)) }, '×'),
+                ),
+              ),
+              c.tints === false
+                ? h('textarea', {
+                    className: 'gl__pal-input gl__pal-note', style: { background: hex, color }, rows: 2, ref: autoGrow,
+                    placeholder: 'Note (e.g. No tints. Web background.)', value: c.note || '',
+                    onChange: (e) => { autoGrow(e.target); setC(k, 'note', e.target.value); },
+                  })
+                : [80, 50, 30].map((p) => {
+                    const t = tintOf(rgb, p);
+                    return h('div', { key: p, className: 'gl__pal-tint', style: { background: hexOf(t), color: inkOf(t) } },
+                      h('span', null, p + '%'), h('span', null, hexOf(t)));
+                  }),
+            );
+          }),
+        ),
+        this.rowTools(i, count, [
+          colors.length < 6
+            ? h('button', {
+                key: 'addc', type: 'button', title: 'Add a colour column',
+                onClick: () => this.update((bs) => { (bs[i].colors = bs[i].colors || []).push({ name: 'New colour', hex: '#999999', role: 'Secondary color' }); }),
+              }, '+ Colour')
+            : null,
+          h('span', { key: 'tag', className: 'gl__tooltag' }, 'Palette · tints are worked out from each HEX'),
+        ]),
       );
     },
 
     renderSlides(b, i, count, W) {
       const slides = b.slides || [];
-      const first = (slides[0] && slides[0].images) || [];
-      const hh = W / (b.ratio || 824 / 477);
+      const ratio = b.ratio || 824 / 477;
+      const hh = W / ratio;
+      const scale = W / DESIGN_W;
+      const cur = Math.min(this.state.slide['s' + i] || 0, Math.max(0, slides.length - 1));
+      const go = (to) => this.setState({ slide: { ...this.state.slide, ['s' + i]: (to + slides.length) % slides.length } });
+      const sl = slides[cur] || { images: [] };
+      const row = { images: sl.images || [], widths: sl.widths, gap: sl.gap != null ? sl.gap : 0, ratio };
+      const L = this.rowLayout(row, W, scale, null);
+      const multi = slides.length > 1;
       return h(
         'div',
-        { key: 'b' + i, className: 'gl__block', style: { height: hh + 'px' } },
-        h(
-          'div',
-          { className: 'gl__row', style: { gap: 0, height: '100%' } },
-          first.map((im, j) =>
-            h('div', { key: j, className: 'gl__slot is-filled', style: { flex: '1 1 0', height: '100%', background: im.background || '#ececec' } },
-              im.src ? h('img', { src: this.url(im.src), alt: '', draggable: false, style: im.inset ? { position: 'absolute', inset: im.inset.map((v) => v + '%').join(' '), width: 'auto', height: 'auto', objectFit: 'contain' } : cropCss(im.crop || DEFAULT_CROP) }) : null),
-          ),
+        { key: 'b' + i, className: 'gl__block' },
+        h('div', { className: 'gl__slides', style: { height: hh + 'px' } },
+          h('div', { className: 'gl__row', style: { gap: L.gap + 'px', height: '100%' } },
+            row.images.map((im, j) => this.staticFigure(im, L.ws[j], hh, j))),
+          multi
+            ? h('div', { className: 'gl__slides-ctrl' },
+                h('button', { type: 'button', className: 'gl__arrow', style: { left: 32 * scale - 10 + 'px' }, onClick: () => go(cur - 1), 'aria-label': 'Previous slide' }, ARROW(-1)),
+                h('button', { type: 'button', className: 'gl__arrow', style: { right: 32 * scale - 10 + 'px' }, onClick: () => go(cur + 1), 'aria-label': 'Next slide' }, ARROW(1)))
+            : null,
         ),
-        h('span', { className: 'gl__share gl__share--frame' }, 'Slideshow · ' + slides.length + (slides.length === 1 ? ' slide' : ' slides') + ' (edit in the content file)'),
-        this.rowTools(i, count, null),
+        multi
+          ? h('div', { className: 'gl__dots' },
+              slides.map((_, k) => h('button', { key: k, type: 'button', className: 'gl__dot' + (k === cur ? ' is-current' : ''), onClick: () => go(k), 'aria-label': 'Slide ' + (k + 1) })))
+          : null,
+        this.rowTools(i, count, [h('span', { key: 'tag', className: 'gl__tooltag' }, 'Slideshow · ' + slides.length + (slides.length === 1 ? ' slide' : ' slides') + ' (edit in the content file)')]),
       );
     },
 
@@ -1047,6 +1338,7 @@
     },
 
     renderBook(b, i, count, W, scale) {
+      if (!this.state.editing['b' + i] && (b.pages || []).length) return this.renderBookView(b, i, count, W);
       const pages = b.pages || [];
       const hh = EMPTY_H * scale;
       const thumbH = hh * 0.62;
@@ -1080,7 +1372,42 @@
           ),
         ),
         this.renderBookSize(b, i),
-        this.rowTools(i, count),
+        this.rowTools(i, count, (b.pages || []).length
+          ? [h('button', { key: 'view', type: 'button', title: 'Back to how it looks on the site', onClick: () => this.toggleEdit('b' + i) }, '📖 Done')]
+          : null),
+      );
+    },
+
+    /** The book the way the site shows it (BookViewer): one page at a time, arrows, dots. */
+    renderBookView(b, i, count, W) {
+      const pages = b.pages || [];
+      const cur = Math.min(this.state.slide['b' + i] || 0, pages.length - 1);
+      const go = (to) => this.setState({ slide: { ...this.state.slide, ['b' + i]: (to + pages.length) % pages.length } });
+      const zoom = b.zoom && b.zoom > 0 ? b.zoom : 100;
+      const multi = pages.length > 1;
+      return h(
+        'div',
+        { key: 'b' + i, className: 'gl__block' },
+        h('div', {
+            className: 'gl__bookview' + (this.state.fileOver === 'b' + i ? ' is-filedrop' : ''),
+            style: { height: (W * 482) / 819 + 'px', background: b.background || 'black' },
+            ...this.fileDrop('b' + i, (files) => this.dropOnBook(i, files)),
+          },
+          h('div', { className: 'gl__bookview-stage' },
+            h('img', { src: this.url(pages[cur].src), alt: '', draggable: false, style: zoom !== 100 ? { transform: 'scale(' + zoom / 100 + ')' } : undefined })),
+          multi
+            ? [
+                h('button', { key: 'p', type: 'button', className: 'gl__arrow gl__arrow--book', style: { left: '20px' }, onClick: () => go(cur - 1), 'aria-label': 'Previous page' }, ARROW(-1)),
+                h('button', { key: 'n', type: 'button', className: 'gl__arrow gl__arrow--book', style: { right: '20px' }, onClick: () => go(cur + 1), 'aria-label': 'Next page' }, ARROW(1)),
+                h('div', { key: 'd', className: 'gl__bookdots' },
+                  pages.map((_, k) => h('button', { key: k, type: 'button', className: 'gl__bookdot' + (k === cur ? ' is-current' : ''), onClick: () => go(k), 'aria-label': 'Page ' + (k + 1) }))),
+              ]
+            : null,
+        ),
+        this.rowTools(i, count, [
+          h('span', { key: 'tag', className: 'gl__tooltag' }, 'Book · ' + pages.length + (pages.length === 1 ? ' page' : ' pages')),
+          h('button', { key: 'edit', type: 'button', title: 'Add, remove or reorder pages, page size, background', onClick: () => this.toggleEdit('b' + i) }, 'Edit pages'),
+        ]),
       );
     },
   });
@@ -1392,7 +1719,8 @@
   .ilp__btn.is-primary { background: #0e80fd; border-color: #0e80fd; color: #fff; }
   .ilp__btn.is-primary:disabled { opacity: .4; cursor: default; }
   .ilp__link { all: unset; cursor: pointer; font-size: 13px; color: #0e80fd; text-decoration: underline; }
-  .gl__canvas { display: flex; flex-direction: column; background: #fbfbfb; padding: 0; min-height: 40px; }
+  /* The project page's gallery column: 824px (its design width), page background. */
+  .gl__canvas { display: flex; flex-direction: column; width: 100%; max-width: 824px; margin: 0 auto; background: #fbfbfb; padding: 0; min-height: 40px; }
   .gl__empty.is-filedrop, .gl__slot.is-filedrop, .gl__book.is-filedrop, .gl__video.is-filedrop { outline: 3px dashed #0e80fd; outline-offset: -3px; background-color: rgba(14,128,253,.06); }
   .gl__droptag { position: absolute; inset: auto 0 0 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; z-index: 4; }
   .gl__droptag, .gl__ins-tag { font-size: 13px; color: #fff; }
@@ -1422,9 +1750,82 @@
   .gl__block { position: relative; }
   .gl__row { display: flex; align-items: flex-start; }
   .gl__slot { position: relative; flex: none; box-sizing: border-box; overflow: hidden; }
-  .gl__textblock { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: #fff; box-shadow: inset 0 0 0 1px #dfdfe3; }
-  .gl__text-heading { font: 500 18px/1.3 inherit; border: 0; border-bottom: 1px solid #dfdfe3; padding: 4px 0; background: transparent; }
-  .gl__text-body { font: 14px/1.4 inherit; border: 1px solid #dfdfe3; border-radius: 4px; padding: 8px; resize: vertical; }
+  /* Text blocks: typed in place, set like the page (Gallery.css .gallery__text) */
+  .gl__textblock { display: flex; flex-direction: column; gap: 12px; max-width: 560px; padding-top: 24px; }
+  .gl__textblock.is-small { padding-top: 12px; }
+  .gl__text-heading, .gl__text-body { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; color: #000;
+    font-family: 'Schibsted Grotesk', system-ui, sans-serif; outline: none; transition: background-color .15s, box-shadow .15s; }
+  .gl__text-heading { font-size: 20px; font-weight: 500; line-height: 1.3; }
+  .gl__textblock.is-small .gl__text-heading { font-size: 16px; }
+  .gl__text-body { font-size: 14px; font-weight: 400; line-height: 19px; resize: none; overflow: hidden; }
+  .gl__text-heading::placeholder, .gl__text-body::placeholder { color: #b5b5b5; }
+  .gl__text-heading:hover, .gl__text-body:hover { background: rgba(14,128,253,.05); box-shadow: 0 0 0 4px rgba(14,128,253,.05); }
+  .gl__text-heading:focus, .gl__text-body:focus { background: rgba(14,128,253,.08); box-shadow: 0 0 0 4px rgba(14,128,253,.08); }
+  .gl__textblock > .gl__rowtools { top: 0; left: auto; right: 0; transform: none; }
+  /* Palette: drawn like the page (Gallery.css .palette), fields typed in place */
+  .gl__palette { display: grid; border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+    font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 13px; line-height: 18px; }
+  .gl__pal-col { display: flex; flex-direction: column; min-width: 0; }
+  .gl__pal-main { display: flex; flex-direction: column; gap: 4px; min-height: 260px; padding: 14px; }
+  .gl__pal-input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 2px; background: transparent;
+    color: inherit; font: inherit; outline: none; }
+  .gl__pal-input:hover { box-shadow: 0 0 0 3px rgba(14,128,253,.25); }
+  .gl__pal-input:focus { box-shadow: 0 0 0 3px rgba(14,128,253,.5); }
+  .gl__pal-input::placeholder { color: inherit; opacity: .45; }
+  .gl__pal-input.is-name { font-size: 16px; font-weight: 500; line-height: 20px; margin-bottom: 6px; }
+  .gl__pal-input.is-role { margin-top: auto; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  .gl__pal-hex { display: flex; align-items: center; gap: 6px; }
+  .gl__pal-hex span, .gl__pal-rgb span, .gl__pal-tint span:first-child { opacity: .75; }
+  .gl__pal-hex .gl__pal-input { flex: 1; min-width: 0; }
+  .gl__pal-pick { flex: none; width: 20px; height: 20px; padding: 0; border: 1px solid rgba(127,127,127,.5); border-radius: 50%; background: none; cursor: pointer; }
+  .gl__pal-pick::-webkit-color-swatch-wrapper { padding: 0; }
+  .gl__pal-pick::-webkit-color-swatch { border: 0; border-radius: 50%; }
+  .gl__pal-tools { display: flex; gap: 4px; margin-top: 8px; }
+  .gl__pal-tools button { padding: 2px 6px; border: 1px solid rgba(127,127,127,.45); border-radius: 3px; background: rgba(255,255,255,.85); color: #222; font: 11px system-ui, sans-serif; cursor: pointer; }
+  .gl__pal-tools button:disabled { opacity: .35; cursor: default; }
+  .gl__pal-tools button.is-danger { color: #d12; }
+  .gl__pal-tint { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 64px; padding: 10px 14px; box-sizing: border-box; }
+  .gl__pal-note { flex: 1; padding: 10px 14px; resize: none; overflow: hidden; }
+  /* Rows as on the page: stacks, coloured panels + specs, playing rows, slides, book */
+  .gl__rowbox { position: relative; }
+  .gl__stack { display: flex; flex-direction: column; flex: none; }
+  .gl__panel { display: flex; flex-direction: column; }
+  .gl__panel.is-rounded .gl__slot { border-radius: var(--gl-item-r, 0); }
+  .gl__panel-caption { display: block; width: 100%; max-width: 560px; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 2px;
+    background: transparent; color: rgba(255,255,255,.85); font: 14px/19px 'Schibsted Grotesk', system-ui, sans-serif; outline: none; }
+  .gl__panel-caption::placeholder { color: rgba(255,255,255,.35); }
+  .gl__panel-caption:hover, .gl__panel-caption:focus { box-shadow: 0 0 0 4px rgba(14,128,253,.25); }
+  .gl__specs { display: grid; column-gap: 4px; margin: 0; font-size: 14px; color: #fbfbfb; }
+  .gl__specs dt { color: #939393; margin-bottom: 1.2em; }
+  .gl__specs dd { margin: 0; }
+  .gl__label { position: absolute; left: 17%; right: 17%; text-align: center; font-size: 14px; line-height: 19px; color: #000; pointer-events: none; }
+  .gl__fig { position: relative; flex: none; overflow: hidden; background: #ececec; }
+  .gl__fig.is-contain { background: transparent; }
+  .gl__fig > img, .gl__fig > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gl__fig.is-contain img, .gl__fig.is-contain video, .gl__slot.is-contain img, .gl__slot.is-contain video { object-fit: contain; }
+  .gl__slot.is-filled.is-contain { background: transparent; }
+  .gl__play { position: relative; overflow: hidden; background: #ececec; }
+  .gl__play > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gl__play > img.gl__logo { inset: 50% auto auto 50%; height: auto; translate: -50% -50%; object-fit: contain; }
+  .gl__overlay { position: absolute; inset: 0; pointer-events: none; }
+  .gl__slides { position: relative; }
+  .gl__slides-ctrl { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: difference; }
+  .gl__arrow { all: unset; cursor: pointer; pointer-events: auto; position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; display: grid; place-items: center; }
+  .gl__arrow--book { border-radius: 50%; }
+  .gl__arrow--book:hover { background: rgba(251,251,251,.12); }
+  .gl__dots { display: flex; justify-content: center; margin-top: 8px; }
+  .gl__dot { all: unset; cursor: pointer; position: relative; width: 14px; height: 26px; }
+  .gl__dot::after { content: ''; position: absolute; left: 4px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: #000; opacity: .25; transition: opacity .2s; }
+  .gl__dot.is-current::after { opacity: 1; }
+  .gl__bookview { position: relative; overflow: hidden; }
+  .gl__bookview-stage { position: absolute; inset: 0 0 56px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding-top: 24px; }
+  .gl__bookview-stage img { max-width: 88%; max-height: 100%; object-fit: contain; box-shadow: 0 12px 40px rgba(0,0,0,.4); display: block; }
+  .gl__bookdots { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; display: flex; gap: 4px; }
+  .gl__bookdot { all: unset; cursor: pointer; position: relative; width: 18px; height: 18px; }
+  .gl__bookdot::after { content: ''; position: absolute; inset: 6px; background: #fbfbfb; opacity: .35; transition: opacity .2s, transform .2s;
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+  .gl__bookdot.is-current::after { opacity: 1; transform: scale(1.25); }
+  .gl__tooltag { font-size: 12px; line-height: 1; padding: 6px 8px; border-radius: 6px; background: rgba(0,0,0,.78); color: #fbfbfb; white-space: nowrap; }
   .gl__slot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gl__inset { position: absolute; overflow: hidden; }
   .gl__inset > img, .gl__inset > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -1474,7 +1875,12 @@
   .gl__cropbar button.is-primary { background: #0e80fd; }
   .gl__video video { display: block; width: 100%; background: #000; }
   .gl__video { position: relative; }
-  .gl__caption { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 6px 8px; border: 1px solid #ddd; border-radius: 6px; font: inherit; font-size: 13px; }
+  /* Video caption, set like the page's (14px, grey, 8px under the video) */
+  .gl__caption { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 0; padding: 0; border: 0; border-radius: 2px; background: transparent; outline: none;
+    font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 14px; line-height: normal; color: #939393; transition: background-color .15s, box-shadow .15s; }
+  .gl__caption::placeholder { color: #c8c8c8; }
+  .gl__caption:hover { background: rgba(14,128,253,.05); box-shadow: 0 0 0 4px rgba(14,128,253,.05); }
+  .gl__caption:focus { background: rgba(14,128,253,.08); box-shadow: 0 0 0 4px rgba(14,128,253,.08); }
   .gl__book { position: relative; display: flex; align-items: center; overflow: hidden; }
   .gl__pages { display: flex; align-items: center; gap: 12px; padding: 0 24px; overflow-x: auto; width: 100%; box-sizing: border-box; }
   .gl__page { position: relative; flex: none; }

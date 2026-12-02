@@ -1,0 +1,162 @@
+{
+  "draft": false,
+  "archived": false,
+  "title": "Cloudprint",
+  "titleNote": "",
+  "disciplines": "Web Design, Interaction Design",
+  "description": "Cloudprint is a scroll-driven website that asks one question: how dirty is your journey? Transport makes up a fifth of global CO2 emissions, and three quarters of that comes from road travel. The site turns those numbers into something you can play with. You wipe the exhaust clouds off the landing page, watch every way of travelling grow into a bubble sized by its emissions, then pick the rides you took this week and see where your total lands next to everyone else's.\n\nEvery scroll moves one scene at a time, so each figure gets its own moment. Clouds, cars and counters carry the story instead of charts and tables. Figures come from the UK DESNZ greenhouse gas conversion factors (2022), via Our World in Data.",
+  "year": 2026,
+  "deliverable": "Interactive website",
+  "collaboration": [],
+  "categories": [
+    "ux-ui"
+  ],
+  "cover": "/uploads/projects/cloudprint/cover.jpg",
+  "thumbnail": {
+    "mode": "gif",
+    "gif": "/uploads/projects/cloudprint/showcase.mp4"
+  },
+  "gallery": [
+    {
+      "type": "images",
+      "ratio": 1.7777777777777777,
+      "images": [
+        {
+          "src": "/uploads/projects/cloudprint/showcase.mp4",
+          "alt": "The Cloudprint website playing on a floating screen over a blurred New York street full of steam: the headline 'How dirty is your journey?', clouds puffing from a car, statistics counting up and a bubble graph of transport emissions."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "heading": "Highlights",
+      "body": "The site's key interactions, one at a time."
+    },
+    {
+      "type": "images",
+      "background": "#000000",
+      "padding": [
+        40,
+        40,
+        32,
+        40
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/cloudprint/highlight-01.mp4",
+          "alt": "Landing page: a car puffs grey clouds over the headline 'How dirty is your journey?'. The cursor wipes the clouds away, the car drives off and a 'Scroll down' button appears."
+        }
+      ],
+      "caption": "The page stays locked until you sweep the exhaust away.",
+      "radius": 7
+    },
+    {
+      "type": "images",
+      "background": "#000000",
+      "padding": [
+        40,
+        40,
+        32,
+        40
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/cloudprint/highlight-04.mp4",
+          "alt": "Bubble graph: walking, bike, ferry, train, EV car, bus, motorbike, petrol car and plane fly in one by one, each bubble sized by its grams of CO2 per passenger kilometre, with a short fact underneath."
+        }
+      ],
+      "caption": "Each bubble's size is its CO2 per passenger kilometre.",
+      "radius": 7
+    },
+    {
+      "type": "images",
+      "background": "#000000",
+      "padding": [
+        40,
+        40,
+        32,
+        40
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/cloudprint/highlight-06.mp4",
+          "alt": "Vehicle picker: a carousel of illustrated vehicles, each puffing clouds in proportion to its emissions. Arrows turn the carousel and clicking the middle vehicle adds it to a tab of chosen rides: train, bus and petrol car."
+        }
+      ],
+      "caption": "Every vehicle puffs clouds in proportion to its emissions.",
+      "radius": 7
+    },
+    {
+      "type": "images",
+      "background": "#000000",
+      "padding": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "images": [
+        {
+          "src": "/uploads/projects/cloudprint/highlight-07.mp4",
+          "alt": "Calculator: for each chosen vehicle, arrow buttons step through average trip distance and weekly frequency. Once both are set, it moves on to the next vehicle by itself."
+        }
+      ],
+      "radius": 7
+    },
+    {
+      "type": "images",
+      "background": "#000000",
+      "padding": [
+        40,
+        40,
+        32,
+        40
+      ],
+      "gap": 24,
+      "images": [
+        {
+          "src": "/uploads/projects/cloudprint/highlight-08.mp4",
+          "alt": "'Your total carbon emission is' followed by a large red counter that rolls up digit by digit to 6.6 kg."
+        },
+        {
+          "src": "/uploads/projects/cloudprint/highlight-09.mp4",
+          "alt": "'This is where you are': a line from low to high carbon emission. Clicking your red dot shows 6.6 kg a week; clicking the darkest dot shows a pop star on world tour releasing 10,000 kg a week."
+        }
+      ],
+      "caption": "Your weekly total, placed between a cyclist and a pop star on world tour.",
+      "radius": 7
+    },
+    {
+      "type": "text",
+      "heading": "Colour palette",
+      "body": "Exhaust red carries every number and warning. Charcoal and cloud grey build the bubbles, clouds and vehicles, on a plain white page."
+    },
+    {
+      "type": "palette",
+      "colors": [
+        {
+          "name": "Exhaust Red",
+          "hex": "#F9584F",
+          "role": "Core color"
+        },
+        {
+          "name": "Charcoal",
+          "hex": "#292929",
+          "role": "Core color"
+        },
+        {
+          "name": "Cloud Grey",
+          "hex": "#DCDCDC",
+          "role": "Secondary color"
+        },
+        {
+          "name": "White",
+          "hex": "#FFFFFF",
+          "role": "Secondary color",
+          "tints": false,
+          "note": "No tints.\nPage background."
+        }
+      ]
+    }
+  ]
+}

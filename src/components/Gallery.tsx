@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { prefersReducedMotion } from '../lib/intro';
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { isMotion, type Crop, type GalleryBlock, type ImageItem } from '../lib/content';
+import { isMotion, type Crop, type GalleryBlock, type ImageItem, type PaletteColor } from '../lib/content';
 import { img, srcSet } from '../lib/image';
 import arrowLeft from '../assets/icons/arrow-left.svg';
 import arrowRight from '../assets/icons/arrow-right.svg';
@@ -12,7 +12,7 @@ import './Gallery.css';
 
 /*
  * Right-hand column of a project page (Figma "Frame 17"): a stack of blocks
- * with 24px gaps. Image rows put 1–3 images side by side at equal height.
+ * with 18px gaps. Image rows put 1–3 images side by side at equal height.
  * Art-directed rows can also set their own gap, sit on a coloured panel, inset
  * an image inside a coloured box, stack images, or carry a specs line (see
  * GalleryBlock in lib/content). Sizes given in px are at the 824px design width
@@ -22,6 +22,8 @@ type Row = Extract<GalleryBlock, { type: 'images' }>;
 
 /** px at the 824px-wide design → scales with the gallery column (a size container). */
 const scaled = (px: number) => `calc(${px} * 100cqw / 824)`;
+/** The standard gap between blocks and between images (Gallery.css --gallery-gap). */
+const GALLERY_GAP = 18;
 
 export default function Gallery({ blocks, title }: { blocks: GalleryBlock[]; title: string }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -57,6 +59,7 @@ export default function Gallery({ blocks, title }: { blocks: GalleryBlock[]; tit
           return <Slides key={i} block={b} title={title} onOpen={(s, k) => opener(index[i][s][k])?.()} />;
         if (b.type === 'video') return <VideoBlock key={i} {...b} />;
         if (b.type === 'text') return <TextBlock key={i} heading={b.heading} body={b.body} small={b.small} />;
+        if (b.type === 'palette') return <Palette key={i} colors={b.colors || []} />;
         return (
           <BookViewer
             key={i}
@@ -93,17 +96,19 @@ function ImageRow({
   title,
   onOpen,
 }: {
-  row: Pick<Row, 'images' | 'widths' | 'ratio' | 'gap' | 'background' | 'padding' | 'specs' | 'stack'>;
+  row: Pick<Row, 'images' | 'widths' | 'ratio' | 'gap' | 'background' | 'padding' | 'specs' | 'stack' | 'radius' | 'caption'>;
   title: string;
   onOpen: (k: number) => void;
 }) {
-  const { images, widths, ratio, gap, background, padding, specs, stack } = row;
+  const { images, widths, ratio, gap, background, padding, specs, stack, radius, caption } = row;
   const [ratios, setRatios] = useState<number[]>(() => images.map(() => 0));
   const custom = widths && widths.length === images.length && images.length > 1 ? widths : null;
   // Equal height in custom mode: aspect_i = w_i / mean(w_j / ratio_j)
   const unit = custom ? custom.reduce((sum, w, j) => sum + w / (ratios[j] || 4 / 3), 0) / custom.length : 0;
   const framedRow = ratio && images.length > 1 ? ratio : null;
-  const gapCss = gap != null ? scaled(gap) : undefined;
+  // the standard gap (18px) stays 18px at every width (CSS --gallery-gap); only an
+  // art-directed gap (e.g. 0 or 40) scales with the column
+  const gapCss = gap != null && gap !== GALLERY_GAP ? scaled(gap) : undefined;
   const sizes = images.length > 1 ? '(max-width: 900px) 50vw, 420px' : '(max-width: 900px) 100vw, 820px';
 
   const styleFor = (i: number, im: ImageItem): CSSProperties => {
@@ -156,11 +161,18 @@ function ImageRow({
     </div>
   );
 
-  if (!background && !padding && !specs?.length) return rowEl;
+  if (!background && !padding && !specs?.length && !caption) return rowEl;
   return (
     <div
       className="gallery__panel"
-      style={{ background, padding: padding ? padding.map((v) => `${(v / 824) * 100}%`).join(' ') : undefined }}
+      style={
+        {
+          background,
+          padding: padding ? padding.map((v) => `${(v / 824) * 100}%`).join(' ') : undefined,
+          // the panel stays square; the images inside can be rounded
+          '--item-radius': radius ? scaled(radius) : undefined,
+        } as CSSProperties
+      }
     >
       {rowEl}
       {specs?.length ? (
@@ -176,6 +188,7 @@ function ImageRow({
           ))}
         </dl>
       ) : null}
+      {caption && <p className="gallery__caption">{caption}</p>}
     </div>
   );
 }
@@ -232,8 +245,12 @@ function Figure({
         media
       )}
       {im.label && (
-        // Sits under the inset image (Figma 433:3728: 14px, centred, ~12% of the box below it).
-        <figcaption className="gallery__label" style={{ top: `${100 - (im.inset?.[2] ?? 0) + 11.7}%` }}>
+        // Under an inset image it sits ~12% of the box below it (Figma 433:3728: 14px, centred);
+        // on a full-bleed image (no inset) it sits inside the box, near the bottom.
+        <figcaption
+          className="gallery__label"
+          style={im.inset ? { top: `${100 - im.inset[2] + 11.7}%` } : { bottom: '9%' }}
+        >
           {im.label}
         </figcaption>
       )}
@@ -399,5 +416,68 @@ function VideoBlock({ src, poster, caption }: { src: string; poster?: string; ca
       <video src={src} poster={poster} autoPlay muted loop playsInline controls preload="metadata" />
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
+  );
+}
+
+/* ---------- Palette: a column per colour, its tints underneath ---------- */
+
+const TINTS = [80, 50, 30];
+
+function hexToRgb(hex: string): [number, number, number] {
+  let h = hex.trim().replace(/^#/, '');
+  if (h.length === 3) h = h.replace(/./g, (c) => c + c);
+  const n = parseInt(h.slice(0, 6), 16) || 0;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+const toHex = (rgb: number[]) => '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join('').toUpperCase();
+/** p% of the colour, the rest white (the 80 / 50 / 30% tints). */
+const tint = (rgb: number[], p: number) => rgb.map((c) => Math.round((c * p + 255 * (100 - p)) / 100));
+/** Black or white text, whichever reads better on `rgb`. */
+function ink(rgb: number[]) {
+  const [r, g, b] = rgb.map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (L + 0.05) > (L + 0.05) / 0.05 ? '#fff' : '#1a1a1a';
+}
+
+function Palette({ colors }: { colors: PaletteColor[] }) {
+  if (!colors.length) return null;
+  return (
+    <div className="palette" role="list" aria-label="Colour palette" style={{ '--cols': colors.length } as CSSProperties}>
+      {colors.map((c, i) => {
+        const rgb = hexToRgb(c.hex);
+        const hex = toHex(rgb);
+        return (
+          <div className="palette__col" role="listitem" key={`${c.hex}-${i}`}>
+            <div className="palette__main" style={{ background: hex, color: ink(rgb) }}>
+              <p className="palette__name">{c.name}</p>
+              <p className="palette__code">
+                <span>HEX</span> {hex}
+                <br />
+                <span>RGB</span> {rgb.join(' ')}
+              </p>
+              {c.role && <p className="palette__role">{c.role}</p>}
+            </div>
+            {c.tints === false ? (
+              <div className="palette__note" style={{ background: hex, color: ink(rgb) }}>
+                {c.note}
+              </div>
+            ) : (
+              TINTS.map((p) => {
+                const t = tint(rgb, p);
+                return (
+                  <div className="palette__tint" key={p} style={{ background: toHex(t), color: ink(t) }}>
+                    <span>{p}%</span>
+                    <span>{toHex(t)}</span>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }

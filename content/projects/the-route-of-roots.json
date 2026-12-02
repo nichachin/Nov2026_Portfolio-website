@@ -1,0 +1,22 @@
+{
+  "thumbnail": {
+    "mode": "auto",
+    "play": "hover"
+  },
+  "draft": false,
+  "archived": true,
+  "title": "The Route of Roots",
+  "gallery": [
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/the-route-of-roots/slide-16_9-1.png"
+        }
+      ]
+    }
+  ],
+  "description": "Text",
+  "disciplines": "Exhibition Identity",
+  "year": 2026
+}

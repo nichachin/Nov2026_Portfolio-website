@@ -1,0 +1,47 @@
+{
+  "draft": false,
+  "archived": false,
+  "disciplines": "Identity, Graphic design",
+  "thumbnail": {
+    "mode": "video",
+    "play": "always"
+  },
+  "gallery": [
+    {
+      "type": "video",
+      "src": "/uploads/projects/hala-bala-forest-identity/halabala-logo_for-animation_02.mp4"
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/hala-bala-forest-identity/583900387_2546189355764678_2639387033580036830_n.jpg"
+        }
+      ],
+      "ratio": 1.7777777777777777
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/hala-bala-forest-identity/halabala-identity_web-assets_1.png"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/hala-bala-forest-identity/halabala_poster_ver2_02.png"
+        },
+        {
+          "src": "/uploads/projects/hala-bala-forest-identity/260308_halabala_posters_2.jpg"
+        }
+      ]
+    }
+  ],
+  "title": "Hala-Bala Forest Identity",
+  "description": "Reimagine Hala-Bala Wildlife Sanctuary as a botanical sanctuary where visitors explore rainforest layers through gentle trails and immersive plant life. Rather than centering the identity on wildlife sightings — which are rare, unpredictable, and often inaccessible to general visitors — this direction focuses on flora as the primary experience. Animal-tracking trails require patience, expertise, and luck, making them less suitable for everyday explorers.",
+  "year": 2025,
+  "deliverable": "Destination Identity"
+}

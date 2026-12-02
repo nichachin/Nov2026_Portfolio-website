@@ -1,11 +1,17 @@
 {
   "draft": false,
   "archived": false,
-  "disciplines": "Community Design, Game Design, Illustration, Graphic Design",
-  "collaboration": [],
+  "disciplines": "Community project Game Design, Illustration",
+  "collaboration": [
+    "Nutchaya Kanjanapitak",
+    "Wannapat Krttayakiatkul"
+  ],
   "thumbnail": {
-    "mode": "video",
-    "play": "always"
+    "mode": "still",
+    "play": "always",
+    "images": [
+      "/uploads/projects/wander-and-wonder/booklet-maze.jpg"
+    ]
   },
   "gallery": [
     {
@@ -24,9 +30,6 @@
           "src": "/uploads/projects/wander-and-wonder/hero/02-_MG_4211.jpg"
         },
         {
-          "src": "/uploads/projects/wander-and-wonder/hero/04-_MG_3982.jpg"
-        },
-        {
           "src": "/uploads/projects/wander-and-wonder/hero/05-_MG_4178.jpg"
         },
         {
@@ -40,9 +43,6 @@
         },
         {
           "src": "/uploads/projects/wander-and-wonder/hero/09-_MG_4165.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/hero/10-_MG_4014.jpg"
         }
       ]
     },
@@ -52,6 +52,31 @@
         {
           "src": "/uploads/projects/wander-and-wonder/activity-booklet.jpg",
           "alt": "The activity booklet"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "ratio": 1.4662,
+      "gap": 18,
+      "widths": [
+        63,
+        12,
+        25
+      ],
+      "stack": true,
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/booklet-maze.jpg",
+          "alt": "Playing the booklet in the park"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/booklet-flower-collecting.jpg",
+          "alt": "The flower-collecting page"
+        },
+        {
+          "src": "/uploads/projects/wander-and-wonder/booklet-crossword.jpg",
+          "alt": "The crossword page"
         }
       ]
     },
@@ -74,6 +99,15 @@
       ]
     },
     {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/playing-in-the-park.jpg"
+        }
+      ],
+      "ratio": 1.4662
+    },
+    {
       "type": "text",
       "small": true,
       "heading": "1. Color Your Cat",
@@ -82,7 +116,7 @@
     {
       "type": "images",
       "ratio": 2.3193,
-      "gap": 24,
+      "gap": 18,
       "stack": true,
       "widths": [
         62.9,
@@ -113,7 +147,7 @@
     {
       "type": "images",
       "ratio": 2.3193,
-      "gap": 24,
+      "gap": 18,
       "stack": true,
       "widths": [
         62.9,
@@ -152,7 +186,7 @@
     },
     {
       "type": "images",
-      "gap": 24,
+      "gap": 18,
       "images": [
         {
           "src": "/uploads/projects/wander-and-wonder/inspiration/skate-park.jpg",
@@ -185,7 +219,7 @@
     },
     {
       "type": "images",
-      "gap": 24,
+      "gap": 18,
       "images": [
         {
           "src": "/uploads/projects/wander-and-wonder/inspiration/seated-figure-sculpture.jpg",
@@ -194,12 +228,23 @@
         {
           "src": "/uploads/projects/wander-and-wonder/inspiration/white-flame-sculpture.jpg",
           "alt": "White flame sculpture"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/inspiration/dancers-sculpture.jpg",
-          "alt": "Dancers sculpture"
         }
       ]
+    },
+    {
+      "type": "images",
+      "gap": 18,
+      "images": [
+        {
+          "src": "/uploads/projects/wander-and-wonder/park/steel-sculpture.jpg",
+          "alt": "Steel sculpture by the water",
+          "crop": {
+            "x": 50,
+            "y": 66.4
+          }
+        }
+      ],
+      "ratio": 2.2344
     },
     {
       "type": "text",
@@ -210,7 +255,7 @@
     {
       "type": "images",
       "ratio": 1.5929,
-      "gap": 24,
+      "gap": 18,
       "stack": true,
       "widths": [
         45.1,
@@ -237,7 +282,7 @@
       "ratio": 3.4087,
       "slides": [
         {
-          "gap": 24,
+          "gap": 18,
           "widths": [
             45.1,
             54.9
@@ -262,7 +307,7 @@
           ]
         },
         {
-          "gap": 24,
+          "gap": 18,
           "widths": [
             45.1,
             54.9
@@ -287,7 +332,7 @@
           ]
         },
         {
-          "gap": 24,
+          "gap": 18,
           "widths": [
             45.1,
             54.9
@@ -312,7 +357,7 @@
           ]
         },
         {
-          "gap": 24,
+          "gap": 18,
           "widths": [
             45.1,
             54.9
@@ -337,7 +382,7 @@
           ]
         },
         {
-          "gap": 24,
+          "gap": 18,
           "widths": [
             45.1,
             54.9
@@ -362,7 +407,7 @@
           ]
         },
         {
-          "gap": 24,
+          "gap": 18,
           "widths": [
             45.1,
             54.9
@@ -387,7 +432,7 @@
           ]
         },
         {
-          "gap": 24,
+          "gap": 18,
           "widths": [
             45.1,
             54.9
@@ -412,7 +457,7 @@
           ]
         },
         {
-          "gap": 24,
+          "gap": 18,
           "widths": [
             45.1,
             54.9
@@ -446,14 +491,8 @@
     },
     {
       "type": "images",
-      "ratio": 1.5929,
-      "gap": 24,
+      "gap": 18,
       "stack": true,
-      "widths": [
-        45.1,
-        27.45,
-        27.45
-      ],
       "images": [
         {
           "src": "/uploads/projects/wander-and-wonder/game/06-maze.jpg",
@@ -461,80 +500,24 @@
         },
         {
           "src": "/uploads/projects/wander-and-wonder/inspiration/hedge-garden-pyramid.jpg",
-          "alt": "The hedge garden around the pyramid sculpture"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/inspiration/golden-sculpture.jpg",
-          "alt": "The golden sculpture"
-        }
-      ]
-    },
-    {
-      "type": "images",
-      "images": [
-        {
-          "src": "/uploads/projects/wander-and-wonder/playing-in-the-park.jpg"
+          "alt": "The hedge garden around the pyramid sculpture",
+          "crop": {
+            "x": 55,
+            "y": 50
+          }
         }
       ],
-      "ratio": 1.4662
+      "widths": [
+        47.7,
+        52.3
+      ],
+      "ratio": 1.5
     },
     {
       "type": "video",
       "src": "/uploads/projects/wander-and-wonder/benjasiri-documentary.mp4",
       "poster": "/uploads/projects/wander-and-wonder/benjasiri-documentary-poster.jpg",
       "caption": "Documentary: Benjasiri Park and the people who use it"
-    },
-    {
-      "type": "book",
-      "background": "black",
-      "pages": [
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-01.jpg",
-          "alt": "Shared Ground: findings from Benjasiri Park, cover"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-02.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-03.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-04.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-05.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-06.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-07.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-08.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-09.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-10.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-11.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-12.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-13.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-14.jpg"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/research-book/page-16.jpg"
-        }
-      ]
     },
     {
       "type": "images",
@@ -548,7 +531,7 @@
     {
       "type": "images",
       "ratio": 1.4662,
-      "gap": 24,
+      "gap": 18,
       "widths": [
         50,
         25,
@@ -572,15 +555,7 @@
     },
     {
       "type": "images",
-      "images": [
-        {
-          "src": "/uploads/projects/wander-and-wonder/park-moments.jpg"
-        }
-      ]
-    },
-    {
-      "type": "images",
-      "gap": 24,
+      "gap": 18,
       "images": [
         {
           "src": "/uploads/projects/wander-and-wonder/park/lawn.jpg",
@@ -589,45 +564,6 @@
         {
           "src": "/uploads/projects/wander-and-wonder/park/flowers.jpg",
           "alt": "Flowers along the paths"
-        }
-      ]
-    },
-    {
-      "type": "images",
-      "ratio": 1.4662,
-      "gap": 24,
-      "widths": [
-        50,
-        25,
-        25
-      ],
-      "stack": true,
-      "images": [
-        {
-          "src": "/uploads/projects/wander-and-wonder/booklet-maze.jpg",
-          "alt": "Playing the booklet in the park"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/booklet-flower-collecting.jpg",
-          "alt": "The flower-collecting page"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/booklet-crossword.jpg",
-          "alt": "The crossword page"
-        }
-      ]
-    },
-    {
-      "type": "images",
-      "gap": 24,
-      "images": [
-        {
-          "src": "/uploads/projects/wander-and-wonder/park/steel-sculpture.jpg",
-          "alt": "Steel sculpture by the water"
-        },
-        {
-          "src": "/uploads/projects/wander-and-wonder/park/guardian-statue.jpg",
-          "alt": "Guardian statue in the garden"
         }
       ]
     },
@@ -643,7 +579,7 @@
   ],
   "cover": "",
   "title": "Wander & Wonder",
-  "description": "Wander & Wonder is a paper-based activity booklet made for Benjasiri Park in Bangkok. Visiting the park, talking with the people who use it and watching their routines, we found that teenagers from the nearby schools come after class but spend most of their time on their phones. The booklet turns the park itself into the game: a crossword, a maze, bingo, flower collecting and drawing the missing parts send players walking, looking closely and spotting details they would usually overlook, together with their friends.",
+  "description": "Wander & Wonder is a paper-based activity booklet made for Benjasiri Park in Bangkok. Visiting the park, talking with the people who use it and watching their routines, we found that teenagers from the nearby schools come after class but spend most of their time on their phones. \n\nThe booklet turns the park itself into the game: a crossword, a maze, bingo, flower collecting and drawing the missing parts send players walking, looking closely and spotting details they would usually overlook, together with their friends.",
   "year": 2026,
-  "deliverable": "Activity booklet, Research booklet, Logo, Icons, Documentary"
+  "deliverable": "Activity booklet, Documentary"
 }

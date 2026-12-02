@@ -1,5 +1,6 @@
 {
-  "disciplines": "Brand Identity, Illustration, Packaging Design",
+  "archived": false,
+  "disciplines": "Identity, Illustration, Packaging Design",
   "collaboration": [],
   "thumbnail": {
     "mode": "slideshow",
@@ -7,8 +8,7 @@
       "/uploads/projects/nikolo/cover.jpg",
       "/uploads/projects/nikolo/01-hero.jpg",
       "/uploads/projects/nikolo/02-logo.jpg",
-      "/uploads/projects/nikolo/06-poster.jpg",
-      "/uploads/projects/nikolo/08a-flyer.jpg"
+      "/uploads/projects/nikolo/06-poster.jpg"
     ],
     "play": "always"
   },
@@ -120,6 +120,5 @@
   "title": "NIKOLO",
   "description": "NIKOLO is an Italian-Japanese fishmonger and restaurant, born from the meeting of two fishmongers from opposite shores. The identity pairs the Mediterranean’s breezy, color-rich spirit with Japan’s devotion to freshness and quiet ceremony, turning that contrast into playful, art-driven moments — from packaging and menus to posters — that feel sunlit, surprising, and alive with the sea.",
   "year": 2026,
-  "deliverable": "Brand Identity",
-  "archived": false
+  "deliverable": "Brand Identity"
 }

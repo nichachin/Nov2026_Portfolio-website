@@ -1,19 +1,11 @@
 {
+  "archived": false,
   "disciplines": "Illustration",
   "collaboration": [],
   "thumbnail": {
     "mode": "slideshow",
     "images": [
-      "/uploads/projects/disaster-guidebook/01-hero.jpg",
-      "/uploads/projects/disaster-guidebook-punk-edition/disasterhandbook_mockup_01_frontcover.png",
-      "/uploads/projects/disaster-guidebook-punk-edition/disasterhandbook_mockup_02_spread_02-03.png",
-      "/uploads/projects/disaster-guidebook-punk-edition/disasterhandbook_mockup_03_spread_04-05.png",
-      "/uploads/projects/disaster-guidebook-punk-edition/disasterhandbook_mockup_04_spread_06-07.png",
-      "/uploads/projects/disaster-guidebook-punk-edition/disasterhandbook_mockup_05_spread_08-09.png",
-      "/uploads/projects/disaster-guidebook-punk-edition/disasterhandbook_mockup_06_spread_10-11.png",
-      "/uploads/projects/disaster-guidebook-punk-edition/disasterhandbook_mockup_07_spread_12-13.png",
-      "/uploads/projects/disaster-guidebook-punk-edition/disasterhandbook_mockup_08_spread_14-15.png",
-      "/uploads/projects/disaster-guidebook-punk-edition/disasterhandbook_mockup_09_backcover.png"
+      "/uploads/projects/disaster-guidebook-punk-edition/booklet_spread_handheld_black.png"
     ],
     "play": "always"
   },
@@ -71,10 +63,9 @@
       "zoom": 167
     }
   ],
-  "cover": "/uploads/projects/disaster-guidebook/cover.jpg",
+  "cover": "",
   "title": "Disaster Guidebook: Punk edition",
   "description": "A wordless illustrated guidebook that teaches disaster-survival steps to the punk scene. Every instruction is told entirely through bold, zine-style pictures, so the message lands without a single line of text.",
   "year": 2026,
-  "deliverable": "Illustrated Booklet",
-  "archived": false
+  "deliverable": "Illustrated Booklet"
 }

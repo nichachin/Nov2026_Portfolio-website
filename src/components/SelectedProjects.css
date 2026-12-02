@@ -1,5 +1,17 @@
-/* Figma: Selected Projects (174:245) — 80px top / 120px bottom, page gutter, 64px heading gap */
-.projects {
+/* Figma: Selected Projects (500:2325) — full width; 80px top / 120px bottom, page
+   gutter, 64px heading gap. White or black: set TONE in SelectedProjects.tsx (it
+   switches the background, the text and the cards together). */
+.projects--light {
+  background: var(--color-white);
+  color: var(--color-black);
+}
+
+.projects--dark {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.projects__inner {
   max-width: var(--page-max);
   margin: 0 auto;
   padding: 80px var(--page-gutter) 120px;
@@ -35,7 +47,7 @@
 }
 
 @media (max-width: 900px) {
-  .projects {
+  .projects__inner {
     padding: 64px var(--page-gutter);
     gap: 40px;
   }

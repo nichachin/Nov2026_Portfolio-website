@@ -17,29 +17,25 @@ type Props = {
   tone?: 'light' | 'dark';
 };
 
-const canHover = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
-/** Brief: thumbnails zoom in by 24px on hover. */
+/** Brief: thumbnails zoom in by 24px on hover (the only thing hover does). */
 const ZOOM_PX = 24;
 
 export default function ProjectCard({ project, width, tone = 'light' }: Props) {
   const ref = useRef<HTMLAnchorElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
-  const [hover, setHover] = useState(false);
   const [inView, setInView] = useState(false);
   const [ratio, setRatio] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1.04);
-  const always = project.thumbnail.play === 'always' && !prefersReducedMotion();
+  // A card is either still or moving: a moving one (slideshow, GIF, video, book)
+  // plays whenever it's on screen, hovered or not. Reduced motion keeps it still.
+  const moving = project.thumbnail.mode !== 'still' && !prefersReducedMotion();
 
-  // "Always" thumbnails play whenever they're on screen. Touch screens have no
-  // hover, so "hover" thumbnails play while the card is mostly on screen instead.
   useEffect(() => {
-    if ((!always && canHover()) || !ref.current) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-      threshold: always ? 0.15 : 0.6,
-    });
+    if (!moving || !ref.current) return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.15 });
     io.observe(ref.current);
     return () => io.disconnect();
-  }, [always]);
+  }, [moving]);
 
   // Zoom so the image grows by exactly ZOOM_PX in width, whatever the card size.
   useEffect(() => {
@@ -69,19 +65,9 @@ export default function ProjectCard({ project, width, tone = 'light' }: Props) {
       to={`/projects/${project.slug}`}
       className={cls}
       style={style}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
-      onPointerLeave={() => setHover(false)}
-      onFocus={() => setHover(true)}
-      onBlur={() => setHover(false)}
     >
       <div className="card__media" ref={mediaRef}>
-        {/* "All the time" plays while on screen and pauses (holds its frame) while hovered */}
-        <CardMedia
-          project={project}
-          active={always ? inView : hover || inView}
-          paused={always && hover}
-          onRatio={setRatio}
-        />
+        <CardMedia project={project} active={inView} onRatio={setRatio} />
       </div>
       <div className="card__meta">
         <div className="card__title-row">

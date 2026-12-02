@@ -61,12 +61,12 @@ collections:
         label: Cover image (card at rest)
         widget: image
         required: false
-        hint: Shown on the card when it isn't playing, and sets the card's shape. Leave empty to use the first slideshow image or the first gallery image.
+        hint: The card's image (also shown while a video loads), and it sets the card's shape. Leave empty to use the first slideshow image or the first gallery image.
       - name: thumbnail
         label: Card thumbnail
         widget: object
         collapsed: false
-        hint: What the card does on the Projects page, landing and "Other projects".
+        hint: What the card does on the Projects page, landing and "Other projects". A moving card plays whenever it's on screen; hovering only zooms it in a little.
         fields:
           - name: mode
             label: Type
@@ -89,13 +89,6 @@ collections:
             widget: file
             required: false
             hint: 'For "My own GIF". Tip: an .mp4 looks sharper and loads ~10× faster than the same GIF.'
-          - name: play
-            label: When it plays
-            widget: select
-            default: hover
-            options:
-              - { label: 'On hover (on phones: when scrolled into view)', value: hover }
-              - { label: 'All the time (while on screen; pauses when hovered)', value: always }
           - name: speed
             label: Seconds per image (slideshow / book)
             widget: number

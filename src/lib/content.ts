@@ -51,6 +51,10 @@ export type GalleryBlock =
       background?: string;
       padding?: [number, number, number, number];
       specs?: { label: string; value: string }[];
+      /** Rounded corners for the images inside the panel, px at 824 (the panel itself stays square). */
+      radius?: number;
+      /** One short line under the images, inside the panel (instead of, or as well as, `specs`). */
+      caption?: string;
       stack?: boolean;
       /** Seconds per image: the row shows its images one at a time, on a loop (like a GIF). */
       play?: number;
@@ -67,7 +71,19 @@ export type GalleryBlock =
   | { type: 'slides'; slides: Slide[]; ratio?: number }
   | { type: 'video'; src: string; poster?: string; caption?: string }
   /** `zoom`: page size in % (100 = fit the dark frame); above 100 the page is enlarged and cropped by the frame. */
-  | { type: 'book'; pages: ImageItem[]; background?: string; zoom?: number };
+  | { type: 'book'; pages: ImageItem[]; background?: string; zoom?: number }
+  /** A colour palette: one column per colour with its HEX / RGB, a role, and 80 / 50 / 30% tints. */
+  | { type: 'palette'; colors: PaletteColor[] };
+
+/** One palette column. Tints are worked out from `hex` (mixed with white); `tints: false` shows `note` instead. */
+export type PaletteColor = {
+  name: string;
+  hex: string;
+  /** e.g. "Core color", "Secondary color" — sits at the bottom of the swatch */
+  role?: string;
+  tints?: boolean;
+  note?: string;
+};
 
 export type CategoryId = 'graphic-design' | 'illustration' | 'editorial' | 'ux-ui' | 'others';
 
@@ -87,7 +103,7 @@ type RawThumbnail = {
   images?: string[] | string;
   /** Ready-made GIF / MP4 / WebM for mode "gif". */
   gif?: string;
-  /** hover = plays while hovered (in view on touch screens); always = plays whenever on screen. */
+  /** Old setting, no longer used: moving cards always play while on screen. */
   play?: 'hover' | 'always';
   /** Seconds each slideshow image / book page stays up. */
   speed?: number;
@@ -97,7 +113,6 @@ export type Thumbnail = {
   mode: ThumbMode;
   images: string[];
   gif?: string;
-  play: 'hover' | 'always';
   /** milliseconds per frame */
   frameMs: number;
 };
@@ -174,7 +189,6 @@ function normalizeThumbnail(raw: RawProject): Thumbnail {
     mode,
     images,
     gif: t.gif || undefined,
-    play: t.play === 'always' ? 'always' : 'hover',
     frameMs: t.speed && t.speed > 0 ? Math.max(80, Math.round(t.speed * 1000)) : fallbackMs,
   };
 }
@@ -239,7 +253,9 @@ function normalize(path: string, raw: RawProject): Project {
             ? b.slides.length
             : b.type === 'text'
               ? !!(b.heading?.trim() || b.body?.trim())
-              : !!b.src,
+              : b.type === 'palette'
+                ? !!b.colors?.some((c) => c?.hex)
+                : !!b.src,
     );
   const firstImage =
     gallery

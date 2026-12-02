@@ -252,8 +252,11 @@ const BESIDE_MIN = 1100;
 /** Phones: the pile runs edge to edge and sits on the bottom of the window (Figma 476:2053). */
 const BLEED_MAX = 600;
 /** The intro beside the row (Landing.css .landing__intro): left edge and width. */
-const INTRO_LEFT = 0.5966;
+/** Figma 500:2341: it starts on grid column 7 (the blocks' middle + half a gutter),
+ *  347px wide, and its last line comes 44.2px (of 1455) below the blocks' top, so
+ *  it rests just above the h. */
 const INTRO_BESIDE_W = 347;
+const INTRO_OVERLAP = 44.2 / 1455;
 /** On a very short screen the blocks stop narrowing here and run below the fold. */
 const MIN_W = 600;
 /** Space the CSS puts around the blocks (Landing.css). */
@@ -312,17 +315,25 @@ function pickLevel(section: HTMLElement, prev: Fit): Fit {
 
   // Intro beside the row: it sits on the blocks' top edge at 59.66% across, so it may
   // tuck in beside the headline's shorter last line (as in the Figma) but must clear
-  // any line it would run into. The headline's lines, in page coordinates, minus any
-  // Rise transform still playing:
+  // any word it would run into. Words are measured by their Rise masks, which never
+  // move (the words inside slide up while the headline rises in; measuring those
+  // would place them up to a line too low). Page coordinates, minus any transform
+  // on the headline itself.
   const pageLeft = section.getBoundingClientRect().left + gutter;
   const lines: DOMRect[] = [];
   if (headline) {
     const shift =
       headline.getBoundingClientRect().top + window.scrollY -
       (sectionTop + headline.offsetTop - section.offsetTop);
-    const range = document.createRange();
-    range.selectNodeContents(headline);
-    for (const r of range.getClientRects())
+    const masks = headline.querySelectorAll<HTMLElement>(".rise__mask");
+    let rects: DOMRect[];
+    if (masks.length) rects = [...masks].map((m) => m.getBoundingClientRect());
+    else {
+      const range = document.createRange();
+      range.selectNodeContents(headline);
+      rects = [...range.getClientRects()];
+    }
+    for (const r of rects)
       lines.push(new DOMRect(r.left, r.top + window.scrollY - shift, r.width, r.height));
   }
   // its height at the beside width (it's wider, so shorter, while above the blocks)
@@ -331,12 +342,17 @@ function pickLevel(section: HTMLElement, prev: Fit): Fit {
       ? Math.ceil((introH * intro.offsetWidth) / INTRO_BESIDE_W)
       : introH;
   /** Highest the row's top can be (page coordinates) when it is `w` px wide. */
+  const gridGutter =
+    parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--grid-gutter")) || 28;
   const besideTop = (w: number) => {
-    const left = pageLeft + (pageW - w) / 2 + INTRO_LEFT * w;
-    let top = headBottom + GAP.headlineBeside;
+    const left = pageLeft + (pageW - w) / 2 + w / 2 + gridGutter / 2;
+    // how much of the intro stands above the blocks' top edge
+    const above = Math.max(0, introBesideH - INTRO_OVERLAP * w);
+    let top = headline ? headBottom + GAP.headlineBeside : headBottom;
+    top = Math.max(top, headBottom + above);
     for (const l of lines)
       if (l.right > left && l.left < left + INTRO_BESIDE_W)
-        top = Math.max(top, l.bottom + GAP.introClear + introBesideH);
+        top = Math.max(top, l.bottom + GAP.introClear + above);
     return top;
   };
 
@@ -348,7 +364,7 @@ function pickLevel(section: HTMLElement, prev: Fit): Fit {
     const roomAt = (w: number) =>
       (beside
         ? vh - besideTop(w)
-        : vh - headBottom - GAP.headlineAbove - introH - GAP.intro) - GAP.bottom;
+        : vh - headBottom - (headline ? GAP.headlineAbove : 0) - introH - GAP.intro) - GAP.bottom;
     const room = roomAt(pageW);
     // Phones: the pile runs edge to edge (Figma 476:2053), when it fits.
     if (layout === PILE && vw <= BLEED_MAX && (vw * layout.H) / layout.W <= room + 1) {

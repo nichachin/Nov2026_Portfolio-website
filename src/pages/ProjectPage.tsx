@@ -1,10 +1,11 @@
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import Breadcrumb from '../components/Breadcrumb';
 import Gallery from '../components/Gallery';
 import Rise from '../components/Rise';
 import OtherProjects from '../components/OtherProjects';
 import { projectBySlug } from '../lib/content';
+import { richNodes } from '../lib/RichText';
 import useFitTitle from '../lib/useFitTitle';
 import useTitle from '../lib/useTitle';
 import NotFoundPage from './NotFoundPage';
@@ -45,8 +46,22 @@ export default function ProjectPage() {
                   {project.disciplines}
                 </Rise>
               </header>
-              <Rise as="p" className="project__description" delay={220} key={project.slug + '-t'}>
-                {project.description}
+              {/* A blank line in the CMS starts a new paragraph; a single line break stays one. */}
+              <Rise className="project__description" delay={220} key={project.slug + '-t'}>
+                {(project.description ?? '')
+                  .split(/\n\s*\n/)
+                  .map((p) => p.trim())
+                  .filter(Boolean)
+                  .map((p, i) => (
+                    <p key={i}>
+                      {p.split('\n').map((line, j) => (
+                        <Fragment key={j}>
+                          {j > 0 && <br />}
+                          {richNodes(line)}
+                        </Fragment>
+                      ))}
+                    </p>
+                  ))}
               </Rise>
             </div>
 

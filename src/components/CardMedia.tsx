@@ -10,14 +10,13 @@ import { img, srcSet } from '../lib/image';
  *  - gif:       your own GIF / MP4 / WebM
  *  - video:     the project video
  *  - book:      flips through the book pages
- * `active` = hovered (or in view on touch screens), or simply on screen when
- * the project is set to play all the time. `paused` holds the current frame
- * (used when an "all the time" card is hovered).
+ * A card is either still or moving: anything that moves plays while `active`
+ * (the card is on screen), whether or not it's hovered. Hover only zooms the
+ * card (ProjectCard.css).
  */
 type Props = {
   project: Project;
   active: boolean;
-  paused?: boolean;
   /** Called with the resting image's natural aspect ratio, so the card is never cropped. */
   onRatio?: (ratio: number) => void;
 };
@@ -34,11 +33,11 @@ function loadRatio(src: string): Promise<number> {
   });
 }
 
-export default function CardMedia({ project, active, paused = false, onRatio }: Props) {
+export default function CardMedia({ project, active, onRatio }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const t = project.thumbnail;
-  // A GIF that plays all the time is itself the resting image (and sets the card's shape).
-  const gifIsBase = t.mode === 'gif' && t.play === 'always' && !!t.gif;
+  // A GIF / MP4 thumbnail is itself the card's image (and sets its shape).
+  const gifIsBase = t.mode === 'gif' && !!t.gif;
   // A video thumbnail takes the video's own shape (never cropped); with no cover
   // image, the video's first frame is the resting image too.
   const isVideo = t.mode === 'video' && !!firstVideo(project);
@@ -47,7 +46,7 @@ export default function CardMedia({ project, active, paused = false, onRatio }: 
   return (
     <div className="card__media-inner" ref={boxRef}>
       {gifIsBase ? (
-        <Gif src={t.gif!} title={project.title} onRatio={onRatio} paused={paused} />
+        <Gif src={t.gif!} title={project.title} poster={project.cover} active={active} onRatio={onRatio} />
       ) : hasCover ? (
         <img
           className="card__cover"
@@ -60,92 +59,70 @@ export default function CardMedia({ project, active, paused = false, onRatio }: 
           onLoad={(e) => !isVideo && onRatio?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
         />
       ) : null}
-      {t.mode === 'slideshow' && <Slideshow project={project} active={active} paused={paused} boxRef={boxRef} />}
-      {t.mode === 'gif' && !gifIsBase && active && <Gif src={t.gif!} title="" layer paused={paused} />}
-      {t.mode === 'book' && <Book project={project} active={active} paused={paused} />}
-      {t.mode === 'video' && (
-        <Video project={project} active={active} paused={paused} base={!hasCover} onRatio={onRatio} />
-      )}
+      {t.mode === 'slideshow' && <Slideshow project={project} active={active} boxRef={boxRef} />}
+      {t.mode === 'book' && <Book project={project} active={active} />}
+      {t.mode === 'video' && <Video project={project} active={active} base={!hasCover} onRatio={onRatio} />}
     </div>
   );
 }
 
+/** A GIF, or an MP4 / WebM that loops like one (plays while the card is on screen). */
 function Gif({
   src,
   title,
-  layer,
-  paused = false,
+  poster,
+  active,
   onRatio,
 }: {
   src: string;
   title: string;
-  layer?: boolean;
-  paused?: boolean;
+  poster?: string;
+  active: boolean;
   onRatio?: (r: number) => void;
 }) {
-  const cls = layer ? 'card__layer' : 'card__cover';
   const videoRef = useRef<HTMLVideoElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const v = videoRef.current;
-    if (v) {
-      if (paused) v.pause();
-      else v.play().catch(() => {});
-      return;
-    }
-    // A GIF can't be paused, so freeze it by painting its current frame over it.
-    const im = imgRef.current;
-    const c = canvasRef.current;
-    if (paused && im && c && im.naturalWidth) {
-      c.width = im.naturalWidth;
-      c.height = im.naturalHeight;
-      c.getContext('2d')?.drawImage(im, 0, 0);
-    }
-  }, [paused]);
+    if (!v) return;
+    if (active) v.play().catch(() => {});
+    else v.pause();
+  }, [active]);
 
   if (isMovie(src)) {
     return (
       <video
         ref={videoRef}
-        className={cls}
+        className="card__cover"
         src={src}
-        autoPlay
+        poster={poster ? img(poster, 1200) : undefined}
         muted
         loop
         playsInline
-        aria-hidden={layer || undefined}
+        preload="auto"
+        aria-label={title}
         onLoadedMetadata={(e) => onRatio?.(e.currentTarget.videoWidth / e.currentTarget.videoHeight)}
       />
     );
   }
-  // Mounted fresh on each hover, so the GIF starts from its first frame.
   return (
-    <>
-      <img
-        ref={imgRef}
-        className={cls}
-        src={src}
-        alt={title}
-        aria-hidden={layer || undefined}
-        decoding="async"
-        onLoad={(e) => onRatio?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
-      />
-      <canvas ref={canvasRef} className="card__layer" aria-hidden="true" hidden={!paused} />
-    </>
+    <img
+      className="card__cover"
+      src={src}
+      alt={title}
+      decoding="async"
+      onLoad={(e) => onRatio?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
+    />
   );
 }
 
 function Slideshow({
   project,
   active,
-  paused,
   boxRef,
 }: {
   project: Project;
   active: boolean;
-  paused: boolean;
   boxRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const { images: picked, frameMs } = project.thumbnail;
@@ -200,18 +177,18 @@ function Slideshow({
     setIdx(picked.length ? 0 : -1);
   }, [active, frames, picked.length]);
 
-  // Advance while active and not paused (pausing keeps the current frame).
+  // Advance while active.
   useEffect(() => {
-    if (!active || paused || !frames || frames.length < 2) return;
+    if (!active || !frames || frames.length < 2) return;
     const t = window.setInterval(() => setIdx((i) => (i + 1) % frames.length), frameMs);
     return () => window.clearInterval(t);
-  }, [active, paused, frames, frameMs]);
+  }, [active, frames, frameMs]);
 
   if (!frames || idx < 0 || frames[idx] === project.cover) return null;
   return <img className="card__layer" src={img(frames[idx], CARD_W)} alt="" aria-hidden="true" />;
 }
 
-function Book({ project, active, paused }: { project: Project; active: boolean; paused: boolean }) {
+function Book({ project, active }: { project: Project; active: boolean }) {
   const pages = useMemo(() => bookPages(project), [project]);
   const { frameMs } = project.thumbnail;
   const [idx, setIdx] = useState(-1);
@@ -226,10 +203,10 @@ function Book({ project, active, paused }: { project: Project; active: boolean; 
   }, [active, pages]);
 
   useEffect(() => {
-    if (!active || paused || pages.length < 2) return;
+    if (!active || pages.length < 2) return;
     const t = window.setInterval(() => setIdx((i) => (i + 1) % pages.length), frameMs);
     return () => window.clearInterval(t);
-  }, [active, paused, pages, frameMs]);
+  }, [active, pages, frameMs]);
 
   if (idx < 0) return null;
   return (
@@ -247,13 +224,11 @@ function Book({ project, active, paused }: { project: Project; active: boolean; 
 function Video({
   project,
   active,
-  paused,
   base,
   onRatio,
 }: {
   project: Project;
   active: boolean;
-  paused: boolean;
   /** No cover image: the video (its first frame at rest) is the thumbnail. */
   base: boolean;
   onRatio?: (r: number) => void;
@@ -264,13 +239,9 @@ function Video({
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    if (active && !paused) v.play().catch(() => {});
-    else if (active) v.pause(); // paused: hold the current frame
-    else {
-      v.pause();
-      v.currentTime = 0;
-    }
-  }, [active, paused]);
+    if (active) v.play().catch(() => {});
+    else v.pause(); // off screen: hold the frame, carry on when it's back
+  }, [active]);
 
   if (!video) return null;
   return (

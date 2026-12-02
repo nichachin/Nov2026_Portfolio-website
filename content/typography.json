@@ -9,7 +9,7 @@
       "weight": 400
     },
     "sectionHeading": {
-      "size": 20,
+      "size": 16,
       "weight": 400
     }
   },
@@ -54,31 +54,7 @@
     }
   },
   "about": {
-    "name": {
-      "size": 42,
-      "weight": 500
-    },
-    "nickname": {
-      "size": 32,
-      "weight": 400
-    },
-    "intro": {
-      "size": 16,
-      "weight": 400
-    },
     "contact": {
-      "size": 14,
-      "weight": 400
-    },
-    "sectionHeading": {
-      "size": 16,
-      "weight": 600
-    },
-    "text": {
-      "size": 14,
-      "weight": 500
-    },
-    "list": {
       "size": 14,
       "weight": 400
     },
@@ -86,7 +62,31 @@
       "size": 14,
       "weight": 600
     },
+    "name": {
+      "size": 42,
+      "weight": 500
+    },
+    "intro": {
+      "size": 16,
+      "weight": 400
+    },
+    "text": {
+      "size": 14,
+      "weight": 500
+    },
+    "nickname": {
+      "size": 32,
+      "weight": 400
+    },
     "secondary": {
+      "size": 14,
+      "weight": 400
+    },
+    "sectionHeading": {
+      "size": 16,
+      "weight": 600
+    },
+    "list": {
       "size": 14,
       "weight": 400
     }

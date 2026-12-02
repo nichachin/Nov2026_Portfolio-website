@@ -1,0 +1,141 @@
+{
+  "draft": false,
+  "archived": false,
+  "disciplines": "Brand Identity, Mascot Design, Motion",
+  "collaboration": [],
+  "titleNote": "",
+  "thumbnail": {
+    "mode": "still"
+  },
+  "gallery": [
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/kirx/01-hero.jpg",
+          "alt": "A laptop on a blue velvet bench in a dark room showing the Kirx website: 'You do your thing. Kirx takes the call.' next to the glowy blue ghost."
+        }
+      ],
+      "ratio": 1.5
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/kirx/02-logo-motion.mp4",
+          "alt": "Logo animation: the glowy ghost flies up, looks around, then shrinks and glides left as the letters k, i, r, x appear beside it to form the Kirx logo."
+        }
+      ],
+      "ratio": 1.7777777777777777
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/kirx/10a-phone.jpg",
+          "alt": "Hands holding a phone showing the Kirx sign-up screen, 'Are you a Hair Salon owner?'."
+        },
+        {
+          "src": "/uploads/projects/kirx/10b-laptop.jpg",
+          "alt": "A laptop on a curved beige table showing the Kirx waitlist confirmation, 'Acme Salon's at #37'."
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/kirx/05b-listening.mp4",
+          "alt": "Animated glowy blue ghost listening, sound waves pulsing at both sides of its head.",
+          "background": "#FFFCF8",
+          "inset": [
+            11,
+            28.2,
+            31,
+            28.2
+          ],
+          "label": "Listening",
+          "crop": {
+            "x": 52.8,
+            "y": 50
+          }
+        },
+        {
+          "src": "/uploads/projects/kirx/05a-looking.mp4",
+          "alt": "Animated glowy blue ghost on cream, its eyes and smile following the cursor.",
+          "background": "#FFFCF8",
+          "inset": [
+            11,
+            28.2,
+            31,
+            28.2
+          ],
+          "label": "Looking"
+        },
+        {
+          "src": "/uploads/projects/kirx/05c-booked.mp4",
+          "alt": "Animated glowy blue ghost celebrating a booking with a party popper and confetti.",
+          "background": "#FFFCF8",
+          "inset": [
+            11,
+            28.2,
+            31,
+            28.2
+          ],
+          "label": "Booked",
+          "crop": {
+            "x": 48.8,
+            "y": 50
+          }
+        }
+      ],
+      "ratio": 2.3333333333333335,
+      "widths": [
+        37.6,
+        27.2,
+        35.2
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/kirx/subway-door-billboard-mockup.png"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/kirx/ig-posts.png",
+          "alt": "Three Kirx Instagram posts on black: '24 hr. Receptionists' with service tags, 'Tired of answering the phone every 15 minutes?' over a vintage handset, and 'You do your thing. Let Kirx handle' among booking notifications."
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/kirx/illustration.png",
+          "alt": "Three Kirx illustrations in textured blue and ink: the ghost by a booking calendar, the ghost at a desk with a headset, and the ghost celebrating a new-appointment notification on a phone."
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/kirx/09-website-walkthrough.mp4",
+          "alt": "Walkthrough of kirx.com: the hero \"You do your thing. Kirx takes the call.\", the booking, reschedule and fully-booked chats, notifications flying in around the ghost, and the large kirx footer."
+        }
+      ],
+      "ratio": 1.7778
+    }
+  ],
+  "cover": "/uploads/projects/kirx/01-hero.jpg",
+  "title": "Kirx",
+  "description": "Kirx is an AI front desk for small spas and salons. It answers every call, books the client and texts the owner when it's handled. The identity turns that quiet helper into a character: a glowy blue ghost who lives at your front desk. The name works as a noun, a verb and a status ('Kirx it', 'Kirxed'), which gave the tagline: When the phone rings, don't answer it. Kirx it.\n\nThe brand book sets out the logo and its construction, two typefaces (Rethink Sans and Plus Jakarta Sans), a calm blue-and-cream palette and a line-illustration style. It also shows the ghost in seven moods, animated for the product: watching the cursor, listening on a call and celebrating a booking.",
+  "year": 2026,
+  "deliverable": "Brand guidelines"
+}

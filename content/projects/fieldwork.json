@@ -1,14 +1,25 @@
 {
-  "title": "Fieldwork",
-  "titleNote": "Issue 06: Steppe Trails",
-  "disciplines": "Editorial Design, Art Direction, Layout Design",
-  "description": "FIELDWORK is a sports magazine that looks past scores and medals to the land, labour and everyday life that shape a sport. Issue 06, Steppe Trails, celebrates the 2026 Year of the Horse and follows equestrian traditions across Asia: Kok Boru and Naadam racing on the Central Asian steppe, Yabusame in Japan, Pasola in Indonesia and the Mongol Derby across Mongolia. Full-bleed photography of the steppe runs alongside long-form essays, an interview and field notes over 20 pages.",
-  "year": 2026,
-  "deliverable": "Magazine (20 pages)",
-  "collaboration": [],
   "draft": false,
   "archived": false,
+  "disciplines": "Publication",
+  "collaboration": [],
+  "titleNote": "",
+  "thumbnail": {
+    "mode": "still",
+    "play": "always",
+    "images": [
+      "/uploads/projects/fieldwork/open_spine_book_mockup_1.png"
+    ]
+  },
   "gallery": [
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/fieldwork/open_spine_book_mockup_3.png"
+        }
+      ]
+    },
     {
       "type": "images",
       "images": [
@@ -33,12 +44,12 @@
           ]
         }
       ],
-      "ratio": 1.461
+      "ratio": 1.7777777777777777
     },
     {
       "type": "images",
       "ratio": 1.4662,
-      "gap": 24,
+      "gap": 18,
       "widths": [
         51.8,
         48.2
@@ -71,14 +82,44 @@
       ]
     },
     {
-      "type": "images",
-      "images": [
+      "type": "book",
+      "background": "black",
+      "pages": [
         {
-          "src": "/uploads/projects/fieldwork/cover-animation.mp4",
-          "alt": "The magazine, page by page"
+          "src": "/uploads/projects/fieldwork/01_cover.png"
+        },
+        {
+          "src": "/uploads/projects/fieldwork/02_spread_p02-03.png"
+        },
+        {
+          "src": "/uploads/projects/fieldwork/03_spread_p04-05.png"
+        },
+        {
+          "src": "/uploads/projects/fieldwork/04_spread_p06-07.png"
+        },
+        {
+          "src": "/uploads/projects/fieldwork/05_spread_p08-09.png"
+        },
+        {
+          "src": "/uploads/projects/fieldwork/06_spread_p10-11.png"
+        },
+        {
+          "src": "/uploads/projects/fieldwork/07_spread_p12-13.png"
+        },
+        {
+          "src": "/uploads/projects/fieldwork/08_spread_p14-15.png"
+        },
+        {
+          "src": "/uploads/projects/fieldwork/09_spread_p16-17.png"
+        },
+        {
+          "src": "/uploads/projects/fieldwork/10_spread_p18-19.png"
+        },
+        {
+          "src": "/uploads/projects/fieldwork/11_back_cover.png"
         }
       ],
-      "ratio": 1.4955
+      "zoom": 110
     },
     {
       "type": "images",
@@ -89,5 +130,12 @@
       ],
       "ratio": 1.461
     }
-  ]
+  ],
+  "title": "Fieldwork",
+  "categories": [
+    "editorial"
+  ],
+  "description": "FIELDWORK is a sports magazine that looks past scores and medals to the land, labour and everyday life that shape a sport. Issue 06, Steppe Trails, celebrates the 2026 Year of the Horse and follows equestrian traditions across Asia: Kok Boru and Naadam racing on the Central Asian steppe, Yabusame in Japan, Pasola in Indonesia and the Mongol Derby across Mongolia. Full-bleed photography of the steppe runs alongside long-form essays, an interview and field notes over 20 pages.",
+  "year": 2026,
+  "deliverable": "Magazine (20 pages)"
 }
