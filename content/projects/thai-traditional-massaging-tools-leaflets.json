@@ -23,7 +23,20 @@
       "images": [
         {
           "src": "/uploads/projects/thai-traditional-massaging-tools-leaflets/infographic-leaflet_1.png"
-        },
+        }
+      ],
+      "background": "#000000",
+      "padding": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "radius": 7
+    },
+    {
+      "type": "images",
+      "images": [
         {
           "src": "/uploads/projects/thai-traditional-massaging-tools-leaflets/infographic-leaflet_2-.png"
         }
