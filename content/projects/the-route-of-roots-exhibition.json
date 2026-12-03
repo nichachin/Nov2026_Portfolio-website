@@ -74,7 +74,8 @@
         40,
         40
       ],
-      "ratio": 0.7086
+      "ratio": 0.7086,
+      "align": "center"
     },
     {
       "type": "video",
