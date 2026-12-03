@@ -77,6 +77,12 @@
   const isFileDrag = (e) => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
   const MAX_EDGE = 2400; // px — larger photos are scaled down before upload
   const isImage = (f) => /^image\/(jpeg|png|webp|gif|svg\+xml)$/.test(f.type);
+  /** File ID in a Google Drive share link, or null (same rule as the site's driveId in src/lib/content.ts). */
+  const driveId = (src) => {
+    const m = String(src || '').match(/drive\.google\.com\/(?:file\/d\/|(?:open|uc)\?(?:[^#]*&)?id=)([\w-]{10,})/);
+    return m ? m[1] : null;
+  };
+  const DRIVE_RATIOS = [['16:9', 16 / 9], ['4:3', 4 / 3], ['1:1', 1], ['4:5', 4 / 5], ['9:16', 9 / 16]];
   const isVideo = (f) => /^video\/(mp4|webm)$/.test(f.type) || /\.(mp4|webm)$/i.test(f.name);
   // Media saved under /public/... is served from /... on the site.
   const toPublic = (path) => '/' + String(path).replace(/^\/?public\//, '').replace(/^\//, '');
@@ -269,7 +275,7 @@
             }
             j++;
           });
-        } else if (t.kind === 'video') b.src = paths[0];
+        } else if (t.kind === 'video') { b.src = paths[0]; delete b.ratio; }
         else if (t.kind === 'poster') b.poster = paths[0];
         else if (t.kind === 'pages') b.pages = (b.pages || []).concat(paths.map((p) => ({ src: p })));
         else if (t.kind === 'page') b.pages[t.k] = { ...b.pages[t.k], src: paths[0] };
@@ -1281,6 +1287,32 @@
       );
     },
 
+    /** "…or paste a Google Drive link" box under a video block. */
+    driveLinkBox(b, i) {
+      const err = (this.state.driveErr || {})[i];
+      const setErr = (msg) => this.setState((st) => ({ driveErr: { ...(st.driveErr || {}), [i]: msg } }));
+      const apply = (value) => {
+        const v = value.trim();
+        if (!v) return setErr('');
+        if (!driveId(v)) return setErr('That isn’t a Google Drive file link. In Drive: Share → Copy link.');
+        setErr('');
+        this.update((bs) => { bs[i].src = v; delete bs[i].poster; });
+      };
+      return h('div', { className: 'gl__drive' },
+        h('input', {
+          key: 'drive' + i + (driveId(b.src) ? b.src : ''),
+          className: 'gl__drive-input',
+          placeholder: driveId(b.src) ? 'Google Drive link' : '…or paste a Google Drive link (Share → Copy link)',
+          defaultValue: driveId(b.src) ? b.src : '',
+          onPaste: (e) => { const t = e.clipboardData.getData('text'); e.preventDefault(); e.target.value = t; apply(t); },
+          onKeyDown: (e) => { if (e.key === 'Enter') { e.preventDefault(); apply(e.target.value); } },
+          onBlur: (e) => apply(e.target.value),
+        }),
+        err ? h('div', { className: 'gl__drive-err' }, err)
+          : h('div', { className: 'gl__drive-hint' }, 'In Drive, set the file to “Anyone with the link” so visitors can play it.'),
+      );
+    },
+
     renderVideo(b, i, count, scale) {
       const hh = (EMPTY_H * scale);
       const caption = h('input', {
@@ -1297,6 +1329,29 @@
           h('div', { className: 'gl__slot is-empty' + vCls, style: { width: '100%', height: hh + 'px' }, ...vDrop },
             vBusy || h('button', { type: 'button', className: 'gl__plus gl__plus--label', onClick: () => this.pick({ kind: 'video', i }, { file: true }) }, ICON.plus, h('span', null, 'Choose a video (.mp4) — or drop one here')),
           ),
+          this.driveLinkBox(b, i),
+          this.rowTools(i, count),
+        );
+      }
+      const drive = driveId(b.src);
+      if (drive) {
+        const ratio = b.ratio > 0 ? b.ratio : 16 / 9;
+        return h(
+          'div', { key: 'b' + i, className: 'gl__block' },
+          h('div', { className: 'gl__video gl__video--drive' + vCls, style: { aspectRatio: String(ratio) }, ...vDrop },
+            vBusy,
+            h('iframe', { src: 'https://drive.google.com/file/d/' + drive + '/preview', title: 'Google Drive video', allow: 'autoplay; fullscreen', allowFullScreen: true }),
+            h('div', { className: 'gl__slottools' },
+              h('select', {
+                className: 'gl__drive-ratio', value: String(DRIVE_RATIOS.find(([, r]) => Math.abs(r - ratio) < 0.01)?.[1] ?? 16 / 9),
+                title: 'Shape of the player',
+                onChange: (e) => { const r = Number(e.target.value); this.update((bs) => { if (Math.abs(r - 16 / 9) < 0.01) delete bs[i].ratio; else bs[i].ratio = r; }); },
+              }, DRIVE_RATIOS.map(([label, r]) => h('option', { key: label, value: String(r) }, label))),
+              h('button', { type: 'button', onClick: () => this.pick({ kind: 'video', i }, { file: true }) }, 'Use a file instead'),
+            ),
+          ),
+          this.driveLinkBox(b, i),
+          caption,
           this.rowTools(i, count),
         );
       }
@@ -1310,6 +1365,7 @@
             h('button', { type: 'button', onClick: () => this.pick({ kind: 'poster', i }, { value: b.poster }) }, b.poster ? 'Change poster' : 'Add poster'),
           ),
         ),
+        this.driveLinkBox(b, i),
         caption,
         this.rowTools(i, count),
       );
@@ -1888,6 +1944,14 @@
   .gl__cropbar button.is-primary { background: #0e80fd; }
   .gl__video video { display: block; width: 100%; background: #000; }
   .gl__video { position: relative; }
+  .gl__video--drive { width: 100%; background: #000; }
+  .gl__video--drive iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .gl__drive { margin: 8px 0 0; }
+  .gl__drive-input { display: block; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #dfdfe3; border-radius: 4px; font: 13px system-ui, -apple-system, sans-serif; background: #fff; outline: none; }
+  .gl__drive-input:focus { border-color: #0e80fd; }
+  .gl__drive-hint, .gl__drive-err { font: 12px system-ui, -apple-system, sans-serif; color: #798291; margin: 4px 0 0; }
+  .gl__drive-err { color: #c62828; }
+  .gl__drive-ratio { font: 12px system-ui, -apple-system, sans-serif; padding: 2px 4px; }
   /* Video caption, set like the page's (14px, grey, 8px under the video) */
   .gl__caption { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 0; padding: 0; border: 0; border-radius: 2px; background: transparent; outline: none;
     font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 14px; line-height: normal; color: #939393; transition: background-color .15s, box-shadow .15s; }

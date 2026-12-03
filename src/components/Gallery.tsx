@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { prefersReducedMotion } from '../lib/intro';
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { isMotion, type Crop, type GalleryBlock, type ImageItem, type PaletteColor } from '../lib/content';
+import { driveEmbedUrl, driveId, isMotion, type Crop, type GalleryBlock, type ImageItem, type PaletteColor } from '../lib/content';
 import { img, srcSet } from '../lib/image';
 import arrowLeft from '../assets/icons/arrow-left.svg';
 import arrowRight from '../assets/icons/arrow-right.svg';
@@ -412,10 +412,19 @@ function TextBlock({ heading, body, small }: { heading?: string; body?: string; 
   );
 }
 
-function VideoBlock({ src, poster, caption }: { src: string; poster?: string; caption?: string }) {
+function VideoBlock({ src, poster, caption, ratio }: { src: string; poster?: string; caption?: string; ratio?: number }) {
+  const drive = driveId(src);
+  const r = ratio && ratio > 0 ? ratio : 16 / 9;
   return (
     <figure className="gallery__video">
-      <video src={src} poster={poster} autoPlay muted loop playsInline controls preload="metadata" />
+      {drive ? (
+        // Full column width, but never taller than the screen (tall phone videos are centred).
+        <div className="gallery__embed" style={{ aspectRatio: String(r), width: `min(100%, ${(85 * r).toFixed(2)}vh)` }}>
+          <iframe src={driveEmbedUrl(drive)} title={caption || 'Video'} allow="autoplay; fullscreen" allowFullScreen loading="lazy" />
+        </div>
+      ) : (
+        <video src={src} poster={poster} autoPlay muted loop playsInline controls preload="metadata" />
+      )}
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );

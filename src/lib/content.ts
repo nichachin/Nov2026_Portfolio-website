@@ -87,7 +87,9 @@ export type GalleryBlock =
   | { type: 'text'; heading?: string; body?: string; small?: boolean }
   /** Slides that change with arrows / dots / swipe. `ratio` = frame shape (width ÷ height). */
   | { type: 'slides'; slides: Slide[]; ratio?: number }
-  | { type: 'video'; src: string; poster?: string; caption?: string }
+  /** `src`: an .mp4 / .webm in uploads, or a Google Drive share link (shown in Drive's player;
+   *  the file must be shared "Anyone with the link"). `ratio` = the Drive player's shape, w ÷ h (default 16:9). */
+  | { type: 'video'; src: string; poster?: string; caption?: string; ratio?: number }
   /** `zoom`: page size in % (100 = fit the dark frame); above 100 the page is enlarged and cropped by the frame. */
   | { type: 'book'; pages: ImageItem[]; background?: string; zoom?: number }
   /** A colour palette: one column per colour with its HEX / RGB, a role, and 80 / 50 / 30% tints. */
@@ -191,7 +193,7 @@ export function autoCategorize(p: Pick<RawProject, 'disciplines' | 'deliverable'
 function autoThumbMode(p: RawProject): ThumbMode {
   const gallery = p.gallery ?? [];
   if (p.thumbnail?.images?.length) return 'slideshow';
-  if (gallery.some((b) => b.type === 'video')) return 'video';
+  if (gallery.some((b) => b.type === 'video' && b.src && !driveId(b.src))) return 'video';
   if (gallery.some((b) => b.type === 'book')) return 'book';
   if (/brand|identity/i.test(`${p.disciplines} ${p.deliverable ?? ''}`)) return 'slideshow';
   return 'still';
@@ -221,6 +223,14 @@ export function galleryImages(p: Project): string[] {
   return out.filter((src) => src && !isMotion(src));
 }
 
+/** The file ID in a Google Drive link (…/file/d/<id>/view, …/open?id=<id>, …/uc?id=<id>), or null. */
+export function driveId(src: string | undefined): string | null {
+  const m = (src ?? '').match(/drive\.google\.com\/(?:file\/d\/|(?:open|uc)\?(?:[^#]*&)?id=)([\w-]{10,})/);
+  return m ? m[1] : null;
+}
+/** Google Drive's own video player for a file (works in an iframe for files shared by link). */
+export const driveEmbedUrl = (id: string) => `https://drive.google.com/file/d/${id}/preview`;
+
 /** A video file used in place of an image (plays like a GIF). */
 export const isMotion = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 
@@ -235,7 +245,8 @@ export function bookPages(p: Project): string[] {
 }
 
 export function firstVideo(p: Project) {
-  return p.gallery.find((b): b is Extract<GalleryBlock, { type: 'video' }> => b.type === 'video');
+  // Cards play the video themselves, so only an uploaded file counts (not a Drive link).
+  return p.gallery.find((b): b is Extract<GalleryBlock, { type: 'video' }> => b.type === 'video' && !driveId(b.src));
 }
 
 /* ---------- Load ---------- */
