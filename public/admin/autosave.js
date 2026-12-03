@@ -7,7 +7,7 @@
  *
  *  - On this computer (localhost) it's ON by default and saves 3 s after you stop.
  *  - On the live site it's OFF by default: there every save is a GitHub commit
- *    and a new Netlify deploy. Turn it on from the badge if you want it; it then
+ *    and a new site rebuild. Turn it on from the badge if you want it; it then
  *    waits 30 s after you stop so one editing session = a few saves, not dozens.
  *  - Brand-new entries aren't auto-saved: press Publish once (that creates the
  *    file and its address), auto-save takes over after that.

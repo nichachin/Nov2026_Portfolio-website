@@ -1,6 +1,7 @@
 # Studio (Decap CMS) — open yoursite.com/admin to edit content without Figma.
-# Every save commits to GitHub; Cloudflare Pages then rebuilds the site (about 1 minute).
-# Login: GitHub, through functions/api/auth.ts + callback.ts on the site itself.
+# Every save commits to GitHub; GitHub Pages then rebuilds the site (.github/workflows/pages.yml, a few minutes).
+# Login on the live site: a GitHub access token, via public/admin/token-login.js (GitHub Pages can't run
+# a login server). base_url/auth_endpoint below are only used if the site moves back to Cloudflare Pages.
 
 backend:
   name: github

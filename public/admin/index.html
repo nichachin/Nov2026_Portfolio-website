@@ -14,12 +14,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <!-- Sign-in with a GitHub token on the live site (GitHub Pages can't run Decap's login server) -->
+    <script src="/admin/token-login.js"></script>
     <script src="https://unpkg.com/decap-cms@3.17.3/dist/decap-cms.js"></script>
     <!-- Visual image-layout editor for project pages -->
     <script src="/admin/gallery-widget.js"></script>
     <!-- Visual layout editor for the landing page's Selected Projects -->
     <script src="/admin/selected-widget.js"></script>
-    <!-- Description box with AI rewrite helper (calls /api/rewrite) -->
+    <!-- Description box with AI rewrite helper (calls /api/rewrite; works when editing on this computer) -->
     <script src="/admin/ai-text-widget.js"></script>
     <!-- Auto-save (badge bottom left; on by default when editing on this computer) -->
     <script src="/admin/autosave.js"></script>

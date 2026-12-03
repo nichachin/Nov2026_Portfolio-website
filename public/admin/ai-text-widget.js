@@ -4,7 +4,8 @@
  * rewrites → "Use this" replaces the text (with Undo). It only rephrases what
  * you wrote; nothing changes until you click "Use this", and nothing is
  * published until you press Publish.
- * Calls POST /api/rewrite (Cloudflare Pages Function in production, Vite middleware locally).
+ * Calls POST /api/rewrite: the Vite middleware when editing on this computer (npm run dev).
+ * The live site is on GitHub Pages, which can't run it, so there it explains that instead.
  */
 (function () {
   const CMS = window.CMS;
@@ -62,6 +63,8 @@
           body: JSON.stringify({ text, instruction, project: this.project() }),
         });
         const data = await res.json().catch(() => ({}));
+        if (!res.ok && !data.error && [404, 405].includes(res.status))
+          throw new Error('The AI helper works when you edit on this computer (npm run dev → localhost:5173/admin), not on the live site.');
         if (!res.ok) throw new Error(data.error || 'The AI helper is unavailable (' + res.status + ').');
         this.setState({ busy: false, options: data.options || [] });
       } catch (err) {
