@@ -49,6 +49,8 @@ export default defineConfig(({ mode }) => {
   if (env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_API_KEY) process.env.ANTHROPIC_API_KEY = env.ANTHROPIC_API_KEY;
 
   return {
+    // GitHub Pages serves the site from /<repo>/ — the deploy workflow sets BASE_PATH.
+    base: process.env.BASE_PATH || '/',
     plugins: [react(), adminIndex(), aiRewriteDev()],
     define: {
       // Set IMAGE_CDN=cloudflare in the Cloudflare Pages project once Image Transformations are on.

@@ -7,6 +7,21 @@ import homeJson from '../../content/home.json';
 import aboutJson from '../../content/about.json';
 import siteJson from '../../content/site.json';
 
+/**
+ * The site can be served from a sub-folder (GitHub Pages: /<repo>/). Content stores media as
+ * /uploads/…, so those paths get the base in front. At the domain root BASE_URL is "/" and
+ * nothing changes.
+ */
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+function withBase<T>(value: T): T {
+  if (!BASE) return value;
+  if (typeof value === 'string') return (value.startsWith('/uploads/') ? BASE + value : value) as T;
+  if (Array.isArray(value)) return value.map(withBase) as T;
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withBase(v)])) as T;
+  return value;
+}
+
 /* ---------- Types ---------- */
 
 /** Which part of the image shows when it's cropped to its frame: focal point in % and zoom (≥ 1). */
@@ -273,7 +288,7 @@ function normalize(path: string, raw: RawProject): Project {
 }
 
 export const projects: Project[] = Object.entries(modules)
-  .map(([path, raw]) => normalize(path, raw))
+  .map(([path, raw]) => normalize(path, withBase(raw)))
   .filter((p) => !p.draft && !p.archived)
   .sort((a, b) => b.year - a.year || (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title));
 
@@ -288,7 +303,7 @@ export type HomeContent = {
   selectedHeading?: string;
   selected: { items: { project: string; width?: number }[] }[];
 };
-export const home = homeJson as HomeContent;
+export const home = withBase(homeJson) as HomeContent;
 
 export type AboutContent = {
   name: string;
@@ -303,7 +318,7 @@ export type AboutContent = {
   /** `where` is shown as written (e.g. "at Sauce Branding"); `link` makes it clickable. */
   experience: { year: string; roles: { role: string; type?: string; where?: string; link?: string }[] }[];
 };
-export const about = aboutJson as AboutContent;
+export const about = withBase(aboutJson) as AboutContent;
 
 export type SiteContent = {
   name: string;
@@ -318,7 +333,7 @@ export type SiteContent = {
 
 /** The name the downloaded CV gets, e.g. "Nicha-Chinnapong-CV.pdf". */
 export const cvFileName = () => `${siteJson.name.trim().replace(/\s+/g, '-')}-CV.pdf`;
-export const site = siteJson as SiteContent;
+export const site = withBase(siteJson) as SiteContent;
 
 const SOCIAL_PLATFORMS = [
   { key: 'linkedin', label: 'LinkedIn', base: 'https://www.linkedin.com/in/' },
