@@ -77,6 +77,8 @@ export type GalleryBlock =
       /** One short line under the images, inside the panel (instead of, or as well as, `specs`). */
       caption?: string;
       stack?: boolean;
+      /** Where a narrowed single image sits in its row / frame (default left). */
+      align?: 'left' | 'center' | 'right';
       /** Seconds per image: the row shows its images one at a time, on a loop (like a GIF). */
       play?: number;
       /** Colour laid over the images (e.g. "rgba(42,38,28,0.32)" to darken them under a logo). */

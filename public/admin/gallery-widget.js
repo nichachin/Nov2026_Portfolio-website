@@ -82,7 +82,14 @@
   const uid = () => Math.random().toString(36).slice(2, 10);
   const round1 = (n) => Math.round(n * 10) / 10;
 
+  /** Small 16px icons for the Layout panel (Figma's align / padding look). */
+  const icon16 = (...paths) => h('svg', { width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
+    paths.map((d, k) => h('path', { key: k, d, stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' })));
   const ICON = {
+    al_left: icon16('M2.5 2v12', 'M5.5 5.5h7', 'M5.5 10.5h4.5'),
+    al_center: icon16('M8 2v12', 'M4 5.5h8', 'M5.5 10.5h5'),
+    al_right: icon16('M13.5 2v12', 'M3.5 5.5h7', 'M6 10.5h4.5'),
+    sides: icon16('M2.5 4.5v7', 'M13.5 4.5v7', 'M4.5 2.5h7', 'M4.5 13.5h7'),
     plus: h(
       'svg',
       { width: 40, height: 40, viewBox: '0 0 40 40', fill: 'none', 'aria-hidden': true },
@@ -485,16 +492,19 @@
       this.setState({ editing: { ...this.state.editing, [key]: !this.state.editing[key] } });
     },
 
-    startEdge(e, i, layout) {
+    /** Drag the free edge of a single image. `dir`: 1 = right edge (left-aligned), 2 = right edge of a
+     *  centred image (grows both ways), -1 = left edge (right-aligned). */
+    startEdge(e, i, layout, dir) {
       e.preventDefault();
       e.stopPropagation();
       const el = e.currentTarget;
       el.setPointerCapture(e.pointerId);
-      const W = this.state.width;
+      const W = (layout.ws[0] * 100) / layout.shares[0]; // the row's width inside its frame
       const startW = layout.ws[0];
       const x0 = e.clientX;
+      const k = dir || 1;
       const move = (ev) => {
-        let p = ((startW + ev.clientX - x0) / W) * 100;
+        let p = ((startW + k * (ev.clientX - x0)) / W) * 100;
         p = Math.min(Math.max(p, 15), 100);
         if (p > 97.5) p = 100;
         this.setState({ drag: { i, single: Math.round(p) } });
@@ -894,6 +904,9 @@
       const pad = b.padding ? b.padding.map((v) => (v / DESIGN_W) * W) : [0, 0, 0, 0];
       const innerW = W - pad[1] - pad[3];
       const L = this.rowLayout(b, innerW, scale, live);
+      // A narrowed single image sits left (default), centred or right in its row / frame.
+      const alignF = n === 1 ? ({ center: 0.5, right: 1 })[b.align] || 0 : 0;
+      const off = n === 1 ? (innerW - L.ws[0]) * alignF : 0;
 
       const tools = [];
       if (n < MAX_COLS)
@@ -916,6 +929,15 @@
           }),
         }, framed ? 'Remove frame' : 'Black frame'),
       );
+      // Figma-like layout panel: where a single image sits, and the frame's padding
+      if (framed || n === 1)
+        tools.push(
+          h('button', {
+            key: 'layout', type: 'button', title: framed ? 'Align the image and set the frame’s padding' : 'Align the image',
+            className: this.state.layoutRow === i ? 'is-on' : '',
+            onClick: () => this.setState((st) => ({ layoutRow: st.layoutRow === i ? null : i })),
+          }, '⊞ Layout'),
+        );
       // On a framed row: round the images' corners (like the cover) or keep them square
       if (framed)
         tools.push(
@@ -1008,9 +1030,9 @@
       } else if (n === 1) {
         handles.push(
           h('div', {
-            key: 'edge', className: 'gl__handle gl__handle--edge', style: { left: L.ws[0] + 'px' },
+            key: 'edge', className: 'gl__handle gl__handle--edge', style: { left: (alignF === 1 ? off : off + L.ws[0]) + 'px' },
             title: 'Drag to make narrower · double-click for full width',
-            onPointerDown: (e) => this.startEdge(e, i, L),
+            onPointerDown: (e) => this.startEdge(e, i, L, alignF === 1 ? -1 : alignF ? 2 : 1),
             onDoubleClick: () => this.update((bs) => { delete bs[i].images[0].width; }),
           }),
         );
@@ -1018,7 +1040,7 @@
 
       handles.push(
         h('div', {
-          key: 'bottom', className: 'gl__handle gl__handle--bottom', style: { width: (n === 1 ? L.ws[0] : innerW) + 'px' },
+          key: 'bottom', className: 'gl__handle gl__handle--bottom', style: { left: off + 'px', width: (n === 1 ? L.ws[0] : innerW) + 'px' },
           title: 'Drag to change the frame height (images crop to fill) · double-click for natural height',
           onPointerDown: (e) => this.startHeight(e, i, L, innerW),
           onDoubleClick: () => this.update((bs) => { delete bs[i].ratio; }),
@@ -1040,7 +1062,7 @@
       const rowBox = h(
         'div',
         { className: 'gl__rowbox', style: { height: L.h + 'px' } },
-        h('div', { className: 'gl__row', style: { gap: L.gap + 'px' } }, slots),
+        h('div', { className: 'gl__row', style: { gap: L.gap + 'px', justifyContent: alignF === 1 ? 'flex-end' : alignF ? 'center' : undefined } }, slots),
         handles,
       );
       return h(
@@ -1070,6 +1092,7 @@
               }))
           : rowBox,
         frameTag,
+        this.layoutPanel(b, i, n, framed, L),
         this.slotTrim(b, i),
         this.rowTools(i, count, tools),
       );
@@ -1574,6 +1597,75 @@
           trimmed ? h('button', { type: 'button', className: 'gl__trim-now', onClick: () => this.update((bs) => { const t = this.trimItem(bs, i, j); if (t) { delete t.start; delete t.end; } }) }, 'Reset') : null,
         ),
         dur ? null : h('div', { className: 'gl__drive-hint' }, 'The trim bar appears once the video can play here (Drive videos: after their first publish). You can type the times meanwhile.'),
+      );
+    },
+
+    /** Layout panel under a row (like Figma's auto layout): align a single image, and the frame's padding
+     *  (px at the 824 design width, like the Figma frame). */
+    layoutPanel(b, i, n, framed, L) {
+      if (this.state.layoutRow !== i) return null;
+      const pad = b.padding || [0, 0, 0, 0];
+      const sides = !!(this.state.padSides || {})[i] || pad[0] !== pad[2] || pad[1] !== pad[3];
+      const setPad = (fn) => this.update((bs) => {
+        const r = bs[i];
+        const p = (r.padding || [0, 0, 0, 0]).slice();
+        fn(p);
+        r.padding = p.map((v) => Math.max(0, Math.round(Number(v) || 0)));
+      });
+      const num = (label, title, value, onSet) =>
+        h('label', { className: 'gl__lay-num', title },
+          h('span', null, label),
+          h('input', {
+            type: 'number', min: 0, step: 1, value,
+            onChange: (e) => onSet(e.target.value === '' ? 0 : Number(e.target.value)),
+          }),
+        );
+      const align = b.align || 'left';
+      const alignBtn = (v, title) =>
+        h('button', {
+          key: v, type: 'button', title, className: 'gl__lay-al' + (align === v ? ' is-on' : ''),
+          onClick: () => this.update((bs) => { if (v === 'left') delete bs[i].align; else bs[i].align = v; }),
+        }, ICON['al_' + v]);
+      const narrowed = n === 1 && L.mode === 'narrow';
+      return h('div', { className: 'gl__layout' },
+        h('div', { className: 'gl__lay-head' },
+          h('span', null, 'Layout'),
+          h('button', { type: 'button', className: 'gl__trim-now', onClick: () => this.setState({ layoutRow: null }) }, 'Done'),
+        ),
+        n === 1
+          ? h('div', { className: 'gl__lay-row' },
+              h('span', { className: 'gl__lay-label' }, 'Align'),
+              h('div', { className: 'gl__lay-als' },
+                alignBtn('left', 'Align left'), alignBtn('center', 'Align centre'), alignBtn('right', 'Align right')),
+              narrowed ? null : h('span', { className: 'gl__lay-hint' }, 'The image fills the width now: drag its right edge to make it narrower, then align it.'),
+            )
+          : null,
+        framed
+          ? h('div', { className: 'gl__lay-row' },
+              h('span', { className: 'gl__lay-label' }, 'Padding'),
+              sides
+                ? [
+                    num('↑', 'Top', pad[0], (v) => setPad((p) => { p[0] = v; })),
+                    num('→', 'Right', pad[1], (v) => setPad((p) => { p[1] = v; })),
+                    num('↓', 'Bottom', pad[2], (v) => setPad((p) => { p[2] = v; })),
+                    num('←', 'Left', pad[3], (v) => setPad((p) => { p[3] = v; })),
+                  ]
+                : [
+                    num('↔', 'Horizontal padding (left and right)', pad[1], (v) => setPad((p) => { p[1] = v; p[3] = v; })),
+                    num('↕', 'Vertical padding (top and bottom)', pad[0], (v) => setPad((p) => { p[0] = v; p[2] = v; })),
+                  ],
+              h('button', {
+                type: 'button', className: 'gl__lay-al' + (sides ? ' is-on' : ''), title: sides ? 'Same padding on opposite sides' : 'Padding for each side',
+                onClick: () => {
+                  if (sides) {
+                    this.setState((st) => ({ padSides: { ...(st.padSides || {}), [i]: false } }));
+                    setPad((p) => { p[2] = p[0]; p[3] = p[1]; });
+                  } else this.setState((st) => ({ padSides: { ...(st.padSides || {}), [i]: true } }));
+                },
+              }, ICON.sides),
+              h('span', { className: 'gl__lay-hint' }, 'px, like the Figma frame (824 wide)'),
+            )
+          : null,
       );
     },
 
@@ -2290,6 +2382,19 @@
   .gl__trim-time:focus { border-color: #0e80fd; }
   .gl__trim-now { all: unset; cursor: pointer; padding: 3px 8px; border-radius: 4px; background: #f0f0f3; font-size: 12px; }
   .gl__trim-now:hover { background: #e3e3e8; }
+  .gl__layout { margin: 10px 0 0; padding: 10px 12px; background: #f6f6f8; border: 1px solid #e3e3e8; border-radius: 6px; font: 13px system-ui, -apple-system, sans-serif; color: #333; }
+  .gl__lay-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 6px; }
+  .gl__lay-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .gl__lay-label { width: 62px; color: #555; }
+  .gl__lay-als { display: inline-flex; background: #e9e9ee; border-radius: 6px; padding: 2px; gap: 2px; }
+  .gl__lay-al { all: unset; box-sizing: border-box; width: 30px; height: 26px; display: grid; place-items: center; border-radius: 4px; cursor: pointer; color: #555; background: #e9e9ee; }
+  .gl__lay-al:hover { background: #dedee5; }
+  .gl__lay-al.is-on { background: #fff; color: #0e80fd; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  .gl__lay-num { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 8px; height: 28px; background: #fff; border: 1px solid #dfdfe3; border-radius: 5px; color: #798291; }
+  .gl__lay-num:focus-within { border-color: #0e80fd; }
+  .gl__lay-num input { all: unset; width: 44px; font: 13px ui-monospace, Menlo, monospace; color: #111; }
+  .gl__lay-hint { color: #798291; font-size: 12px; margin-left: 4px; }
+  .gl__rowtools button.is-on { background: #0e80fd; }
   .gl__slottrim { margin: 10px 0 0; padding: 10px 12px; background: #f6f6f8; border: 1px solid #e3e3e8; border-radius: 6px; }
   .gl__slottrim-head { display: flex; justify-content: space-between; align-items: center; font: 600 13px system-ui, -apple-system, sans-serif; margin-bottom: 4px; }
   .gl__trim-len { color: #798291; font-size: 12px; margin-left: 4px; }

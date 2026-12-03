@@ -96,11 +96,11 @@ function ImageRow({
   title,
   onOpen,
 }: {
-  row: Pick<Row, 'images' | 'widths' | 'ratio' | 'gap' | 'background' | 'padding' | 'specs' | 'stack' | 'radius' | 'caption'>;
+  row: Pick<Row, 'images' | 'widths' | 'ratio' | 'gap' | 'background' | 'padding' | 'specs' | 'stack' | 'radius' | 'caption' | 'align'>;
   title: string;
   onOpen: (k: number) => void;
 }) {
-  const { images, widths, ratio, gap, background, padding, specs, stack, radius, caption } = row;
+  const { images, widths, ratio, gap, background, padding, specs, stack, radius, caption, align } = row;
   const [ratios, setRatios] = useState<number[]>(() => images.map(() => 0));
   const custom = widths && widths.length === images.length && images.length > 1 ? widths : null;
   // Equal height in custom mode: aspect_i = w_i / mean(w_j / ratio_j)
@@ -159,7 +159,15 @@ function ImageRow({
     );
 
   const rowEl = (
-    <div className="gallery__row" style={{ aspectRatio: framedRow ? String(framedRow) : undefined, gap: gapCss }}>
+    <div
+      className="gallery__row"
+      style={{
+        aspectRatio: framedRow ? String(framedRow) : undefined,
+        gap: gapCss,
+        // a narrowed single image: left (default), centred or right in its row / frame
+        justifyContent: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : undefined,
+      }}
+    >
       {content}
     </div>
   );
