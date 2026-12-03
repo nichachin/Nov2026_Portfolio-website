@@ -1,8 +1,9 @@
 {
+  "archived": false,
   "disciplines": "3D Animation",
   "collaboration": [],
   "thumbnail": {
-    "mode": "gif",
+    "mode": "video",
     "images": [],
     "play": "always",
     "gif": "/uploads/projects/little-bird’s-tea-time/full_art-and-crafts_final.mp4"
@@ -31,10 +32,9 @@
       ]
     }
   ],
-  "cover": "/uploads/projects/little-birds-tea-time/01-hero.jpg",
+  "cover": "",
   "title": "Little Bird’s Tea Time",
   "description": "Little Bird’s Tea Time reimagines the Arts and Crafts Movement for children. It distills the movement’s intricate aesthetic into a playful 3D world of wood, glass, gems, and metal, built around William Morris’s bird motifs — keeping its historical character while making it approachable and fun for a new generation.",
   "year": 2025,
-  "deliverable": "3D Animation",
-  "archived": false
+  "deliverable": "3D Animation"
 }
