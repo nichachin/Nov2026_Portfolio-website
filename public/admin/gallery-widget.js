@@ -1296,7 +1296,7 @@
         if (!v) return setErr('');
         if (!driveId(v)) return setErr('That isn’t a Google Drive file link. In Drive: Share → Copy link.');
         setErr('');
-        this.update((bs) => { bs[i].src = v; delete bs[i].poster; });
+        this.update((bs) => { bs[i].src = v; });
       };
       return h('div', { className: 'gl__drive' },
         h('input', {
@@ -1309,7 +1309,7 @@
           onBlur: (e) => apply(e.target.value),
         }),
         err ? h('div', { className: 'gl__drive-err' }, err)
-          : h('div', { className: 'gl__drive-hint' }, 'In Drive, set the file to “Anyone with the link” so visitors can play it.'),
+          : h('div', { className: 'gl__drive-hint' }, 'In Drive, set the file to “Anyone with the link”. On the site it plays by itself, muted, on a loop — a 1080p export (about 30–40 MB per minute) starts quickly; 4K files are slow to load.'),
       );
     },
 
@@ -1347,6 +1347,7 @@
                 title: 'Shape of the player',
                 onChange: (e) => { const r = Number(e.target.value); this.update((bs) => { if (Math.abs(r - 16 / 9) < 0.01) delete bs[i].ratio; else bs[i].ratio = r; }); },
               }, DRIVE_RATIOS.map(([label, r]) => h('option', { key: label, value: String(r) }, label))),
+              h('button', { type: 'button', onClick: () => this.pick({ kind: 'poster', i }, { value: b.poster }) }, b.poster ? 'Change poster' : 'Add poster'),
               h('button', { type: 'button', onClick: () => this.pick({ kind: 'video', i }, { file: true }) }, 'Use a file instead'),
             ),
           ),

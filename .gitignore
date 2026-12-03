@@ -7,3 +7,6 @@ dist
 
 # Original exports not used by any project page (kept on the SSD, not uploaded)
 src/assets/projects/
+
+# Web copies of Google Drive videos, made by scripts/drive-videos.mjs during deploys
+.drive-cache/

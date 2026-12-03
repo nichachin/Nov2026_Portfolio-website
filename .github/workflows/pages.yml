@@ -36,6 +36,17 @@ jobs:
           # "/<repo>/" on <user>.github.io, "/" once a custom domain is set.
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
           VITE_WEB3FORMS_KEY: ${{ secrets.VITE_WEB3FORMS_KEY }}
+      # Google Drive links in video blocks → the site's own 1080p copies (Drive won't stream into a page).
+      # Made once per video and kept in the cache; the key changes only when the set of links changes.
+      - id: drive
+        run: echo "key=$(grep -rhoE 'drive\.google\.com/[^\"]*' content | sort -u | sha1sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .drive-cache
+          key: drive-videos-${{ steps.drive.outputs.key }}
+          restore-keys: drive-videos-
+      - name: Google Drive videos
+        run: node scripts/drive-videos.mjs content dist
       # Pages has no SPA rewrites: unknown paths (/projects/x) get 404.html, which boots the app.
       - run: cp dist/index.html dist/404.html
       # Which build is live: pages compare it with their own (src/lib/live.ts) and reload if older.

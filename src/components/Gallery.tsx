@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { prefersReducedMotion } from '../lib/intro';
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { driveEmbedUrl, driveId, isMotion, type Crop, type GalleryBlock, type ImageItem, type PaletteColor } from '../lib/content';
+import { driveEmbedUrl, driveId, driveVideoUrl, isMotion, type Crop, type GalleryBlock, type ImageItem, type PaletteColor } from '../lib/content';
 import { img, srcSet } from '../lib/image';
 import arrowLeft from '../assets/icons/arrow-left.svg';
 import arrowRight from '../assets/icons/arrow-right.svg';
@@ -415,12 +415,31 @@ function TextBlock({ heading, body, small }: { heading?: string; body?: string; 
 function VideoBlock({ src, poster, caption, ratio }: { src: string; poster?: string; caption?: string; ratio?: number }) {
   const drive = driveId(src);
   const r = ratio && ratio > 0 ? ratio : 16 / 9;
+  // A Drive video plays from the site's own copy (made on publish), by itself, muted, on a loop, like an
+  // uploaded one. Until that copy exists (or if Drive wouldn't hand the file over), Drive's player shows instead.
+  const [useDrivePlayer, setUseDrivePlayer] = useState(false);
+  useEffect(() => setUseDrivePlayer(false), [drive]);
+
   return (
     <figure className="gallery__video">
       {drive ? (
         // Full column width, but never taller than the screen (tall phone videos are centred).
         <div className="gallery__embed" style={{ aspectRatio: String(r), width: `min(100%, ${(85 * r).toFixed(2)}vh)` }}>
-          <iframe src={driveEmbedUrl(drive)} title={caption || 'Video'} allow="autoplay; fullscreen" allowFullScreen loading="lazy" />
+          {useDrivePlayer ? (
+            <iframe src={driveEmbedUrl(drive)} title={caption || 'Video'} allow="autoplay; fullscreen" allowFullScreen loading="lazy" />
+          ) : (
+            <video
+              src={driveVideoUrl(drive)}
+              poster={poster}
+              autoPlay
+              muted
+              loop
+              playsInline
+              controls
+              preload="metadata"
+              onError={() => setUseDrivePlayer(true)}
+            />
+          )}
         </div>
       ) : (
         <video src={src} poster={poster} autoPlay muted loop playsInline controls preload="metadata" />

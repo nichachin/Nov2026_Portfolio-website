@@ -230,6 +230,9 @@ export function driveId(src: string | undefined): string | null {
 }
 /** Google Drive's own video player for a file (works in an iframe for files shared by link). */
 export const driveEmbedUrl = (id: string) => `https://drive.google.com/file/d/${id}/preview`;
+/** The site's own 1080p copy of a Drive video, made when the site is published (scripts/drive-videos.mjs):
+ *  Drive refuses to stream files into another site's <video>. Missing until the first publish with it. */
+export const driveVideoUrl = (id: string) => `${BASE}/uploads/drive/${id}.mp4`;
 
 /** A video file used in place of an image (plays like a GIF). */
 export const isMotion = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
