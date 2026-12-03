@@ -72,6 +72,10 @@
       ]
     },
     {
+      "type": "video",
+      "src": "https://drive.google.com/file/d/1RPOKRdpjlzLcj2LmSDLAWtJG3lBjxHep/view?usp=sharing"
+    },
+    {
       "type": "images",
       "images": [
         {
@@ -82,10 +86,6 @@
     {
       "type": "video",
       "src": "https://drive.google.com/file/d/1KDEeqT6_5G5-UWYVUaGgY39VqU0BW5T-/view?usp=drive_link"
-    },
-    {
-      "type": "video",
-      "src": ""
     }
   ],
   "disciplines": "Identity",
