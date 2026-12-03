@@ -52,6 +52,23 @@
     const hit = FRAMES.find(([, v]) => Math.abs(v - r) / v < 0.005);
     return hit ? hit[0] : (Math.round(r * 100) / 100) + ':1';
   };
+  /** Natural shape (w ÷ h) of an image already loaded in the editor, or 0. */
+  const ratioOf = (self, im) => (im && im.src && self.state.ratios[im.src]) || 0;
+  /** 83.4 → "1:23.4" */
+  const fmtTime = (t) => {
+    const m = Math.floor(t / 60);
+    const sec = t - m * 60;
+    return m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(1);
+  };
+  /** "1:23.4" / "83.4" / "1:02:03" → seconds; "" → null; nonsense → NaN */
+  const parseTime = (str) => {
+    const v = String(str || '').trim();
+    if (!v) return null;
+    const parts = v.split(':').map((x) => Number(x));
+    if (parts.some((x) => !isFinite(x) || x < 0)) return NaN;
+    return parts.reduce((a, x) => a * 60 + x, 0);
+  };
+  const GIF_SPEEDS = [0.2, 0.3, 0.5, 0.8, 1, 1.5, 2, 3]; // seconds per image
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
   const DEFAULT_CROP = { x: 50, y: 50, zoom: 1 };
   const cropCss = (c) => {
@@ -278,6 +295,7 @@
         } else if (t.kind === 'video') { b.src = paths[0]; delete b.ratio; }
         else if (t.kind === 'poster') b.poster = paths[0];
         else if (t.kind === 'pages') b.pages = (b.pages || []).concat(paths.map((p) => ({ src: p })));
+        else if (t.kind === 'frames') { b.images = (b.images || []).filter((im) => im.src).concat(paths.map((p) => ({ src: p }))); delete b.widths; }
         else if (t.kind === 'page') b.pages[t.k] = { ...b.pages[t.k], src: paths[0] };
       });
     },
@@ -550,6 +568,16 @@
       this.uploadInto(files, keys, (path) => this.update((cur) => { cur[i].pages = (cur[i].pages || []).concat([{ src: path }]); }));
     },
 
+    dropOnGif(i, files) {
+      const why = rejectReason(files, 'image');
+      if (why) return window.alert(why);
+      const keys = files.map((_, n) => 'g' + i + '-' + n);
+      this.uploadInto(files, keys, (path) => this.update((cur) => {
+        cur[i].images = (cur[i].images || []).filter((im) => im.src).concat([{ src: path }]);
+        delete cur[i].widths;
+      }));
+    },
+
     dropOnVideo(i, files) {
       const why = rejectReason(files.slice(0, 1), 'video');
       if (why) return window.alert(why);
@@ -755,6 +783,7 @@
               n === 1 ? '1 image' : n + ' images',
             ),
           ),
+          h('button', { type: 'button', className: 'gl__add-btn', title: 'Several images that play one after another in one frame, like a GIF', onClick: () => this.commit(blocks.concat([{ type: 'images', images: [], play: 0.8, ratio: 3 / 2 }])) }, '◐ GIF'),
           h('button', { type: 'button', className: 'gl__add-btn', onClick: () => this.commit(blocks.concat([{ type: 'video', src: '' }])) }, '▶ Video'),
           h('button', { type: 'button', className: 'gl__add-btn', onClick: () => this.commit(blocks.concat([{ type: 'book', background: 'black', pages: [] }])) }, '📖 Book'),
           h('button', { type: 'button', className: 'gl__add-btn', onClick: () => this.commit(blocks.concat([NEW_PALETTE()])) }, '🎨 Palette'),
@@ -801,7 +830,7 @@
     renderRow(b, i, count, W, scale) {
       const imgs = b.images || [];
       const n = imgs.length;
-      if (b.play && n > 1 && !this.state.editing['p' + i]) return this.renderPlay(b, i, count, W);
+      if (b.play && !this.state.editing['p' + i]) return this.renderPlay(b, i, count, W);
       const live = this.state.drag && this.state.drag.i === i ? this.state.drag : null;
       // A row on a coloured panel (padding in px at 824 → scales), with a specs line.
       const specs = b.specs && b.specs.length ? b.specs : null;
@@ -874,7 +903,19 @@
           }, b.stack ? 'Unstack' : 'Stack'),
         );
       if (b.play)
-        tools.push(h('button', { key: 'play', type: 'button', title: 'Back to how it plays on the site', onClick: () => this.toggleEdit('p' + i) }, '▶ Done'));
+        tools.push(h('button', { key: 'play', type: 'button', title: 'Back to the GIF', onClick: () => this.toggleEdit('p' + i) }, '◐ Done'));
+      else if (n > 1)
+        tools.push(
+          h('button', {
+            key: 'gif', type: 'button', title: 'Play these images one after another in one frame, like a GIF',
+            onClick: () => this.update((bs) => {
+              const r = bs[i];
+              r.play = 0.8;
+              if (!r.ratio) r.ratio = Math.round((L.frame || ratioOf(this, imgs.find((im) => im.src)) || 3 / 2) * 10000) / 10000;
+              delete r.stack; delete r.widths;
+            }),
+          }, '◐ Make GIF'),
+        );
       if (L.mode !== 'auto')
         tools.push(
           h('button', {
@@ -977,26 +1018,90 @@
       );
     },
 
-    /** A row that plays on the site: its images take turns in one frame, overlay + logo on top. */
+    /** A GIF row: its images take turns in one frame on the site (overlay + logo on top, if set).
+     *  Here: the frame playing, then the images in order (add / drop / reorder / remove), speed and shape. */
     renderPlay(b, i, count, W) {
-      const imgs = b.images || [];
+      const imgs = (b.images || []).filter((im) => im.src);
       const n = imgs.length;
       const per = Math.max(0.15, b.play || 0.8) * 1000;
-      const idx = Math.floor(this.state.now / per) % n;
+      const idx = n ? Math.floor(this.state.now / per) % n : 0;
+      const ratio = b.ratio || 3 / 2;
+      const key = 'g' + i;
+      const thumbH = 96;
+      const move = (k, d) => this.update((bs) => {
+        const list = bs[i].images.filter((im) => im.src);
+        const [x] = list.splice(k, 1);
+        list.splice(k + d, 0, x);
+        bs[i].images = list;
+      });
+      const remove = (k) => this.update((bs) => { bs[i].images = bs[i].images.filter((im) => im.src).filter((_, j) => j !== k); });
+      const busy = Object.keys(this.state.uploading).filter((k) => k.indexOf(key + '-') === 0);
+      const speed = GIF_SPEEDS.includes(b.play) ? b.play : b.play || 0.8;
       return h(
         'div',
         { key: 'b' + i, className: 'gl__block' },
-        h('div', { className: 'gl__play', style: { height: W / (b.ratio || 3 / 2) + 'px' } },
-          imgs.map((im, k) => (im.src
-            ? h('img', { key: k, src: this.url(im.src), alt: '', draggable: false, style: { ...cropCss({ ...DEFAULT_CROP, ...(im.crop || {}) }), visibility: k === idx ? 'visible' : 'hidden' } })
-            : null)),
+        h('div', {
+            className: 'gl__play' + (this.state.fileOver === key ? ' is-filedrop' : ''),
+            style: { height: W / ratio + 'px' },
+            ...this.fileDrop(key, (files) => this.dropOnGif(i, files)),
+          },
+          imgs.map((im, k) => h('img', { key: k, src: this.url(im.src), alt: '', draggable: false, style: { ...cropCss({ ...DEFAULT_CROP, ...(im.crop || {}) }), visibility: k === idx ? 'visible' : 'hidden' } })),
           b.overlay ? h('span', { className: 'gl__overlay', style: { background: b.overlay } }) : null,
           b.logo ? h('img', { className: 'gl__logo', src: this.url(b.logo), alt: '', style: { width: (b.logoWidth || 62.7) + '%' } }) : null,
+          n < 2 ? h('div', { className: 'gl__gif-empty' }, n ? 'Add at least one more image' : 'GIF — add 2 or more images (pick several, or drop them here from Finder)') : null,
+        ),
+        h('div', { className: 'gl__gif', ...this.fileDrop(key, (files) => this.dropOnGif(i, files)) },
+          imgs.map((im, k) =>
+            h('div', { key: k, className: 'gl__gif-frame' + (k === idx && n > 1 ? ' is-now' : ''), style: { height: thumbH + 'px' } },
+              h('img', { src: this.url(im.src), alt: '', draggable: false, style: { height: thumbH + 'px', width: 'auto', maxWidth: 'none' } }),
+              h('span', { className: 'gl__pagenum' }, k + 1),
+              h('div', { className: 'gl__slottools' },
+                h('button', { type: 'button', title: 'Earlier', disabled: k === 0, onClick: () => move(k, -1) }, '←'),
+                h('button', { type: 'button', title: 'Later', disabled: k === n - 1, onClick: () => move(k, 1) }, '→'),
+                h('button', { type: 'button', title: 'Remove from the GIF', onClick: () => remove(k) }, '×'),
+              ),
+            ),
+          ),
+          busy.map((k) => h('div', { key: k, className: 'gl__gif-frame gl__page--busy', style: { height: thumbH + 'px', width: thumbH * ratio + 'px' } }, h('span', { className: 'gl__spin' }))),
+          h('button', {
+            type: 'button', className: 'gl__plus gl__plus--page gl__gif-add', style: { height: thumbH + 'px' },
+            title: 'Add images (pick several, or drop them here)', onClick: () => this.pick({ kind: 'frames', i }, { multiple: true }),
+          }, ICON.plus, h('span', null, 'Add images')),
         ),
         this.rowTools(i, count, [
-          h('span', { key: 'tag', className: 'gl__tooltag' }, '▶ ' + n + ' images take turns, ' + (b.play || 0.8) + ' s each'),
-          h('button', { key: 'edit', type: 'button', title: 'Show the images side by side to change them', onClick: () => this.toggleEdit('p' + i) }, 'Edit images'),
-        ]),
+          h('select', {
+            key: 'speed', className: 'gl__frame', title: 'How long each image shows',
+            value: String(speed),
+            onChange: (e) => { const v = Number(e.target.value); this.update((bs) => { bs[i].play = v; }); },
+          },
+            GIF_SPEEDS.map((v) => h('option', { key: v, value: String(v) }, v + ' s each')),
+            GIF_SPEEDS.includes(speed) ? null : h('option', { value: String(speed) }, speed + ' s each'),
+          ),
+          h('select', {
+            key: 'shape', className: 'gl__frame', title: 'Shape of the GIF — images crop to fill it',
+            value: frameLabel(ratio),
+            onChange: (e) => {
+              const v = e.target.value;
+              const hit = FRAMES.find(([k]) => k === v);
+              if (hit) this.update((bs) => { bs[i].ratio = hit[1]; });
+              else if (v === 'first') {
+                const r = ratioOf(this, imgs[0]);
+                if (r) this.update((bs) => { bs[i].ratio = Math.round(r * 10000) / 10000; });
+              }
+            },
+          },
+            FRAMES.map(([k]) => h('option', { key: k, value: k }, 'Frame ' + k)),
+            FRAMES.some(([, v]) => Math.abs(v - ratio) / v < 0.005) ? null : h('option', { value: frameLabel(ratio) }, 'Frame ' + frameLabel(ratio)),
+            imgs[0] ? h('option', { value: 'first' }, 'Frame: like image 1') : null,
+          ),
+          n > 1 && n <= MAX_COLS
+            ? h('button', { key: 'edit', type: 'button', title: 'Show the images side by side to crop them', onClick: () => this.toggleEdit('p' + i) }, 'Crop images')
+            : null,
+          h('button', {
+            key: 'stop', type: 'button', title: 'Show these images side by side instead of as a GIF',
+            onClick: () => this.update((bs) => { delete bs[i].play; if (bs[i].images.filter((im) => im.src).length > MAX_COLS) bs[i].images = bs[i].images.filter((im) => im.src).slice(0, MAX_COLS); }),
+          }, 'Not a GIF'),
+        ].filter(Boolean)),
       );
     },
 
@@ -1287,6 +1392,113 @@
       );
     },
 
+    /* ---------- video trim (start / end in seconds; the site loops that part, src/lib/trim.ts) ---------- */
+
+    /** The preview <video> of block i: keeps playback inside the trim, reports the length. */
+    bindTrimVideo(el, i) {
+      this.trimEls = this.trimEls || {};
+      if (!el) { delete this.trimEls[i]; return; }
+      this.trimEls[i] = el;
+      if (el._trimBound) return;
+      el._trimBound = true;
+      const range = () => {
+        const b = this.blocks()[i] || {};
+        return { s: b.start || 0, e: b.end || 0 };
+      };
+      el.addEventListener('loadedmetadata', () => {
+        this.setState((st) => ({ vdur: { ...(st.vdur || {}), [i]: el.duration } }));
+        const { s } = range();
+        if (s) el.currentTime = s;
+      });
+      el.addEventListener('timeupdate', () => {
+        if (this.state.trimDrag) return;
+        const { s, e } = range();
+        if ((e && el.currentTime >= e) || (s && el.currentTime < s - 0.3)) el.currentTime = s;
+      });
+    },
+
+    setTrim(i, which, t, dur) {
+      this.update((bs) => {
+        const b = bs[i];
+        if (which === 'start') { if (!(t > 0.05)) delete b.start; else b.start = round1(t); }
+        else if (t == null || (dur && t >= dur - 0.05)) delete b.end;
+        else b.end = round1(t);
+        if (b.start && b.end && b.end <= b.start) delete b.end;
+      });
+    },
+
+    startTrimDrag(e, i, which, dur) {
+      e.preventDefault();
+      const handle = e.currentTarget;
+      const bar = handle.parentElement;
+      handle.setPointerCapture(e.pointerId);
+      const rect = bar.getBoundingClientRect();
+      const b = this.blocks()[i] || {};
+      const s0 = b.start || 0;
+      const e0 = b.end || dur;
+      const vid = (this.trimEls || {})[i];
+      let t = which === 'start' ? s0 : e0;
+      const move = (ev) => {
+        t = clamp(((ev.clientX - rect.left) / rect.width) * dur, 0, dur);
+        t = round1(which === 'start' ? Math.min(t, e0 - 0.3) : Math.max(t, s0 + 0.3));
+        this.setState({ trimDrag: { i, which, t } });
+        if (vid) { vid.pause(); vid.currentTime = t; }
+      };
+      const up = () => {
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', up);
+        this.setState({ trimDrag: null });
+        this.setTrim(i, which, t, dur);
+        if (vid) { vid.currentTime = which === 'start' ? t : s0; vid.play().catch(() => {}); }
+      };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', up);
+    },
+
+    /** Trim bar + exact times under a video block. Without a playable preview: the time boxes only. */
+    trimBar(b, i) {
+      const dur = (this.state.vdur || {})[i] || 0;
+      const d = this.state.trimDrag && this.state.trimDrag.i === i ? this.state.trimDrag : null;
+      const s = d && d.which === 'start' ? d.t : b.start || 0;
+      const e = d && d.which === 'end' ? d.t : b.end || dur;
+      const trimmed = !!(b.start || b.end);
+      const vid = (this.trimEls || {})[i];
+      const timeBox = (which, value) => h('input', {
+        key: which + (value || 0) + (d ? 'd' : ''),
+        className: 'gl__trim-time', defaultValue: value ? fmtTime(value) : which === 'start' ? '0:00.0' : '', placeholder: which === 'end' ? 'end' : '0:00.0',
+        title: which === 'start' ? 'Start (minutes:seconds)' : 'End (minutes:seconds) — empty = to the end',
+        onKeyDown: (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); } },
+        onBlur: (ev) => {
+          const t = parseTime(ev.target.value);
+          if (Number.isNaN(t)) { ev.target.value = value ? fmtTime(value) : ''; return; }
+          this.setTrim(i, which, t == null ? (which === 'start' ? 0 : null) : t, dur);
+          if (vid && t != null) vid.currentTime = which === 'start' ? t : Math.max(0, t - 1.5);
+        },
+      });
+      const nowBtn = (which) => vid && dur
+        ? h('button', { type: 'button', className: 'gl__trim-now', title: 'Use the frame the preview is showing now', onClick: () => this.setTrim(i, which, vid.currentTime, dur) }, which === 'start' ? '⇤ here' : 'here ⇥')
+        : null;
+      return h('div', { className: 'gl__trim' },
+        dur
+          ? h('div', { className: 'gl__trim-bar', title: 'Drag the handles to trim' },
+              h('div', { className: 'gl__trim-keep', style: { left: (s / dur) * 100 + '%', width: (Math.max(0, e - s) / dur) * 100 + '%' } }),
+              h('div', { className: 'gl__trim-handle', style: { left: (s / dur) * 100 + '%' }, onPointerDown: (ev) => this.startTrimDrag(ev, i, 'start', dur) }),
+              h('div', { className: 'gl__trim-handle', style: { left: (e / dur) * 100 + '%' }, onPointerDown: (ev) => this.startTrimDrag(ev, i, 'end', dur) }),
+            )
+          : null,
+        h('div', { className: 'gl__trim-row' },
+          h('span', { className: 'gl__trim-label' }, '✂ Trim'),
+          timeBox('start', s), nowBtn('start'),
+          h('span', null, '–'),
+          timeBox('end', b.end || (d && d.which === 'end' ? d.t : 0)), nowBtn('end'),
+          h('span', { className: 'gl__trim-len' },
+            dur ? (trimmed ? 'plays ' + round1(e - s) + ' s of ' + fmtTime(dur) : 'whole video, ' + fmtTime(dur)) : (trimmed ? 'trimmed' : '')),
+          trimmed ? h('button', { type: 'button', className: 'gl__trim-now', onClick: () => this.update((bs) => { delete bs[i].start; delete bs[i].end; }) }, 'Reset') : null,
+        ),
+        dur ? null : h('div', { className: 'gl__drive-hint' }, 'The trim bar appears once the video can play here (Drive videos: after their first publish). You can type the times meanwhile.'),
+      );
+    },
+
     /** "…or paste a Google Drive link" box under a video block. */
     driveLinkBox(b, i) {
       const err = (this.state.driveErr || {})[i];
@@ -1340,7 +1552,15 @@
           'div', { key: 'b' + i, className: 'gl__block' },
           h('div', { className: 'gl__video gl__video--drive' + vCls, style: { aspectRatio: String(ratio) }, ...vDrop },
             vBusy,
-            h('iframe', { src: 'https://drive.google.com/file/d/' + drive + '/preview', title: 'Google Drive video', allow: 'autoplay; fullscreen', allowFullScreen: true }),
+            (this.state.vfail || {})[i] === drive
+              ? h('iframe', { src: 'https://drive.google.com/file/d/' + drive + '/preview', title: 'Google Drive video', allow: 'autoplay; fullscreen', allowFullScreen: true })
+              : h('video', {
+                  key: drive, ref: (el) => this.bindTrimVideo(el, i),
+                  // the site's own copy, made when the site is published (scripts/drive-videos.mjs)
+                  src: '/uploads/drive/' + drive + '.mp4', poster: b.poster ? this.url(b.poster) : undefined,
+                  muted: true, loop: true, autoPlay: true, playsInline: true, controls: true,
+                  onError: () => this.setState((st) => ({ vfail: { ...(st.vfail || {}), [i]: drive } })),
+                }),
             h('div', { className: 'gl__slottools' },
               h('select', {
                 className: 'gl__drive-ratio', value: String(DRIVE_RATIOS.find(([, r]) => Math.abs(r - ratio) < 0.01)?.[1] ?? 16 / 9),
@@ -1351,6 +1571,7 @@
               h('button', { type: 'button', onClick: () => this.pick({ kind: 'video', i }, { file: true }) }, 'Use a file instead'),
             ),
           ),
+          this.trimBar(b, i),
           this.driveLinkBox(b, i),
           caption,
           this.rowTools(i, count),
@@ -1360,12 +1581,13 @@
         'div', { key: 'b' + i, className: 'gl__block' },
         h('div', { className: 'gl__video' + vCls, ...vDrop },
           vBusy,
-          h('video', { src: this.url(b.src), poster: b.poster ? this.url(b.poster) : undefined, muted: true, loop: true, autoPlay: true, playsInline: true }),
+          h('video', { key: b.src, ref: (el) => this.bindTrimVideo(el, i), src: this.url(b.src), poster: b.poster ? this.url(b.poster) : undefined, muted: true, loop: true, autoPlay: true, playsInline: true, controls: true }),
           h('div', { className: 'gl__slottools' },
             h('button', { type: 'button', onClick: () => this.pick({ kind: 'video', i }, { file: true, value: b.src }) }, 'Replace video'),
             h('button', { type: 'button', onClick: () => this.pick({ kind: 'poster', i }, { value: b.poster }) }, b.poster ? 'Change poster' : 'Add poster'),
           ),
         ),
+        this.trimBar(b, i),
         this.driveLinkBox(b, i),
         caption,
         this.rowTools(i, count),
@@ -1875,6 +2097,16 @@
   .gl__fig.is-contain img, .gl__fig.is-contain video, .gl__slot.is-contain img, .gl__slot.is-contain video { object-fit: contain; }
   .gl__slot.is-filled.is-contain { background: transparent; }
   .gl__play { position: relative; overflow: hidden; background: #ececec; }
+  .gl__play.is-filedrop, .gl__gif.is-filedrop { outline: 3px dashed #0e80fd; outline-offset: -3px; }
+  .gl__gif-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-size: 13px; color: #555; }
+  .gl__gif { display: flex; align-items: center; gap: 10px; padding: 10px 0 2px; overflow-x: auto; }
+  .gl__gif-frame { position: relative; flex: none; display: grid; place-items: center; background: #ececec; }
+  .gl__gif-frame img { height: 100%; width: auto; display: block; }
+  .gl__gif-frame.is-now { outline: 2px solid #0e80fd; outline-offset: 2px; }
+  .gl__gif-frame:hover .gl__slottools { opacity: 1; }
+  .gl__gif .gl__gif-add { flex: none; aspect-ratio: auto; min-width: 96px; padding: 0 18px; color: #333; border-color: #939393; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; }
+  .gl__gif .gl__gif-add svg { stroke: currentColor; }
+  .gl__gif .gl__gif-add span { color: #333; }
   .gl__play > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .gl__play > img.gl__logo { inset: 50% auto auto 50%; height: auto; translate: -50% -50%; object-fit: contain; }
   .gl__overlay { position: absolute; inset: 0; pointer-events: none; }
@@ -1948,6 +2180,18 @@
   .gl__video--drive { width: 100%; background: #000; }
   .gl__video--drive iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .gl__drive { margin: 8px 0 0; }
+  .gl__video--drive video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .gl__trim { margin: 8px 0 0; font: 13px system-ui, -apple-system, sans-serif; color: #333; }
+  .gl__trim-bar { position: relative; height: 22px; margin: 0 7px 8px; background: #dfdfe3; border-radius: 3px; touch-action: none; }
+  .gl__trim-keep { position: absolute; top: 0; bottom: 0; background: #0e80fd; opacity: .35; }
+  .gl__trim-handle { position: absolute; top: -3px; bottom: -3px; width: 14px; margin-left: -7px; background: #0e80fd; border-radius: 3px; cursor: ew-resize; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .gl__trim-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .gl__trim-label { font-weight: 600; margin-right: 2px; }
+  .gl__trim-time { width: 72px; padding: 4px 6px; border: 1px solid #dfdfe3; border-radius: 4px; font: 13px ui-monospace, Menlo, monospace; text-align: center; outline: none; }
+  .gl__trim-time:focus { border-color: #0e80fd; }
+  .gl__trim-now { all: unset; cursor: pointer; padding: 3px 8px; border-radius: 4px; background: #f0f0f3; font-size: 12px; }
+  .gl__trim-now:hover { background: #e3e3e8; }
+  .gl__trim-len { color: #798291; font-size: 12px; margin-left: 4px; }
   .gl__drive-input { display: block; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #dfdfe3; border-radius: 4px; font: 13px system-ui, -apple-system, sans-serif; background: #fff; outline: none; }
   .gl__drive-input:focus { border-color: #0e80fd; }
   .gl__drive-hint, .gl__drive-err { font: 12px system-ui, -apple-system, sans-serif; color: #798291; margin: 4px 0 0; }

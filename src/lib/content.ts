@@ -88,8 +88,9 @@ export type GalleryBlock =
   /** Slides that change with arrows / dots / swipe. `ratio` = frame shape (width ÷ height). */
   | { type: 'slides'; slides: Slide[]; ratio?: number }
   /** `src`: an .mp4 / .webm in uploads, or a Google Drive share link (shown in Drive's player;
-   *  the file must be shared "Anyone with the link"). `ratio` = the Drive player's shape, w ÷ h (default 16:9). */
-  | { type: 'video'; src: string; poster?: string; caption?: string; ratio?: number }
+   *  the file must be shared "Anyone with the link"). `ratio` = the Drive player's shape, w ÷ h (default 16:9).
+   *  `start` / `end` (seconds): play only that part, on a loop (trimmed in /admin). */
+  | { type: 'video'; src: string; poster?: string; caption?: string; ratio?: number; start?: number; end?: number }
   /** `zoom`: page size in % (100 = fit the dark frame); above 100 the page is enlarged and cropped by the frame. */
   | { type: 'book'; pages: ImageItem[]; background?: string; zoom?: number }
   /** A colour palette: one column per colour with its HEX / RGB, a role, and 80 / 50 / 30% tints. */

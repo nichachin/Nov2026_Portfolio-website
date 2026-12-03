@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { bookPages, bookZoom, firstVideo, galleryImages, type Project } from '../lib/content';
 import { img, srcSet } from '../lib/image';
+import { trimmedSrc, useTrim } from '../lib/trim';
 
 /*
  * The card thumbnail. What it does is set per project (Studio → Card thumbnail):
@@ -235,6 +236,7 @@ function Video({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const video = firstVideo(project);
+  useTrim(ref, { start: video?.start, end: video?.end });
 
   useEffect(() => {
     const v = ref.current;
@@ -248,7 +250,7 @@ function Video({
     <video
       ref={ref}
       className={`card__layer card__video${active || base ? ' is-playing' : ''}`}
-      src={video.src}
+      src={trimmedSrc(video.src, video)}
       muted
       loop
       playsInline

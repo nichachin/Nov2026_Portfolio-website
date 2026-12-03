@@ -3,6 +3,7 @@ import { prefersReducedMotion } from '../lib/intro';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { driveEmbedUrl, driveId, driveVideoUrl, isMotion, type Crop, type GalleryBlock, type ImageItem, type PaletteColor } from '../lib/content';
 import { img, srcSet } from '../lib/image';
+import { trimmedSrc, useTrim } from '../lib/trim';
 import arrowLeft from '../assets/icons/arrow-left.svg';
 import arrowRight from '../assets/icons/arrow-right.svg';
 import BookViewer from './BookViewer';
@@ -116,11 +117,14 @@ function ImageRow({
       // The row has a fixed shape; images share its width and fill its height.
       // Until every image has loaded, split evenly (avoids a jump from a placeholder shape).
       const allKnown = ratios.every(Boolean);
-      return { flexGrow: custom ? custom[i] : allKnown ? r : 1, flexBasis: 0, alignSelf: 'stretch' };
+      // (×100: flex-grow values adding up to less than 1 would leave part of the row empty)
+      return { flexGrow: custom ? custom[i] : allKnown ? r * 100 : 1, flexBasis: 0, alignSelf: 'stretch' };
     }
     if (custom) return { flexGrow: custom[i], flexBasis: 0, aspectRatio: String(custom[i] / unit) };
     return {
-      flexGrow: im.width ? 0 : r || 1,
+      // ×100 keeps the proportions but makes sure the row is filled: flex-grow values adding up to
+      // less than 1 (e.g. one tall portrait image, ratio 0.7) only take that share of the width.
+      flexGrow: im.width ? 0 : (r || 1) * 100,
       flexBasis: im.width ? `${im.width}%` : 0,
       aspectRatio: ratio ? String(ratio) : r ? String(r) : '4 / 3',
     };
@@ -412,8 +416,24 @@ function TextBlock({ heading, body, small }: { heading?: string; body?: string; 
   );
 }
 
-function VideoBlock({ src, poster, caption, ratio }: { src: string; poster?: string; caption?: string; ratio?: number }) {
+function VideoBlock({
+  src,
+  poster,
+  caption,
+  ratio,
+  start,
+  end,
+}: {
+  src: string;
+  poster?: string;
+  caption?: string;
+  ratio?: number;
+  start?: number;
+  end?: number;
+}) {
   const drive = driveId(src);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useTrim(videoRef, { start, end });
   const r = ratio && ratio > 0 ? ratio : 16 / 9;
   // A Drive video plays from the site's own copy (made on publish), by itself, muted, on a loop, like an
   // uploaded one. Until that copy exists (or if Drive wouldn't hand the file over), Drive's player shows instead.
@@ -429,7 +449,8 @@ function VideoBlock({ src, poster, caption, ratio }: { src: string; poster?: str
             <iframe src={driveEmbedUrl(drive)} title={caption || 'Video'} allow="autoplay; fullscreen" allowFullScreen loading="lazy" />
           ) : (
             <video
-              src={driveVideoUrl(drive)}
+              ref={videoRef}
+              src={trimmedSrc(driveVideoUrl(drive), { start })}
               poster={poster}
               autoPlay
               muted
@@ -442,7 +463,7 @@ function VideoBlock({ src, poster, caption, ratio }: { src: string; poster?: str
           )}
         </div>
       ) : (
-        <video src={src} poster={poster} autoPlay muted loop playsInline controls preload="metadata" />
+        <video ref={videoRef} src={trimmedSrc(src, { start })} poster={poster} autoPlay muted loop playsInline controls preload="metadata" />
       )}
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
