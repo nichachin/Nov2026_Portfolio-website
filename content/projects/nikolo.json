@@ -26,10 +26,11 @@
       "type": "images",
       "images": [
         {
-          "src": "/uploads/projects/nikolo/02-logo.jpg",
+          "src": "/uploads/projects/nikolo/261203_nikolo_logo.png",
           "alt": "NIKOLO wordmark in white on orange"
         }
-      ]
+      ],
+      "ratio": 1.7777777777777777
     },
     {
       "type": "images",
