@@ -18,7 +18,11 @@
       "type": "images",
       "images": [
         {
-          "src": ""
+          "src": "https://drive.google.com/file/d/10rs3qrgsSFWjO0BAqJ0KiTNNT6pNS_Bp/view",
+          "crop": {
+            "x": 49.8,
+            "y": 50
+          }
         },
         {
           "src": "/uploads/projects/the-route-of-roots-exhibition/6.jpg"
