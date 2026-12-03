@@ -126,7 +126,7 @@ collections:
         widget: gallery-layout
         required: false
         hint: >
-          Laid out like the project page. ⊕ = choose or upload an image · drag the blue handle between
+          Laid out like the project page. ⊕ = choose or upload an image or video (or paste a Google Drive video link) · drag the blue handle between
           images to change the split (double-click = auto) · drag a single image's right edge to make it
           narrower · drag an image onto another slot to swap · hover a row for move / add column / delete.
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { prefersReducedMotion } from '../lib/intro';
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { driveEmbedUrl, driveId, driveVideoUrl, isMotion, type Crop, type GalleryBlock, type ImageItem, type PaletteColor } from '../lib/content';
+import { driveEmbedUrl, driveId, driveVideoUrl, isMotion, motionSrc, type Crop, type GalleryBlock, type ImageItem, type PaletteColor } from '../lib/content';
 import { img, srcSet } from '../lib/image';
 import { trimmedSrc, useTrim } from '../lib/trim';
 import arrowLeft from '../assets/icons/arrow-left.svg';
@@ -213,9 +213,15 @@ function Figure({
   onOpen: () => void;
 }) {
   const motion = isMotion(im.src);
-  const media = motion ? (
+  // A Drive video plays the site's own copy (made on publish); until that exists, Drive's player shows.
+  const drive = driveId(im.src);
+  const [drivePlayer, setDrivePlayer] = useState(false);
+  useEffect(() => setDrivePlayer(false), [drive]);
+  const media = drive && drivePlayer ? (
+    <iframe className="gallery__drive" src={driveEmbedUrl(drive)} title={alt} allow="autoplay; fullscreen" loading="lazy" />
+  ) : motion ? (
     <video
-      src={im.src}
+      src={motionSrc(im.src)}
       style={cropStyle(im.crop)}
       autoPlay
       muted
@@ -224,6 +230,7 @@ function Figure({
       preload="metadata"
       aria-label={alt}
       onLoadedMetadata={(e) => onRatio(e.currentTarget.videoWidth / e.currentTarget.videoHeight)}
+      onError={drive ? () => setDrivePlayer(true) : undefined}
     />
   ) : (
     <img
@@ -257,12 +264,14 @@ function Figure({
           {im.label}
         </figcaption>
       )}
-      <button
-        type="button"
-        className="gallery__open"
-        onClick={onOpen}
-        aria-label={`View ${im.alt || (motion ? 'video' : 'image')} full size`}
-      />
+      {!(drive && drivePlayer) && (
+        <button
+          type="button"
+          className="gallery__open"
+          onClick={onOpen}
+          aria-label={`View ${im.alt || (motion ? 'video' : 'image')} full size`}
+        />
+      )}
     </figure>
   );
 }

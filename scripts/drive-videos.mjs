@@ -2,7 +2,7 @@
  * Google Drive videos → files on the site (runs in the deploy workflow, after `vite build`).
  *
  * Drive won't stream a file into a web page's own <video> (browsers get 403), so for every
- * Google Drive link in a gallery video block this downloads the file once, makes a web
+ * Google Drive link in a gallery video block (or in a box of an image row) this downloads the file once, makes a web
  * version (1080p H.264, starts playing while it loads) and puts it at
  * dist/uploads/drive/<file id>.mp4. The page plays that like an uploaded video: by itself,
  * muted, on a loop. Encoded files are kept in .drive-cache (saved between deploys by the
@@ -23,7 +23,7 @@ const PAGES_LIMIT = 1024 ** 3; // GitHub Pages: sites up to 1 GB
 
 const download = (id) => `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
 
-/** Every Drive file id used by a video block in any content file. */
+/** Every Drive file id used by a video block or an image-row box in any content file. */
 function driveIds() {
   const ids = new Set();
   const walk = (dir) => {
@@ -34,7 +34,8 @@ function driveIds() {
         const visit = (v) => {
           if (Array.isArray(v)) v.forEach(visit);
           else if (v && typeof v === 'object') {
-            if (v.type === 'video' && typeof v.src === 'string') {
+            // A video block, or a box in an image row holding a Drive video.
+            if (typeof v.src === 'string') {
               const m = v.src.match(DRIVE_ID);
               if (m) ids.add(m[1]);
             }

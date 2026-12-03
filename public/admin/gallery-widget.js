@@ -2,7 +2,8 @@
  * Studio: visual layout editor for a project's image column (Figma "Admin" 249:11360).
  *
  * Rows of slots laid out like the real project page (819px column, 18px gaps):
- *   - ⊕ in an empty slot → choose / upload an image (opens in this project's folder)
+ *   - ⊕ in an empty slot → choose / upload an image or a short video (opens in this project's folder);
+ *     "Drive link" → a Google Drive video; videos in a box play silently on a loop, like a GIF
  *   - drag image files from Finder onto a box (fill / replace), onto a gap between
  *     rows (new rows there), or onto a book / video block — they upload automatically
  *   - × in a box's corner deletes just that box; ⊕ in any gap between rows adds a row there
@@ -129,12 +130,17 @@
   function rejectReason(files, want) {
     const heic = files.find((f) => /heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name));
     if (heic) return heic.name + ' is an iPhone HEIC photo, which most browsers can’t show. Export it as JPG first (Photos → File → Export).';
-    const bad = files.find((f) => (want === 'video' ? !isVideo(f) : !isImage(f)));
-    if (bad) return bad.name + (want === 'video' ? ' isn’t an .mp4 / .webm video.' : ' isn’t an image (JPG, PNG, WebP, GIF or SVG).');
+    const ok = want === 'video' ? isVideo : want === 'media' ? (f) => isImage(f) || isVideo(f) : isImage;
+    const bad = files.find((f) => !ok(f));
+    if (bad)
+      return bad.name + (want === 'video' ? ' isn’t an .mp4 / .webm video.'
+        : want === 'media' ? ' isn’t an image (JPG, PNG, WebP, GIF or SVG) or an .mp4 / .webm video.'
+        : ' isn’t an image (JPG, PNG, WebP, GIF or SVG).');
     return '';
   }
 
-  const isMotionSrc = (src) => /\.(mp4|webm|mov)$/i.test(String(src || ''));
+  /** A video in an image box: an .mp4 / .webm file or a Google Drive link (plays like a GIF). */
+  const isMotionSrc = (src) => /\.(mp4|webm|mov)$/i.test(String(src || '')) || !!driveId(src);
 
   function emptyRow(n) {
     return { type: 'images', images: Array.from({ length: n }, () => ({ src: '' })) };
@@ -242,6 +248,36 @@
       }
     },
 
+    /** What a box's <video> plays: the file, or the site's copy of a Drive video (made on Publish). */
+    motionUrl(src) {
+      const id = driveId(src);
+      return id ? '/uploads/drive/' + id + '.mp4' : this.url(src);
+    },
+
+    /** A video in a box, as the site plays it. A Drive video without its copy yet shows a note instead. */
+    motionMedia(src, style) {
+      if (driveId(src) && (this.state.driveMissing || {})[src])
+        return h('div', { className: 'gl__drivebox' }, h('b', null, '▶ Google Drive video'), h('span', null, 'Plays here after Publish'));
+      return h('video', {
+        key: src, src: this.motionUrl(src), muted: true, autoPlay: true, loop: true, playsInline: true, style,
+        onError: driveId(src) ? () => this.setState((s) => ({ driveMissing: { ...(s.driveMissing || {}), [src]: true } })) : undefined,
+      });
+    },
+
+    /** Put a Google Drive video in box j of row i (asks for the link). */
+    askDriveLink(i, j, current) {
+      const link = window.prompt('Paste the Google Drive link of the video (in Drive: Share → General access: Anyone with the link → Copy link):', driveId(current) ? current : '');
+      if (link == null) return;
+      const id = driveId(link.trim());
+      if (!id) return window.alert('That isn’t a Google Drive file link. It looks like https://drive.google.com/file/d/…/view');
+      this.update((bs) => {
+        const im = bs[i] && bs[i].images && bs[i].images[j];
+        if (!im) return;
+        bs[i].images[j] = { ...im, src: 'https://drive.google.com/file/d/' + id + '/view' };
+        delete bs[i].images[j].crop;
+      });
+    },
+
     measureAll() {
       this.blocks().forEach((b) => {
         if (b.type !== 'images') return;
@@ -249,12 +285,23 @@
           const src = im && im.src;
           if (!src || this.state.ratios[src] || this.loading.has(src)) return;
           this.loading.add(src);
-          const probe = new Image();
-          probe.onload = () => {
+          const done = (r) => {
             this.loading.delete(src);
-            this.setState((s) => ({ ratios: { ...s.ratios, [src]: probe.naturalWidth / probe.naturalHeight } }));
+            if (r) this.setState((s) => ({ ratios: { ...s.ratios, [src]: r } }));
           };
-          probe.onerror = () => this.loading.delete(src);
+          if (isMotionSrc(src)) {
+            const v = document.createElement('video');
+            v.preload = 'metadata';
+            v.muted = true;
+            v.onloadedmetadata = () => done(v.videoWidth / v.videoHeight || 16 / 9);
+            // A Drive video whose copy isn't made yet (before its first Publish): assume 16:9.
+            v.onerror = () => done(driveId(src) ? 16 / 9 : 0);
+            v.src = this.motionUrl(src);
+            return;
+          }
+          const probe = new Image();
+          probe.onload = () => done(probe.naturalWidth / probe.naturalHeight);
+          probe.onerror = () => done(0);
           probe.src = this.url(src);
         });
       });
@@ -506,7 +553,7 @@
 
     /** Files dropped on a box: first one goes there, the rest fill empty boxes, then new boxes, then new rows. */
     dropOnSlot(i, j, files) {
-      const why = rejectReason(files, 'image');
+      const why = rejectReason(files, 'media');
       if (why) return window.alert(why);
       const bs = clone(this.blocks());
       const row = bs[i];
@@ -542,7 +589,7 @@
 
     /** Files dropped on a gap between rows: new rows (up to 3 images each) right there. */
     dropOnGap(at, files) {
-      const why = rejectReason(files, 'image');
+      const why = rejectReason(files, 'media');
       if (why) return window.alert(why);
       const bs = clone(this.blocks());
       const targets = [];
@@ -1109,7 +1156,7 @@
     staticFigure(im, w, hh, key) {
       const ins = im.inset;
       const media = !im.src ? null : isMotionSrc(im.src)
-        ? h('video', { src: this.url(im.src), muted: true, autoPlay: true, loop: true, playsInline: true, style: cropCss({ ...DEFAULT_CROP, ...(im.crop || {}) }) })
+        ? this.motionMedia(im.src, cropCss({ ...DEFAULT_CROP, ...(im.crop || {}) }))
         : h('img', { src: this.url(im.src), alt: '', draggable: false, style: cropCss({ ...DEFAULT_CROP, ...(im.crop || {}) }) });
       return h('div', {
           key, className: 'gl__fig' + (im.fit === 'contain' ? ' is-contain' : ''),
@@ -1177,7 +1224,8 @@
         return h(
           'div',
           { ...base, ...dnd, className: 'gl__slot is-empty' + (isDrop ? ' is-drop' : '') + fileCls },
-          uploading ? null : h('button', { type: 'button', className: 'gl__plus', title: 'Choose an image — or drag one here from Finder', onClick: () => this.pick({ kind: 'slot', i, j }, { multiple: true }) }, ICON.plus),
+          uploading ? null : h('button', { type: 'button', className: 'gl__plus', title: 'Choose an image or a video (.mp4) — or drag one here from Finder', onClick: () => this.pick({ kind: 'slot', i, j }, { multiple: true, file: true }) }, ICON.plus),
+          uploading ? null : h('button', { type: 'button', className: 'gl__drivelink', title: 'Use a video from Google Drive', onClick: () => this.askDriveLink(i, j) }, w < 170 ? 'Drive link' : '+ Drive video link'),
           removeCol,
           share,
           dropTag,
@@ -1189,7 +1237,7 @@
       const c = this.currentCrop(i, j);
       const fitCss = im.fit === 'contain' ? { ...cropCss(c), objectFit: 'contain' } : cropCss(c);
       const media = isMotionSrc(im.src)
-        ? h('video', { src: this.url(im.src), muted: true, autoPlay: true, loop: true, playsInline: true, style: fitCss })
+        ? this.motionMedia(im.src, fitCss)
         : h('img', { src: this.url(im.src), alt: '', draggable: false, style: fitCss });
       // Inset inside a coloured box (set in the content file): mirror the site.
       const ins = im.inset;
@@ -1242,7 +1290,8 @@
         h(
           'div',
           { className: 'gl__slottools' },
-          h('button', { type: 'button', onClick: () => this.pick({ kind: 'slot', i, j }, { value: im.src }) }, 'Replace'),
+          h('button', { type: 'button', onClick: () => this.pick({ kind: 'slot', i, j }, { value: driveId(im.src) ? '' : im.src, file: true }) }, 'Replace'),
+          driveId(im.src) ? h('button', { type: 'button', title: 'Change the Google Drive link', onClick: () => this.askDriveLink(i, j, im.src) }, 'Drive link') : null,
           h('button', {
             type: 'button', title: 'Choose which part of the image shows in its frame',
             onClick: () => this.setState({ crop: { i, j }, cropLive: null }),
@@ -2132,6 +2181,12 @@
   .gl__inset { position: absolute; overflow: hidden; }
   .gl__inset > img, .gl__inset > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gl__slot.is-empty { border: 2px dashed #939393; display: grid; place-items: center; background: #fbfbfb; }
+  .gl__drivelink { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 5px 12px; border: 1px solid #c9c9c9; border-radius: 999px;
+    background: #fff; color: #333; font-family: inherit; font-size: 12px; font-weight: 500; line-height: 1.2; cursor: pointer; white-space: nowrap; }
+  .gl__drivelink:hover { border-color: #0e80fd; color: #0e80fd; }
+  .gl__drivebox { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    background: #1d1d1d; color: #fff; font-size: 13px; text-align: center; }
+  .gl__drivebox span { color: rgba(255,255,255,.6); font-size: 12px; }
   .gl__slot.is-filled { background: #ececec; cursor: grab; }
   .gl__slot.is-filled img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
   .gl__slot.is-drop { outline: 3px solid #0e80fd; outline-offset: -3px; }

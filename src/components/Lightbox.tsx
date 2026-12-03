@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { isMotion } from '../lib/content';
+import { isMotion, motionSrc } from '../lib/content';
 import arrowLeft from '../assets/icons/arrow-left.svg';
 import arrowRight from '../assets/icons/arrow-right.svg';
 import './Lightbox.css';
@@ -226,7 +226,7 @@ export default function Lightbox({ images, index, onIndex, onClose }: Props) {
             ref={imgRef}
             key={current.src}
             className={`lightbox__img${animate ? ' is-animating' : ''}`}
-            src={current.src}
+            src={motionSrc(current.src)}
             aria-label={current.alt}
             autoPlay
             muted

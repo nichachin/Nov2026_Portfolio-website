@@ -31,7 +31,7 @@ function withBase<T>(value: T): T {
 export type Crop = { x: number; y: number; zoom?: number };
 
 export type ImageItem = {
-  /** An image — or a short .mp4 / .webm, which plays silently on a loop like a GIF. */
+  /** An image — or a short .mp4 / .webm (or a Google Drive video link), which plays silently on a loop like a GIF. */
   src: string;
   alt?: string;
   /** % of the column width; omit for auto */
@@ -235,8 +235,13 @@ export const driveEmbedUrl = (id: string) => `https://drive.google.com/file/d/${
  *  Drive refuses to stream files into another site's <video>. Missing until the first publish with it. */
 export const driveVideoUrl = (id: string) => `${BASE}/uploads/drive/${id}.mp4`;
 
-/** A video file used in place of an image (plays like a GIF). */
-export const isMotion = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
+/** A video used in place of an image (plays like a GIF): an .mp4 / .webm file, or a Google Drive link. */
+export const isMotion = (src: string) => /\.(mp4|webm|mov)$/i.test(src) || !!driveId(src);
+/** What a <video> plays for such a src: the file itself, or the site's copy of a Drive video. */
+export function motionSrc(src: string): string {
+  const id = driveId(src);
+  return id ? driveVideoUrl(id) : src;
+}
 
 export function bookZoom(p: Project): number {
   const book = p.gallery.find((b): b is Extract<GalleryBlock, { type: 'book' }> => b.type === 'book');
