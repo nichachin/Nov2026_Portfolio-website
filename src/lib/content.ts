@@ -45,6 +45,9 @@ export type ImageItem = {
   fit?: 'cover' | 'contain';
   /** A short label under the image, inside its box (e.g. an icon's name). */
   label?: string;
+  /** For a video: play only this part (seconds) and loop it (set with Trim in /admin). */
+  start?: number;
+  end?: number;
 };
 
 /** One slide of a slideshow: images side by side, like an image row. */

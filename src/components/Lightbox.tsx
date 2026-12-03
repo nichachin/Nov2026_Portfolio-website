@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { isMotion, motionSrc } from '../lib/content';
+import { trimmedSrc, useTrim } from '../lib/trim';
 import arrowLeft from '../assets/icons/arrow-left.svg';
 import arrowRight from '../assets/icons/arrow-right.svg';
 import './Lightbox.css';
@@ -12,7 +13,8 @@ import './Lightbox.css';
  * Drag to pan when zoomed. ← → (or swipe when not zoomed) move between images.
  * Esc, × or a click on the backdrop closes.
  */
-export type LightboxImage = { src: string; alt: string };
+/** start / end: a trimmed video plays only that part, as in the gallery. */
+export type LightboxImage = { src: string; alt: string; start?: number; end?: number };
 
 type Props = { images: LightboxImage[]; index: number; onIndex: (i: number) => void; onClose: () => void };
 
@@ -41,6 +43,7 @@ export default function Lightbox({ images, index, onIndex, onClose }: Props) {
   const lastTap = useRef(0);
   const total = images.length;
   const current = images[index];
+  useTrim(imgRef, current, current.src);
 
   /** Keep the zoomed image covering the stage (no empty gaps when panned). */
   const bounded = useCallback((s: number, x: number, y: number) => {
@@ -226,7 +229,7 @@ export default function Lightbox({ images, index, onIndex, onClose }: Props) {
             ref={imgRef}
             key={current.src}
             className={`lightbox__img${animate ? ' is-animating' : ''}`}
-            src={motionSrc(current.src)}
+            src={trimmedSrc(motionSrc(current.src), current)}
             aria-label={current.alt}
             autoPlay
             muted

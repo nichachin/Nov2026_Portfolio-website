@@ -142,6 +142,9 @@
   /** A video in an image box: an .mp4 / .webm file or a Google Drive link (plays like a GIF). */
   const isMotionSrc = (src) => /\.(mp4|webm|mov)$/i.test(String(src || '')) || !!driveId(src);
 
+  /** Key of a trimmable video: block i, or box j of row i. */
+  const tk = (i, j) => (j == null ? String(i) : i + '-' + j);
+
   function emptyRow(n) {
     return { type: 'images', images: Array.from({ length: n }, () => ({ src: '' })) };
   }
@@ -255,11 +258,11 @@
     },
 
     /** A video in a box, as the site plays it. A Drive video without its copy yet shows a note instead. */
-    motionMedia(src, style) {
+    motionMedia(src, style, ref) {
       if (driveId(src) && (this.state.driveMissing || {})[src])
         return h('div', { className: 'gl__drivebox' }, h('b', null, '▶ Google Drive video'), h('span', null, 'Plays here after Publish'));
       return h('video', {
-        key: src, src: this.motionUrl(src), muted: true, autoPlay: true, loop: true, playsInline: true, style,
+        key: src, ref, src: this.motionUrl(src), muted: true, autoPlay: true, loop: true, playsInline: true, style,
         onError: driveId(src) ? () => this.setState((s) => ({ driveMissing: { ...(s.driveMissing || {}), [src]: true } })) : undefined,
       });
     },
@@ -273,8 +276,10 @@
       this.update((bs) => {
         const im = bs[i] && bs[i].images && bs[i].images[j];
         if (!im) return;
+        const same = driveId(im.src) === id;
         bs[i].images[j] = { ...im, src: 'https://drive.google.com/file/d/' + id + '/view' };
         delete bs[i].images[j].crop;
+        if (!same) { delete bs[i].images[j].start; delete bs[i].images[j].end; }
       });
     },
 
@@ -336,6 +341,8 @@
             if (j < b.images.length) {
               b.images[j] = { ...b.images[j], src: p };
               delete b.images[j].crop;
+              delete b.images[j].start;
+              delete b.images[j].end;
             }
             j++;
           });
@@ -582,6 +589,8 @@
           if (cur[a] && cur[a].images && cur[a].images[b]) {
             cur[a].images[b] = { ...cur[a].images[b], src: path };
             delete cur[a].images[b].crop;
+            delete cur[a].images[b].start;
+            delete cur[a].images[b].end;
           }
         });
       });
@@ -1061,6 +1070,7 @@
               }))
           : rowBox,
         frameTag,
+        this.slotTrim(b, i),
         this.rowTools(i, count, tools),
       );
     },
@@ -1237,7 +1247,7 @@
       const c = this.currentCrop(i, j);
       const fitCss = im.fit === 'contain' ? { ...cropCss(c), objectFit: 'contain' } : cropCss(c);
       const media = isMotionSrc(im.src)
-        ? this.motionMedia(im.src, fitCss)
+        ? this.motionMedia(im.src, fitCss, (el) => this.bindTrimVideo(el, i, j))
         : h('img', { src: this.url(im.src), alt: '', draggable: false, style: fitCss });
       // Inset inside a coloured box (set in the content file): mirror the site.
       const ins = im.inset;
@@ -1292,6 +1302,12 @@
           { className: 'gl__slottools' },
           h('button', { type: 'button', onClick: () => this.pick({ kind: 'slot', i, j }, { value: driveId(im.src) ? '' : im.src, file: true }) }, 'Replace'),
           driveId(im.src) ? h('button', { type: 'button', title: 'Change the Google Drive link', onClick: () => this.askDriveLink(i, j, im.src) }, 'Drive link') : null,
+          isMotionSrc(im.src)
+            ? h('button', {
+                type: 'button', title: 'Play only part of this video (it loops that part)',
+                onClick: () => this.setState((st) => ({ trimSlot: st.trimSlot && st.trimSlot.i === i && st.trimSlot.j === j ? null : { i, j } })),
+              }, im.start || im.end ? 'Trim ✓' : 'Trim')
+            : null,
           h('button', {
             type: 'button', title: 'Choose which part of the image shows in its frame',
             onClick: () => this.setState({ crop: { i, j }, cropLive: null }),
@@ -1443,19 +1459,29 @@
 
     /* ---------- video trim (start / end in seconds; the site loops that part, src/lib/trim.ts) ---------- */
 
-    /** The preview <video> of block i: keeps playback inside the trim, reports the length. */
-    bindTrimVideo(el, i) {
+    /** What a trim belongs to: video block i, or the video in box j of image row i. */
+    trimItem(bs, i, j) {
+      const b = bs[i];
+      if (!b) return null;
+      return j == null ? b : (b.images && b.images[j]) || null;
+    },
+
+    /** The preview <video> of block i (or of box j in row i): keeps playback inside the trim, reports the length. */
+    bindTrimVideo(el, i, j) {
       this.trimEls = this.trimEls || {};
-      if (!el) { delete this.trimEls[i]; return; }
-      this.trimEls[i] = el;
+      const k = tk(i, j);
+      if (!el) { delete this.trimEls[k]; return; }
+      this.trimEls[k] = el;
+      el._trimAt = { i, j }; // rows and boxes can move: always read the current place
       if (el._trimBound) return;
       el._trimBound = true;
       const range = () => {
-        const b = this.blocks()[i] || {};
-        return { s: b.start || 0, e: b.end || 0 };
+        const t = this.trimItem(this.blocks(), el._trimAt.i, el._trimAt.j) || {};
+        return { s: t.start || 0, e: t.end || 0 };
       };
       el.addEventListener('loadedmetadata', () => {
-        this.setState((st) => ({ vdur: { ...(st.vdur || {}), [i]: el.duration } }));
+        const key = tk(el._trimAt.i, el._trimAt.j);
+        this.setState((st) => ({ vdur: { ...(st.vdur || {}), [key]: el.duration } }));
         const { s } = range();
         if (s) el.currentTime = s;
       });
@@ -1466,9 +1492,10 @@
       });
     },
 
-    setTrim(i, which, t, dur) {
+    setTrim(i, which, t, dur, j) {
       this.update((bs) => {
-        const b = bs[i];
+        const b = this.trimItem(bs, i, j);
+        if (!b) return;
         if (which === 'start') { if (!(t > 0.05)) delete b.start; else b.start = round1(t); }
         else if (t == null || (dur && t >= dur - 0.05)) delete b.end;
         else b.end = round1(t);
@@ -1476,42 +1503,44 @@
       });
     },
 
-    startTrimDrag(e, i, which, dur) {
+    startTrimDrag(e, i, which, dur, j) {
       e.preventDefault();
       const handle = e.currentTarget;
       const bar = handle.parentElement;
       handle.setPointerCapture(e.pointerId);
       const rect = bar.getBoundingClientRect();
-      const b = this.blocks()[i] || {};
+      const b = this.trimItem(this.blocks(), i, j) || {};
       const s0 = b.start || 0;
       const e0 = b.end || dur;
-      const vid = (this.trimEls || {})[i];
+      const vid = (this.trimEls || {})[tk(i, j)];
       let t = which === 'start' ? s0 : e0;
       const move = (ev) => {
         t = clamp(((ev.clientX - rect.left) / rect.width) * dur, 0, dur);
         t = round1(which === 'start' ? Math.min(t, e0 - 0.3) : Math.max(t, s0 + 0.3));
-        this.setState({ trimDrag: { i, which, t } });
+        this.setState({ trimDrag: { k: tk(i, j), which, t } });
         if (vid) { vid.pause(); vid.currentTime = t; }
       };
       const up = () => {
         handle.removeEventListener('pointermove', move);
         handle.removeEventListener('pointerup', up);
         this.setState({ trimDrag: null });
-        this.setTrim(i, which, t, dur);
+        this.setTrim(i, which, t, dur, j);
         if (vid) { vid.currentTime = which === 'start' ? t : s0; vid.play().catch(() => {}); }
       };
       handle.addEventListener('pointermove', move);
       handle.addEventListener('pointerup', up);
     },
 
-    /** Trim bar + exact times under a video block. Without a playable preview: the time boxes only. */
-    trimBar(b, i) {
-      const dur = (this.state.vdur || {})[i] || 0;
-      const d = this.state.trimDrag && this.state.trimDrag.i === i ? this.state.trimDrag : null;
+    /** Trim bar + exact times under a video block (or for the video in box j of row i; b = that box).
+     *  Without a playable preview: the time boxes only. */
+    trimBar(b, i, j) {
+      const k = tk(i, j);
+      const dur = (this.state.vdur || {})[k] || 0;
+      const d = this.state.trimDrag && this.state.trimDrag.k === k ? this.state.trimDrag : null;
       const s = d && d.which === 'start' ? d.t : b.start || 0;
       const e = d && d.which === 'end' ? d.t : b.end || dur;
       const trimmed = !!(b.start || b.end);
-      const vid = (this.trimEls || {})[i];
+      const vid = (this.trimEls || {})[k];
       const timeBox = (which, value) => h('input', {
         key: which + (value || 0) + (d ? 'd' : ''),
         className: 'gl__trim-time', defaultValue: value ? fmtTime(value) : which === 'start' ? '0:00.0' : '', placeholder: which === 'end' ? 'end' : '0:00.0',
@@ -1520,19 +1549,19 @@
         onBlur: (ev) => {
           const t = parseTime(ev.target.value);
           if (Number.isNaN(t)) { ev.target.value = value ? fmtTime(value) : ''; return; }
-          this.setTrim(i, which, t == null ? (which === 'start' ? 0 : null) : t, dur);
+          this.setTrim(i, which, t == null ? (which === 'start' ? 0 : null) : t, dur, j);
           if (vid && t != null) vid.currentTime = which === 'start' ? t : Math.max(0, t - 1.5);
         },
       });
       const nowBtn = (which) => vid && dur
-        ? h('button', { type: 'button', className: 'gl__trim-now', title: 'Use the frame the preview is showing now', onClick: () => this.setTrim(i, which, vid.currentTime, dur) }, which === 'start' ? '⇤ here' : 'here ⇥')
+        ? h('button', { type: 'button', className: 'gl__trim-now', title: 'Use the frame the preview is showing now', onClick: () => this.setTrim(i, which, vid.currentTime, dur, j) }, which === 'start' ? '⇤ here' : 'here ⇥')
         : null;
       return h('div', { className: 'gl__trim' },
         dur
           ? h('div', { className: 'gl__trim-bar', title: 'Drag the handles to trim' },
               h('div', { className: 'gl__trim-keep', style: { left: (s / dur) * 100 + '%', width: (Math.max(0, e - s) / dur) * 100 + '%' } }),
-              h('div', { className: 'gl__trim-handle', style: { left: (s / dur) * 100 + '%' }, onPointerDown: (ev) => this.startTrimDrag(ev, i, 'start', dur) }),
-              h('div', { className: 'gl__trim-handle', style: { left: (e / dur) * 100 + '%' }, onPointerDown: (ev) => this.startTrimDrag(ev, i, 'end', dur) }),
+              h('div', { className: 'gl__trim-handle', style: { left: (s / dur) * 100 + '%' }, onPointerDown: (ev) => this.startTrimDrag(ev, i, 'start', dur, j) }),
+              h('div', { className: 'gl__trim-handle', style: { left: (e / dur) * 100 + '%' }, onPointerDown: (ev) => this.startTrimDrag(ev, i, 'end', dur, j) }),
             )
           : null,
         h('div', { className: 'gl__trim-row' },
@@ -1542,9 +1571,24 @@
           timeBox('end', b.end || (d && d.which === 'end' ? d.t : 0)), nowBtn('end'),
           h('span', { className: 'gl__trim-len' },
             dur ? (trimmed ? 'plays ' + round1(e - s) + ' s of ' + fmtTime(dur) : 'whole video, ' + fmtTime(dur)) : (trimmed ? 'trimmed' : '')),
-          trimmed ? h('button', { type: 'button', className: 'gl__trim-now', onClick: () => this.update((bs) => { delete bs[i].start; delete bs[i].end; }) }, 'Reset') : null,
+          trimmed ? h('button', { type: 'button', className: 'gl__trim-now', onClick: () => this.update((bs) => { const t = this.trimItem(bs, i, j); if (t) { delete t.start; delete t.end; } }) }, 'Reset') : null,
         ),
         dur ? null : h('div', { className: 'gl__drive-hint' }, 'The trim bar appears once the video can play here (Drive videos: after their first publish). You can type the times meanwhile.'),
+      );
+    },
+
+    /** Trim panel under an image row, for the box whose Trim button is on. */
+    slotTrim(b, i) {
+      const t = this.state.trimSlot;
+      if (!t || t.i !== i) return null;
+      const im = (b.images || [])[t.j];
+      if (!im || !isMotionSrc(im.src)) return null;
+      return h('div', { className: 'gl__slottrim' },
+        h('div', { className: 'gl__slottrim-head' },
+          h('span', null, 'Video in box ' + (t.j + 1)),
+          h('button', { type: 'button', className: 'gl__trim-now', onClick: () => this.setState({ trimSlot: null }) }, 'Done'),
+        ),
+        this.trimBar(im, i, t.j),
       );
     },
 
@@ -2246,6 +2290,8 @@
   .gl__trim-time:focus { border-color: #0e80fd; }
   .gl__trim-now { all: unset; cursor: pointer; padding: 3px 8px; border-radius: 4px; background: #f0f0f3; font-size: 12px; }
   .gl__trim-now:hover { background: #e3e3e8; }
+  .gl__slottrim { margin: 10px 0 0; padding: 10px 12px; background: #f6f6f8; border: 1px solid #e3e3e8; border-radius: 6px; }
+  .gl__slottrim-head { display: flex; justify-content: space-between; align-items: center; font: 600 13px system-ui, -apple-system, sans-serif; margin-bottom: 4px; }
   .gl__trim-len { color: #798291; font-size: 12px; margin-left: 4px; }
   .gl__drive-input { display: block; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #dfdfe3; border-radius: 4px; font: 13px system-ui, -apple-system, sans-serif; background: #fff; outline: none; }
   .gl__drive-input:focus { border-color: #0e80fd; }

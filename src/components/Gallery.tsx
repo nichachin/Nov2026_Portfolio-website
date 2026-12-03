@@ -34,7 +34,7 @@ export default function Gallery({ blocks, title }: { blocks: GalleryBlock[]; tit
   const { all, index } = useMemo(() => {
     const all: LightboxImage[] = [];
     const add = (im: ImageItem, alt: string) => {
-      all.push({ src: im.src, alt });
+      all.push({ src: im.src, alt, start: im.start, end: im.end });
       return all.length - 1;
     };
     const index = blocks.map((b): number[][] => {
@@ -217,11 +217,14 @@ function Figure({
   const drive = driveId(im.src);
   const [drivePlayer, setDrivePlayer] = useState(false);
   useEffect(() => setDrivePlayer(false), [drive]);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useTrim(videoRef, im);
   const media = drive && drivePlayer ? (
     <iframe className="gallery__drive" src={driveEmbedUrl(drive)} title={alt} allow="autoplay; fullscreen" loading="lazy" />
   ) : motion ? (
     <video
-      src={motionSrc(im.src)}
+      ref={videoRef}
+      src={trimmedSrc(motionSrc(im.src), im)}
       style={cropStyle(im.crop)}
       autoPlay
       muted

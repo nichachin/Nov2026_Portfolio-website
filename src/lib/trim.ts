@@ -1,5 +1,5 @@
 /*
- * Trimmed videos: a video block can keep only part of its video (`start` / `end`, in seconds,
+ * Trimmed videos: a video block, or a video in an image box, can keep only part of its video (`start` / `end`, in seconds,
  * set in /admin). The page plays that part and loops it. Works for uploaded videos and for the
  * site's copies of Google Drive videos (both are ordinary files to the browser).
  */
@@ -12,8 +12,9 @@ export function trimmedSrc(src: string, { start }: Trim): string {
   return start && start > 0 ? `${src}#t=${start.toFixed(2)}` : src;
 }
 
-/** Keep `ref`'s playback inside [start, end): jump back to start at the end, and after a native loop. */
-export function useTrim(ref: RefObject<HTMLVideoElement | null>, { start, end }: Trim) {
+/** Keep `ref`'s playback inside [start, end): jump back to start at the end, and after a native loop.
+ *  `element`: anything that changes when the ref points at a different <video> (e.g. its src). */
+export function useTrim(ref: RefObject<HTMLVideoElement | null>, { start, end }: Trim, element?: unknown) {
   useEffect(() => {
     const v = ref.current;
     const s = start && start > 0 ? start : 0;
@@ -47,5 +48,5 @@ export function useTrim(ref: RefObject<HTMLVideoElement | null>, { start, end }:
       const cancel = (v as HTMLVideoElement & { cancelVideoFrameCallback?: (h: number) => void }).cancelVideoFrameCallback;
       if (frame && cancel) cancel.call(v, frame);
     };
-  }, [ref, start, end]);
+  }, [ref, start, end, element]);
 }
