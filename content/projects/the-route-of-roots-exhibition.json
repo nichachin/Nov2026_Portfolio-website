@@ -38,13 +38,14 @@
       ]
     },
     {
+      "type": "video",
+      "src": "https://drive.google.com/file/d/10rs3qrgsSFWjO0BAqJ0KiTNNT6pNS_Bp/view?usp=drive_link"
+    },
+    {
       "type": "images",
       "images": [
         {
           "src": "/uploads/projects/the-route-of-roots-exhibition/1350x1080_igposter_poster_ver02.png"
-        },
-        {
-          "src": "/uploads/projects/the-route-of-roots-exhibition/5.jpg"
         }
       ],
       "background": "#000000",
@@ -57,11 +58,7 @@
     },
     {
       "type": "video",
-      "src": ""
-    },
-    {
-      "type": "video",
-      "src": ""
+      "src": "https://drive.google.com/file/d/1KDEeqT6_5G5-UWYVUaGgY39VqU0BW5T-/view?usp=drive_link"
     }
   ],
   "disciplines": "Identity",
