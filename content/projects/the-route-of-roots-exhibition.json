@@ -44,7 +44,6 @@
         40,
         40
       ],
-      "radius": 7,
       "stack": true
     },
     {
@@ -58,7 +57,7 @@
     {
       "type": "video",
       "src": "https://drive.google.com/file/d/10rs3qrgsSFWjO0BAqJ0KiTNNT6pNS_Bp/view?usp=drive_link",
-      "start": 25.2
+      "start": 30.2
     },
     {
       "type": "images",
