@@ -22,7 +22,8 @@
           "crop": {
             "x": 49.8,
             "y": 50
-          }
+          },
+          "end": 101
         }
       ],
       "stack": true
@@ -53,7 +54,7 @@
     {
       "type": "video",
       "src": "https://drive.google.com/file/d/10rs3qrgsSFWjO0BAqJ0KiTNNT6pNS_Bp/view?usp=drive_link",
-      "start": 30.2
+      "start": 102.7
     },
     {
       "type": "images",
