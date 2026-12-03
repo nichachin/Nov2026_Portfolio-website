@@ -1,0 +1,36 @@
+{
+  "thumbnail": {
+    "mode": "still"
+  },
+  "draft": false,
+  "archived": false,
+  "title": "The Route of Roots Exhibition",
+  "gallery": [
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/the-route-of-roots/the-route-of-root_cover.png"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/the-route-of-roots/1-9-1.jpg"
+        },
+        {
+          "src": "/uploads/projects/the-route-of-roots/6.jpg"
+        }
+      ],
+      "widths": [
+        50,
+        50
+      ]
+    }
+  ],
+  "disciplines": "Identity",
+  "description": "Distanced by time, connected by roots. \nCommDe 16 presents a Display Design exhibition that invites you to reflect on these questions, If humans are gone, what will be left behind? And how can our history — our stories — be told?\nExplore the echoes of lives once lived through a passage that leads you to discover the traces of living. A journey that will guide you to the Final Archive of our lives, where the stories of humans and plants that once coexisted remain, waiting to be told and found.\n\n",
+  "year": 2026
+}
