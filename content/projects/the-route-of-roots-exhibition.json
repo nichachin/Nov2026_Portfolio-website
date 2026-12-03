@@ -58,16 +58,16 @@
       ]
     },
     {
-      "type": "video",
-      "src": "https://drive.google.com/file/d/1KDEeqT6_5G5-UWYVUaGgY39VqU0BW5T-/view?usp=drive_link"
-    },
-    {
       "type": "images",
       "images": [
         {
           "src": "/uploads/projects/the-route-of-roots-exhibition/map_folded_flyer_mockup_6.png"
         }
       ]
+    },
+    {
+      "type": "video",
+      "src": "https://drive.google.com/file/d/1KDEeqT6_5G5-UWYVUaGgY39VqU0BW5T-/view?usp=drive_link"
     }
   ],
   "disciplines": "Identity",
