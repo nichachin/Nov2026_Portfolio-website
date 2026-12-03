@@ -13,9 +13,12 @@ import siteJson from '../../content/site.json';
  * nothing changes.
  */
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+/** Live preview (src/lib/live.ts): uploads not on the site yet are shown from GitHub instead. */
+let uploadOverride: ((path: string) => string | undefined) | null = null;
 function withBase<T>(value: T): T {
-  if (!BASE) return value;
-  if (typeof value === 'string') return (value.startsWith('/uploads/') ? BASE + value : value) as T;
+  if (!BASE && !uploadOverride) return value;
+  if (typeof value === 'string')
+    return (value.startsWith('/uploads/') ? (uploadOverride?.(value) ?? BASE + value) : value) as T;
   if (Array.isArray(value)) return value.map(withBase) as T;
   if (value && typeof value === 'object')
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withBase(v)])) as T;
@@ -237,7 +240,17 @@ export function firstVideo(p: Project) {
 
 /* ---------- Load ---------- */
 
-const modules = import.meta.glob<RawProject>('../../content/projects/*.json', { eager: true, import: 'default' });
+/** Content files by repo path (content/…json), as bundled into this build. */
+const sources: Record<string, unknown> = {
+  ...Object.fromEntries(
+    Object.entries(import.meta.glob<RawProject>('../../content/projects/*.json', { eager: true, import: 'default' })).map(
+      ([path, raw]) => [path.replace(/^(\.\.\/)+/, ''), raw],
+    ),
+  ),
+  'content/home.json': homeJson,
+  'content/about.json': aboutJson,
+  'content/site.json': siteJson,
+};
 
 function normalize(path: string, raw: RawProject): Project {
   const slug = path.split('/').pop()!.replace(/\.json$/, '');
@@ -287,10 +300,9 @@ function normalize(path: string, raw: RawProject): Project {
   };
 }
 
-export const projects: Project[] = Object.entries(modules)
-  .map(([path, raw]) => normalize(path, withBase(raw)))
-  .filter((p) => !p.draft && !p.archived)
-  .sort((a, b) => b.year - a.year || (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title));
+/* Content is `let` so the live preview can swap in newer files before the first render
+   (ES modules hand out live bindings, so every importer sees the swapped value). */
+export let projects: Project[] = [];
 
 export const projectBySlug = (slug: string) => projects.find((p) => p.slug === slug);
 
@@ -303,7 +315,7 @@ export type HomeContent = {
   selectedHeading?: string;
   selected: { items: { project: string; width?: number }[] }[];
 };
-export const home = withBase(homeJson) as HomeContent;
+export let home: HomeContent;
 
 export type AboutContent = {
   name: string;
@@ -318,7 +330,7 @@ export type AboutContent = {
   /** `where` is shown as written (e.g. "at Sauce Branding"); `link` makes it clickable. */
   experience: { year: string; roles: { role: string; type?: string; where?: string; link?: string }[] }[];
 };
-export const about = withBase(aboutJson) as AboutContent;
+export let about: AboutContent;
 
 export type SiteContent = {
   name: string;
@@ -332,8 +344,8 @@ export type SiteContent = {
 };
 
 /** The name the downloaded CV gets, e.g. "Nicha-Chinnapong-CV.pdf". */
-export const cvFileName = () => `${siteJson.name.trim().replace(/\s+/g, '-')}-CV.pdf`;
-export const site = withBase(siteJson) as SiteContent;
+export const cvFileName = () => `${site.name.trim().replace(/\s+/g, '-')}-CV.pdf`;
+export let site: SiteContent;
 
 const SOCIAL_PLATFORMS = [
   { key: 'linkedin', label: 'LinkedIn', base: 'https://www.linkedin.com/in/' },
@@ -351,9 +363,38 @@ function profileUrl(value: string | undefined, base: string): string {
 }
 
 /** Social links for the footer and About page: only platforms with a link, then Gmail. */
-export const socialLinks: { label: string; url: string; external: boolean }[] = [
-  ...SOCIAL_PLATFORMS.map((p) => ({ label: p.label, url: profileUrl(site.socials?.[p.key], p.base), external: true })).filter(
-    (s) => s.url,
-  ),
-  ...(site.email ? [{ label: 'Gmail', url: `mailto:${site.email}`, external: false }] : []),
-];
+export let socialLinks: { label: string; url: string; external: boolean }[] = [];
+
+/* ---------- Build from the sources ---------- */
+
+function load() {
+  projects = Object.entries(sources)
+    .filter(([path, raw]) => path.startsWith('content/projects/') && raw)
+    .map(([path, raw]) => normalize(path, withBase(raw as RawProject)))
+    .filter((p) => !p.draft && !p.archived)
+    .sort((a, b) => b.year - a.year || (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title));
+  home = withBase(sources['content/home.json']) as HomeContent;
+  about = withBase(sources['content/about.json']) as AboutContent;
+  site = withBase(sources['content/site.json']) as SiteContent;
+  socialLinks = [
+    ...SOCIAL_PLATFORMS.map((p) => ({ label: p.label, url: profileUrl(site.socials?.[p.key], p.base), external: true })).filter(
+      (s) => s.url,
+    ),
+    ...(site.email ? [{ label: 'Gmail', url: `mailto:${site.email}`, external: false }] : []),
+  ];
+}
+load();
+
+/**
+ * Live preview: content files that changed on GitHub since this build (repo path → parsed JSON,
+ * or null when deleted), plus where to load uploads that aren't on the site yet.
+ * Call before the first render.
+ */
+export function applyContentChanges(changes: Record<string, unknown>, uploadUrl: (path: string) => string | undefined) {
+  for (const [path, data] of Object.entries(changes)) {
+    if (data === null) delete sources[path];
+    else sources[path] = data;
+  }
+  uploadOverride = uploadUrl;
+  load();
+}

@@ -44,8 +44,8 @@ const ROLES: [string, string, string][] = [
 
 type Setting = { size?: number | string; weight?: number | string };
 
-export function applyTypography(root: HTMLElement = document.documentElement) {
-  const t = typographyJson as Record<string, Record<string, Setting>>;
+export function applyTypography(root: HTMLElement = document.documentElement, data: unknown = typographyJson) {
+  const t = data as Record<string, Record<string, Setting>>;
   for (const [group, field, role] of ROLES) {
     const s = t[group]?.[field];
     if (!s) continue;

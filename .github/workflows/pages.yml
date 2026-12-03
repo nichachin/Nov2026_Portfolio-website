@@ -12,9 +12,11 @@ permissions:
   pages: write
   id-token: write
 
+# A deploy that has started always finishes; saves made meanwhile go out together right after.
+# (Cancelling meant a run of quick saves in /admin kept anything from going live.)
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -36,6 +38,8 @@ jobs:
           VITE_WEB3FORMS_KEY: ${{ secrets.VITE_WEB3FORMS_KEY }}
       # Pages has no SPA rewrites: unknown paths (/projects/x) get 404.html, which boots the app.
       - run: cp dist/index.html dist/404.html
+      # Which build is live: pages compare it with their own (src/lib/live.ts) and reload if older.
+      - run: echo "{\"sha\":\"$GITHUB_SHA\"}" > dist/version.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

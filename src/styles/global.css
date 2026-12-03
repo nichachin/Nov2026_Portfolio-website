@@ -125,3 +125,18 @@ svg {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Live preview note for the editor (src/lib/live.ts); click to dismiss. */
+.live-preview-note {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 10000;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 8px 12px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}

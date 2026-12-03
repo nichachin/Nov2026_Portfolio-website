@@ -6,8 +6,8 @@ import './Footer.css';
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 type Field = 'email' | 'message';
 
-const telHref = `tel:${site.phone.replace(/[^\d+]/g, '')}`;
-const websiteHref = /^https?:\/\//.test(site.website) ? site.website : `https://${site.website}`;
+const telHref = () => `tel:${site.phone.replace(/[^\d+]/g, '')}`;
+const websiteHref = () => (/^https?:\/\//.test(site.website) ? site.website : `https://${site.website}`);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FORM_KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
 
@@ -103,9 +103,9 @@ export default function Footer() {
           <div className="footer__identity">
             <p className="footer__name">{site.name}</p>
             <address className="footer__contact">
-              <a href={telHref}>{site.phone}</a>
+              <a href={telHref()}>{site.phone}</a>
               <a href={`mailto:${site.email}`}>{site.email}</a>
-              <a href={websiteHref} target="_blank" rel="noreferrer">
+              <a href={websiteHref()} target="_blank" rel="noreferrer">
                 {site.website}
               </a>
             </address>

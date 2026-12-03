@@ -7,6 +7,7 @@ import './styles/button.css';
 import './styles/underline.css';
 import { applyTypography } from './lib/typography';
 import { installUnderlineRun } from './lib/underline';
+import { prepareLive } from './lib/live';
 
 // Text sizes / weights chosen in /admin → Typography
 applyTypography();
@@ -32,8 +33,11 @@ const router = createBrowserRouter([
   },
 ], { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
+// Newest published content first (see lib/live.ts), then draw the page.
+prepareLive().finally(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>,
+  ),
 );

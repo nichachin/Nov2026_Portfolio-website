@@ -55,6 +55,10 @@ export default defineConfig(({ mode }) => {
     define: {
       // Set IMAGE_CDN=cloudflare in the Cloudflare Pages project once Image Transformations are on.
       __IMAGE_CDN__: JSON.stringify(process.env.IMAGE_CDN === 'cloudflare'),
+      // Set by GitHub Actions; empty locally. Used by src/lib/live.ts to spot newer publishes.
+      __BUILD_SHA__: JSON.stringify(process.env.GITHUB_SHA ?? ''),
+      __GH_REPO__: JSON.stringify(process.env.GITHUB_REPOSITORY ?? ''),
+      __GH_BRANCH__: JSON.stringify(process.env.GITHUB_REF_NAME ?? 'main'),
     },
   };
 });
