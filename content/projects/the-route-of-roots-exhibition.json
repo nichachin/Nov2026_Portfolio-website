@@ -28,6 +28,17 @@
         50,
         50
       ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": ""
+        },
+        {
+          "src": ""
+        }
+      ]
     }
   ],
   "disciplines": "Identity",
