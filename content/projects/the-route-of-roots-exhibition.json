@@ -18,16 +18,30 @@
       "type": "images",
       "images": [
         {
-          "src": "/uploads/projects/the-route-of-roots-exhibition/1-9-2.jpg"
+          "src": ""
         },
         {
           "src": "/uploads/projects/the-route-of-roots-exhibition/6.jpg"
+        },
+        {
+          "src": "/uploads/projects/the-route-of-roots-exhibition/1-9-2.jpg"
         }
       ],
+      "ratio": 2.4312,
+      "stack": true,
       "widths": [
-        50,
-        50
-      ]
+        66.5,
+        16.8,
+        16.8
+      ],
+      "background": "#000000",
+      "padding": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "radius": 7
     },
     {
       "type": "images",
