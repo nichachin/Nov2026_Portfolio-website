@@ -123,14 +123,8 @@
       ]
     },
     {
-      "type": "images",
-      "images": [
-        {
-          "src": "/uploads/projects/kirx/09-website-walkthrough.mp4",
-          "alt": "Walkthrough of kirx.com: the hero \"You do your thing. Kirx takes the call.\", the booking, reschedule and fully-booked chats, notifications flying in around the ghost, and the large kirx footer."
-        }
-      ],
-      "ratio": 1.7778
+      "type": "video",
+      "src": "/uploads/projects/kirx/09-website-walkthrough.mp4"
     }
   ],
   "cover": "/uploads/projects/kirx/01-hero.jpg",
