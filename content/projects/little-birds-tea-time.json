@@ -10,13 +10,8 @@
   },
   "gallery": [
     {
-      "type": "images",
-      "images": [
-        {
-          "src": "/uploads/projects/little-birds-tea-time/01-hero.jpg",
-          "alt": "3D scene of birds, flowers, and a clock in the Arts and Crafts style"
-        }
-      ]
+      "type": "video",
+      "src": "/uploads/projects/little-bird’s-tea-time/full_art-and-crafts_final.mp4"
     },
     {
       "type": "images",
@@ -28,6 +23,15 @@
         {
           "src": "/uploads/projects/little-birds-tea-time/02b-detail.jpg",
           "alt": "Close-up of the tea-time scene"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/little-birds-tea-time/01-hero.jpg",
+          "alt": "3D scene of birds, flowers, and a clock in the Arts and Crafts style"
         }
       ]
     }
