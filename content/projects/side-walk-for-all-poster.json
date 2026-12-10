@@ -10,9 +10,27 @@
       "type": "images",
       "images": [
         {
-          "src": "/uploads/projects/side-walk-for-all-poster/final.jpg"
+          "src": "/uploads/projects/side-walk-for-all/sidewalks-for-all-street-mockup-clean.png"
         }
       ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/side-walk-for-all-poster/final.jpg",
+          "width": 57
+        }
+      ],
+      "background": "#000000",
+      "padding": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "radius": 7,
+      "ratio": 0.75
     }
   ],
   "title": "Side Walk For All Poster",
