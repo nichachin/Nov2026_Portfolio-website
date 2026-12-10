@@ -5,7 +5,8 @@
   "collaboration": [],
   "titleNote": "",
   "thumbnail": {
-    "mode": "still"
+    "mode": "still",
+    "images": []
   },
   "gallery": [
     {
@@ -132,7 +133,7 @@
       "src": "/uploads/projects/kirx/09-website-walkthrough-1440.mp4"
     }
   ],
-  "cover": "/uploads/projects/kirx/ios-app-icon-iphone-17-pro-mockup-on-gradient-background-v6-front-view.png",
+  "cover": "",
   "title": "Kirx",
   "description": "Kirx is an AI front desk for small spas and salons. It answers every call, books the client and texts the owner when it's handled. The identity turns that quiet helper into a character: a glowy blue ghost who lives at your front desk. The name works as a noun, a verb and a status ('Kirx it', 'Kirxed'), which gave the tagline: When the phone rings, don't answer it. Kirx it.",
   "year": 2026,
