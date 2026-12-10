@@ -12,9 +12,12 @@
       "/uploads/projects/exciting-store-rivera-picnic/s10_1502.jpg",
       "/uploads/projects/exciting-store-rivera-picnic/s10_1558.jpg"
     ],
-    "speed": 1.25,
+    "speed": 1.2,
     "crop": {
-      "shape": "4:5"
+      "shape": "4:5",
+      "x": 50,
+      "y": 50,
+      "zoom": 1.05
     }
   },
   "gallery": [
