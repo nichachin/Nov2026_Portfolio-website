@@ -3,8 +3,13 @@
   "archived": false,
   "disciplines": "Illustration",
   "thumbnail": {
-    "mode": "slideshow",
-    "speed": 1.25
+    "mode": "still",
+    "speed": 1.25,
+    "crop": {
+      "shape": "1:1",
+      "x": 50,
+      "y": 74.2
+    }
   },
   "gallery": [
     {
