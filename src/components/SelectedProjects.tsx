@@ -30,7 +30,7 @@ export default function SelectedProjects() {
           {rows.map((row, i) => (
             <div className="projects__row" key={i}>
               {row.map((item) => (
-                <ProjectCard key={item.project.slug} project={item.project} width={item.width} tone={TONE} />
+                <ProjectCard key={item.project.slug} project={item.project} width={item.width} tone={TONE} natural />
               ))}
             </div>
           ))}

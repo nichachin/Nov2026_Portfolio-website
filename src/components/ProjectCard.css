@@ -15,7 +15,7 @@
   flex: 0 0 var(--card-w);
 }
 
-/* The image keeps its own proportions — never cropped */
+/* The cover's own proportions, capped at 4:5 (or the shape set in Studio → Card crop) */
 .card__media {
   aspect-ratio: var(--cover-ar, 4 / 3);
 }

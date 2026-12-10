@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import type { Project } from '../lib/content';
+import { CARD_TALLEST, type Project } from '../lib/content';
 import { prefersReducedMotion } from '../lib/intro';
 import CardMedia from './CardMedia';
 import Rise from './Rise';
@@ -8,19 +8,23 @@ import './ProjectCard.css';
 
 /*
  * Figma: Project Card (154:893) — image, 16px gap, title + year, tags.
- * The image always keeps its own proportions (never cropped); `width` pins
- * the card to a fixed column width, otherwise it shares the row equally.
+ * The card takes its cover's proportions, but never taller than 4:5 (CARD_TALLEST) —
+ * a taller cover is cropped. Studio → Card crop can fix the shape and choose what
+ * shows. `width` pins the card to a fixed column width, otherwise it shares the row.
+ * `natural`: the landing's Selected Projects, laid out from each cover's own shape —
+ * no cap and no crop there.
  */
 type Props = {
   project: Project;
   width?: number;
   tone?: 'light' | 'dark';
+  natural?: boolean;
 };
 
 /** Brief: thumbnails zoom in by 24px on hover (the only thing hover does). */
 const ZOOM_PX = 24;
 
-export default function ProjectCard({ project, width, tone = 'light' }: Props) {
+export default function ProjectCard({ project, width, tone = 'light', natural = false }: Props) {
   const ref = useRef<HTMLAnchorElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
@@ -49,10 +53,13 @@ export default function ProjectCard({ project, width, tone = 'light' }: Props) {
     return () => ro.disconnect();
   }, []);
 
+  const { shape, crop } = project.thumbnail;
+  const shown = natural ? ratio : (shape ?? (ratio ? Math.max(ratio, CARD_TALLEST) : null));
+
   const style = {
     '--card-zoom': zoom.toFixed(4),
     ...(width ? { '--card-w': `${width}px` } : {}),
-    ...(ratio ? { '--cover-ar': String(ratio) } : {}),
+    ...(shown ? { '--cover-ar': String(shown) } : {}),
   } as CSSProperties;
 
   const cls = ['card', `card--${tone}`, width ? 'card--fixed-w' : '']
@@ -67,7 +74,7 @@ export default function ProjectCard({ project, width, tone = 'light' }: Props) {
       style={style}
     >
       <div className="card__media" ref={mediaRef}>
-        <CardMedia project={project} active={inView} onRatio={setRatio} />
+        <CardMedia project={project} active={inView} onRatio={setRatio} crop={natural ? undefined : crop} />
       </div>
       <div className="card__meta">
         <div className="card__title-row">

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { bookPages, bookZoom, firstVideo, galleryImages, type Project } from '../lib/content';
-import { img, srcSet } from '../lib/image';
+import { bookPages, bookZoom, firstVideo, galleryImages, type Crop, type Project } from '../lib/content';
+import { cropStyle, img, srcSet } from '../lib/image';
 import { trimmedSrc, useTrim } from '../lib/trim';
 
 /*
@@ -18,8 +18,10 @@ import { trimmedSrc, useTrim } from '../lib/trim';
 type Props = {
   project: Project;
   active: boolean;
-  /** Called with the resting image's natural aspect ratio, so the card is never cropped. */
+  /** Called with the resting image's natural aspect ratio (the card's shape, up to the 4:5 cap). */
   onRatio?: (ratio: number) => void;
+  /** Which part of the resting image shows when the card crops it (Studio → Card crop). */
+  crop?: Crop;
 };
 
 const CARD_W = 900;
@@ -34,7 +36,7 @@ function loadRatio(src: string): Promise<number> {
   });
 }
 
-export default function CardMedia({ project, active, onRatio }: Props) {
+export default function CardMedia({ project, active, onRatio, crop }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const t = project.thumbnail;
   // A GIF / MP4 thumbnail is itself the card's image (and sets its shape).
@@ -47,7 +49,7 @@ export default function CardMedia({ project, active, onRatio }: Props) {
   return (
     <div className="card__media-inner" ref={boxRef}>
       {gifIsBase ? (
-        <Gif src={t.gif!} title={project.title} poster={project.cover} active={active} onRatio={onRatio} />
+        <Gif src={t.gif!} title={project.title} poster={project.cover} active={active} onRatio={onRatio} crop={crop} />
       ) : hasCover ? (
         <img
           className="card__cover"
@@ -55,6 +57,7 @@ export default function CardMedia({ project, active, onRatio }: Props) {
           srcSet={srcSet(project.cover, [480, 800, 1200, 1600])}
           sizes="(max-width: 900px) 100vw, 50vw"
           alt={project.title}
+          style={cropStyle(crop)}
           loading="lazy"
           decoding="async"
           onLoad={(e) => !isVideo && onRatio?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
@@ -74,12 +77,14 @@ function Gif({
   poster,
   active,
   onRatio,
+  crop,
 }: {
   src: string;
   title: string;
   poster?: string;
   active: boolean;
   onRatio?: (r: number) => void;
+  crop?: Crop;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -96,6 +101,7 @@ function Gif({
         ref={videoRef}
         className="card__cover"
         src={src}
+        style={cropStyle(crop)}
         poster={poster ? img(poster, 1200) : undefined}
         muted
         loop
@@ -110,6 +116,7 @@ function Gif({
     <img
       className="card__cover"
       src={src}
+      style={cropStyle(crop)}
       alt={title}
       decoding="async"
       onLoad={(e) => onRatio?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}

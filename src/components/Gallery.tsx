@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { prefersReducedMotion } from '../lib/intro';
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { driveEmbedUrl, driveId, driveVideoUrl, isMotion, motionSrc, type Crop, type GalleryBlock, type ImageItem, type PaletteColor } from '../lib/content';
-import { img, srcSet } from '../lib/image';
+import { driveEmbedUrl, driveId, driveVideoUrl, isMotion, motionSrc, type GalleryBlock, type ImageItem, type PaletteColor } from '../lib/content';
+import { cropStyle, img, srcSet } from '../lib/image';
 import { trimmedSrc, useTrim } from '../lib/trim';
 import arrowLeft from '../assets/icons/arrow-left.svg';
 import arrowRight from '../assets/icons/arrow-right.svg';
@@ -76,13 +76,6 @@ export default function Gallery({ blocks, title }: { blocks: GalleryBlock[]; tit
   );
 }
 
-/** Crop = object-position at the focal point + zoom around that same point (matches the Studio editor). */
-function cropStyle(crop?: Crop): CSSProperties | undefined {
-  if (!crop) return undefined;
-  const pos = `${crop.x}% ${crop.y}%`;
-  const zoom = crop.zoom && crop.zoom > 1 ? crop.zoom : 1;
-  return { objectPosition: pos, transformOrigin: pos, transform: zoom > 1 ? `scale(${zoom})` : undefined };
-}
 
 /*
  * Auto (no `widths`): each image's width follows its proportions, all at one

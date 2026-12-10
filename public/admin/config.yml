@@ -101,6 +101,14 @@ collections:
             step: 0.1
             required: false
             hint: Leave empty for the default (0.4 s slideshow, 0.9 s book).
+          - name: crop
+            label: Card crop
+            widget: card-crop
+            required: false
+            hint: >
+              The card's shape on the Projects page and under "Other projects". Auto follows the cover, but a card is never
+              taller than 4:5 — a taller cover is cut to fit. Pick a shape, then drag the image to choose what shows (zoom with the
+              slider or scroll). The landing page's Selected Projects keep the cover's own shape.
       - name: categories
         label: Categories (optional override)
         widget: select

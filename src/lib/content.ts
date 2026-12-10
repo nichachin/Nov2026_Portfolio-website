@@ -133,6 +133,9 @@ type RawThumbnail = {
   play?: 'hover' | 'always';
   /** Seconds each slideshow image / book page stays up. */
   speed?: number;
+  /** Card crop (Studio → Card crop): the card's shape ("4:5", "1:1"…; empty = the image's own,
+   *  capped at CARD_TALLEST) and which part of the cover shows. */
+  crop?: Partial<Crop> & { shape?: string } | null;
 };
 
 export type Thumbnail = {
@@ -141,7 +144,20 @@ export type Thumbnail = {
   gif?: string;
   /** milliseconds per frame */
   frameMs: number;
+  /** Fixed card shape (width / height), or null = the cover's own shape (capped at CARD_TALLEST). */
+  shape: number | null;
+  /** Which part of the cover shows when the card crops it. */
+  crop?: Crop;
 };
+
+/** The tallest a card can be (width / height): taller covers are cropped to 4:5 so cards never feel too long. */
+export const CARD_TALLEST = 4 / 5;
+
+/** "4:5" → 0.8; anything else → null. */
+function parseShape(s?: string): number | null {
+  const m = /^\s*(\d+(?:\.\d+)?)\s*[:/x]\s*(\d+(?:\.\d+)?)\s*$/.exec(s ?? '');
+  return m && +m[1] > 0 && +m[2] > 0 ? +m[1] / +m[2] : null;
+}
 
 type RawProject = {
   title: string;
@@ -211,11 +227,17 @@ function normalizeThumbnail(raw: RawProject): Thumbnail {
   if (mode === 'gif' && !t.gif) mode = 'still';
   const images = (Array.isArray(t.images) ? t.images : t.images ? [t.images] : []).filter(Boolean);
   const fallbackMs = mode === 'book' ? 900 : 420;
+  const c = t.crop ?? {};
+  const x = typeof c.x === 'number' ? c.x : 50;
+  const y = typeof c.y === 'number' ? c.y : 50;
+  const zoom = typeof c.zoom === 'number' && c.zoom > 1 ? c.zoom : 1;
   return {
     mode,
     images,
     gif: t.gif || undefined,
     frameMs: t.speed && t.speed > 0 ? Math.max(80, Math.round(t.speed * 1000)) : fallbackMs,
+    shape: parseShape(c.shape),
+    crop: x !== 50 || y !== 50 || zoom > 1 ? { x, y, zoom } : undefined,
   };
 }
 
