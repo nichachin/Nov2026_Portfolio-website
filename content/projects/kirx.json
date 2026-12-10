@@ -13,7 +13,12 @@
       "images": [
         {
           "src": "/uploads/projects/kirx/ios-app-icon-iphone-17-pro-mockup-on-gradient-background-v6-front-view.png",
-          "alt": "A laptop on a blue velvet bench in a dark room showing the Kirx website: 'You do your thing. Kirx takes the call.' next to the glowy blue ghost."
+          "alt": "A laptop on a blue velvet bench in a dark room showing the Kirx website: 'You do your thing. Kirx takes the call.' next to the glowy blue ghost.",
+          "crop": {
+            "x": 50,
+            "y": 50,
+            "zoom": 1.32
+          }
         }
       ],
       "ratio": 1.1705
