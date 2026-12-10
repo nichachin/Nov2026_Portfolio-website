@@ -19,12 +19,14 @@ type Props = {
   width?: number;
   tone?: 'light' | 'dark';
   natural?: boolean;
+  /** Reports the frame shape the card shows (width ÷ height), once the cover has loaded. */
+  onShape?: (ratio: number) => void;
 };
 
 /** Brief: thumbnails zoom in by 24px on hover (the only thing hover does). */
 const ZOOM_PX = 24;
 
-export default function ProjectCard({ project, width, tone = 'light', natural = false }: Props) {
+export default function ProjectCard({ project, width, tone = 'light', natural = false, onShape }: Props) {
   const ref = useRef<HTMLAnchorElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
@@ -55,6 +57,10 @@ export default function ProjectCard({ project, width, tone = 'light', natural = 
 
   const { shape, crop } = project.thumbnail;
   const shown = natural ? ratio : (shape ?? (ratio ? Math.max(ratio, CARD_TALLEST) : null));
+
+  useEffect(() => {
+    if (shown) onShape?.(shown);
+  }, [shown, onShape]);
 
   const style = {
     '--card-zoom': zoom.toFixed(4),
