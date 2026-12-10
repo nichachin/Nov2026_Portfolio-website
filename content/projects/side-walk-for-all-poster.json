@@ -1,7 +1,10 @@
 {
   "thumbnail": {
     "mode": "still",
-    "play": "hover"
+    "play": "hover",
+    "images": [
+      "/uploads/projects/side-walk-for-all/sidewalks-for-all-street-mockup-clean.png"
+    ]
   },
   "draft": false,
   "archived": false,
@@ -32,7 +35,7 @@
       "align": "center"
     }
   ],
-  "title": "Side Walk For All Poster",
+  "title": "Side Walk For All",
   "disciplines": "Graphic Design",
   "year": 2025,
   "description": "An activism poster that raise the awareness and attention to the lack of sidewalk accessibility of the people with disabilities in Bangkok: in this design, blind people.\n"
