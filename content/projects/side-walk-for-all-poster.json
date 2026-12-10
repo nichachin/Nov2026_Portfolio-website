@@ -30,7 +30,7 @@
         40
       ],
       "radius": 7,
-      "ratio": 0.75
+      "align": "center"
     }
   ],
   "title": "Side Walk For All Poster",
