@@ -64,3 +64,6 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # GitHub can take over 10 minutes (the default) to take a site this size (~930 MB)
+          timeout: 1800000
