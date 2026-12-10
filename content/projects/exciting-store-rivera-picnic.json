@@ -76,12 +76,16 @@
       ],
       "background": "#000000",
       "padding": [
-        40,
-        40,
-        40,
-        40
+        120,
+        120,
+        120,
+        120
       ],
-      "radius": 7
+      "radius": 7,
+      "widths": [
+        50,
+        50
+      ]
     }
   ],
   "title": "Exciting Store: Rivera Picnic",
