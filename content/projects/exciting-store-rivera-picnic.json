@@ -1,0 +1,89 @@
+{
+  "draft": false,
+  "archived": false,
+  "disciplines": "Illustration",
+  "thumbnail": {
+    "mode": "auto",
+    "images": [
+      "/uploads/projects/exciting-store-rivera-picnic/s10_1505.jpg",
+      "/uploads/projects/exciting-store-rivera-picnic/s10_1483.jpg",
+      "/uploads/projects/exciting-store-rivera-picnic/s10_1534.jpg",
+      "/uploads/projects/exciting-store-rivera-picnic/s10_1510.jpg",
+      "/uploads/projects/exciting-store-rivera-picnic/s10_1502.jpg",
+      "/uploads/projects/exciting-store-rivera-picnic/s10_1558.jpg"
+    ]
+  },
+  "gallery": [
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/exciting-store-rivera-picnic/s10_1465.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/exciting-store-rivera-picnic/s10_1502.jpg"
+        },
+        {
+          "src": "/uploads/projects/exciting-store-rivera-picnic/s10_1505.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/exciting-store-rivera-picnic/s10_1487.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/exciting-store-rivera-picnic/s10_1563.jpg"
+        },
+        {
+          "src": "/uploads/projects/exciting-store-rivera-picnic/s10_1534.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/exciting-store-rivera-picnic/s10_1544.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/exciting-store-rivera-picnic/rivera-picnic_1.png",
+          "alt": "Lobster Bather"
+        },
+        {
+          "src": "/uploads/projects/exciting-store-rivera-picnic/rivera-picnic_-2.png",
+          "alt": "Capri Rays"
+        }
+      ],
+      "background": "#000000",
+      "padding": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "radius": 7
+    }
+  ],
+  "title": "Exciting Store: Rivera Picnic",
+  "description": "Bringing the Riviera to your picnic, a top-view lobster lounging like he’s sunbathing on the Côte d’Azur. A little nostalgic and perfectly Mediterranean",
+  "year": 2025,
+  "deliverable": "Yoga mat"
+}
