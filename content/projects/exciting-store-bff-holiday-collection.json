@@ -1,0 +1,98 @@
+{
+  "draft": false,
+  "archived": false,
+  "disciplines": "Illustration",
+  "thumbnail": {
+    "mode": "slideshow"
+  },
+  "gallery": [
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/wendy_exciting-2-_15.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/wendy_exciting-2-_12.jpg"
+        },
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/wendy_exciting-2-_4.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/wendy_exciting-3-_7.jpg",
+          "crop": {
+            "x": 69.9,
+            "y": 100,
+            "zoom": 1.29
+          }
+        },
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/wendy_exciting-3-_14.jpg",
+          "crop": {
+            "x": 50,
+            "y": 75.1
+          }
+        },
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/wendy_exciting-3-_4.jpg",
+          "crop": {
+            "x": 50,
+            "y": 87.3
+          }
+        }
+      ],
+      "stack": true,
+      "ratio": 1.7759
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/wendy_exciting-4-_14.jpg"
+        },
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/wendy_exciting-4-_7.jpg"
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "images": [
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/hot-choc-twinkle.png"
+        },
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/catmas-surprise.png"
+        },
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/holiday-pawtrait.png"
+        },
+        {
+          "src": "/uploads/projects/exciting-store-bff-holiday-collection/sausage-stocking.png"
+        }
+      ],
+      "background": "#000000",
+      "padding": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "radius": 7
+    }
+  ],
+  "title": "Exciting Store: BFF holiday Collection",
+  "description": "A holiday yoga mat collection for Exciting Store, starring our Best Furry Friends. Season of Joy turns cheerful pets into festive prints full of warm colour and sparkle, so every practice feels a little happier. A paws-itive dose of holiday spirit to carry you through the season.\n\n",
+  "year": 2025,
+  "deliverable": "Yoga Mat"
+}
