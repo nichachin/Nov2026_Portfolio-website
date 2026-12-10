@@ -370,6 +370,26 @@
   border-radius: var(--item-radius, 0);
 }
 
+/* `titles`: each image's alt text under it, as its name (same columns as the images) */
+.gallery__titles {
+  display: flex;
+  gap: var(--gallery-gap);
+  margin-top: calc(24 * 100cqw / 824);
+  font-size: var(--t-caption-size, 14px);
+  font-weight: var(--t-caption-weight, 400);
+  line-height: 19px;
+  color: var(--color-black);
+}
+
+.gallery__titles p {
+  min-width: 0;
+  margin: 0;
+}
+
+.gallery__titles.is-dark {
+  color: var(--color-white);
+}
+
 /* A short line under a panel's images */
 .gallery__caption {
   max-width: 560px;

@@ -30,6 +30,14 @@
   // Drawn like the project page's gallery column (src/components/Gallery.tsx + .css):
   // 824px design width, 18px gaps (fixed); art-directed sizes scale with the width.
   const DESIGN_W = 824;
+  /** True for a dark panel colour (#rgb / #rrggbb): its titles show white. */
+  const isDarkHex = (hex) => {
+    const m = String(hex || '').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (!m) return false;
+    const v = m[1].length === 3 ? m[1].replace(/./g, (c) => c + c) : m[1];
+    const [r, g, bl] = [0, 2, 4].map((k) => parseInt(v.slice(k, k + 2), 16));
+    return 0.299 * r + 0.587 * g + 0.114 * bl < 128;
+  };
   const GAP = 18;
   /** The gap a row uses: the standard 18px stays 18px; a custom gap (e.g. 0) scales. */
   const gapOf = (b, scale) => (b.gap != null && b.gap !== GAP ? b.gap * scale : GAP);
@@ -900,7 +908,7 @@
       const live = this.state.drag && this.state.drag.i === i ? this.state.drag : null;
       // A row on a coloured panel (padding in px at 824 → scales), with a specs line.
       const specs = b.specs && b.specs.length ? b.specs : null;
-      const panel = !!(b.background || b.padding || specs || b.caption);
+      const panel = !!(b.background || b.padding || specs || b.caption || b.titles);
       const pad = b.padding ? b.padding.map((v) => (v / DESIGN_W) * W) : [0, 0, 0, 0];
       const innerW = W - pad[1] - pad[3];
       const L = this.rowLayout(b, innerW, scale, live);
@@ -947,6 +955,15 @@
             onClick: () => this.update((bs) => { if (bs[i].radius) delete bs[i].radius; else bs[i].radius = 7; }),
           }, b.radius ? 'Square corners' : 'Rounded corners'),
         );
+      // Titles: show each image's alt text under it on the site (Gallery.css .gallery__titles)
+      tools.push(
+        h('button', {
+          key: 'titles', type: 'button',
+          title: b.titles ? 'Stop showing the alt text under the images' : 'Show each image’s alt text (the Alt button) under it as its title',
+          className: b.titles ? 'is-on' : '',
+          onClick: () => this.update((bs) => { if (bs[i].titles) delete bs[i].titles; else bs[i].titles = true; }),
+        }, b.titles ? 'Hide titles' : 'Show titles'),
+      );
       tools.push(
         h(
           'select',
@@ -1077,6 +1094,11 @@
               },
             },
               rowBox,
+              b.titles && !L.stack
+                ? h('div', {
+                    className: 'gl__titles', style: { gap: L.gap + 'px', marginTop: 24 * scale + 'px', color: isDarkHex(b.background) ? '#fff' : '#000' },
+                  }, imgs.map((im, j) => h('p', { key: j, style: { width: L.ws[j] + 'px' }, className: im.alt ? '' : 'is-empty' }, im.alt || 'Add alt text (Alt button)')))
+                : null,
               specs
                 ? h('dl', {
                     className: 'gl__specs',
@@ -2265,6 +2287,9 @@
   .gl__stack { display: flex; flex-direction: column; flex: none; }
   .gl__panel { display: flex; flex-direction: column; }
   .gl__panel.is-rounded .gl__slot { border-radius: var(--gl-item-r, 0); }
+  .gl__titles { display: flex; font-size: 13px; line-height: 1.4; }
+  .gl__titles p { margin: 0; flex: none; }
+  .gl__titles p.is-empty { opacity: .45; font-style: italic; }
   .gl__panel-caption { display: block; width: 100%; max-width: 560px; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 2px;
     background: transparent; color: rgba(255,255,255,.85); font: 14px/19px 'Schibsted Grotesk', system-ui, sans-serif; outline: none; }
   .gl__panel-caption::placeholder { color: rgba(255,255,255,.35); }

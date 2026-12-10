@@ -76,6 +76,8 @@ export type GalleryBlock =
       radius?: number;
       /** One short line under the images, inside the panel (instead of, or as well as, `specs`). */
       caption?: string;
+      /** Show each image's alt text under it, as its title (e.g. the names of two prints). */
+      titles?: boolean;
       stack?: boolean;
       /** Where a narrowed single image sits in its row / frame (default left). */
       align?: 'left' | 'center' | 'right';

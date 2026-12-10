@@ -89,11 +89,11 @@ function ImageRow({
   title,
   onOpen,
 }: {
-  row: Pick<Row, 'images' | 'widths' | 'ratio' | 'gap' | 'background' | 'padding' | 'specs' | 'stack' | 'radius' | 'caption' | 'align'>;
+  row: Pick<Row, 'images' | 'widths' | 'ratio' | 'gap' | 'background' | 'padding' | 'specs' | 'stack' | 'radius' | 'caption' | 'titles' | 'align'>;
   title: string;
   onOpen: (k: number) => void;
 }) {
-  const { images, widths, ratio, gap, background, padding, specs, stack, radius, caption, align } = row;
+  const { images, widths, ratio, gap, background, padding, specs, stack, radius, caption, titles, align } = row;
   const [ratios, setRatios] = useState<number[]>(() => images.map(() => 0));
   const custom = widths && widths.length === images.length && images.length > 1 ? widths : null;
   // Equal height in custom mode: aspect_i = w_i / mean(w_j / ratio_j)
@@ -165,7 +165,22 @@ function ImageRow({
     </div>
   );
 
-  if (!background && !padding && !specs?.length && !caption) return rowEl;
+  // `titles`: each image's alt text under it, lined up with the image (same flex shares and gap)
+  const showTitles = titles && !(stack && framedRow) && images.some((im) => im.alt);
+  const titlesEl = showTitles ? (
+    <div className={`gallery__titles${isDark(background) ? ' is-dark' : ''}`} style={{ gap: gapCss }}>
+      {images.map((im, i) => {
+        const s = styleFor(i, im);
+        return (
+          <p key={`${im.src}-${i}`} style={{ flexGrow: s.flexGrow, flexBasis: s.flexBasis }}>
+            {im.alt}
+          </p>
+        );
+      })}
+    </div>
+  ) : null;
+
+  if (!background && !padding && !specs?.length && !caption) return titlesEl ? <div className="gallery__panel">{rowEl}{titlesEl}</div> : rowEl;
   return (
     <div
       className="gallery__panel"
@@ -179,6 +194,7 @@ function ImageRow({
       }
     >
       {rowEl}
+      {titlesEl}
       {specs?.length ? (
         <dl
           className="gallery__specs"
@@ -195,6 +211,15 @@ function ImageRow({
       {caption && <p className="gallery__caption">{caption}</p>}
     </div>
   );
+}
+
+/** True for a dark panel colour (#rgb / #rrggbb), so text on it turns white. */
+function isDark(hex?: string) {
+  const m = hex?.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!m) return false;
+  const v = m[1].length === 3 ? m[1].replace(/./g, (c) => c + c) : m[1];
+  const [r, g, b] = [0, 2, 4].map((k) => parseInt(v.slice(k, k + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b < 128;
 }
 
 /** One image (or silent looping video) in its box, optionally inset inside a coloured box. */
