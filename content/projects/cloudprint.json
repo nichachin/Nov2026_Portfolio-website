@@ -14,7 +14,7 @@
   "cover": "/uploads/projects/cloudprint/cover.jpg",
   "thumbnail": {
     "mode": "gif",
-    "gif": "/uploads/projects/cloudprint/cover-cut-v4.mp4"
+    "gif": "/uploads/projects/cloudprint/cover-cut-v5.mp4"
   },
   "gallery": [
     {
@@ -22,7 +22,7 @@
       "ratio": 1.7777777777777777,
       "images": [
         {
-          "src": "/uploads/projects/cloudprint/cover-cut-v4.mp4",
+          "src": "/uploads/projects/cloudprint/cover-cut-v5.mp4",
           "alt": "The Cloudprint website on a floating screen over a blurred New York street, cutting quickly between highlights: the 'How dirty is your journey?' landing where a car puffs clouds over the headline and the cursor wipes them away, a statistic counting up, the bubble graph adding every ride from walking to the plane, the vehicle picker, the trip calculator and the total carbon emission rolling up to 6.6 kg."
         }
       ]
