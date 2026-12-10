@@ -3,7 +3,8 @@
   "archived": false,
   "disciplines": "Illustration",
   "thumbnail": {
-    "mode": "slideshow"
+    "mode": "slideshow",
+    "speed": 1.25
   },
   "gallery": [
     {
