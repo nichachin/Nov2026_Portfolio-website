@@ -22,6 +22,19 @@
       "type": "images",
       "images": [
         {
+          "src": "/uploads/projects/thai-traditional-massaging-tools-leaflets/map_folded_flyer_mockup_4.png",
+          "crop": {
+            "x": 100,
+            "y": 82.3
+          }
+        }
+      ],
+      "ratio": 0.75
+    },
+    {
+      "type": "images",
+      "images": [
+        {
           "src": "/uploads/projects/thai-traditional-massaging-tools-leaflets/infographic-leaflet_1.png"
         }
       ],
